@@ -1,0 +1,264 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>HomeStock - Cleaning Supplies</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-dim": "#cbdbf5",
+                        "on-secondary-container": "#663100",
+                        "on-surface": "#0b1c30",
+                        "surface": "#f8f9ff",
+                        "primary": "#30635e",
+                        "on-background": "#0b1c30",
+                        "tertiary": "#005f91",
+                        "surface-tint": "#346762",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed": "#cce5ff",
+                        "secondary-container": "#fc8f34",
+                        "on-surface-variant": "#404847",
+                        "on-tertiary-container": "#f8faff",
+                        "error": "#ba1a1a",
+                        "primary-fixed-dim": "#9dd0ca",
+                        "on-primary-fixed": "#00201e",
+                        "outline": "#707977",
+                        "on-tertiary-fixed-variant": "#004b73",
+                        "surface-container": "#e5eeff",
+                        "inverse-primary": "#9dd0ca",
+                        "surface-variant": "#d3e4fe",
+                        "surface-container-low": "#eff4ff",
+                        "surface-bright": "#f8f9ff",
+                        "tertiary-fixed-dim": "#92ccff",
+                        "on-secondary-fixed": "#301400",
+                        "inverse-surface": "#213145",
+                        "primary-container": "#4a7c77",
+                        "secondary-fixed-dim": "#ffb783",
+                        "secondary-fixed": "#ffdcc5",
+                        "surface-container-highest": "#d3e4fe",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-container": "#eafffb",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#eaf1ff",
+                        "outline-variant": "#bfc8c6",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#dce9ff",
+                        "on-tertiary-fixed": "#001d31",
+                        "on-secondary-fixed-variant": "#713700",
+                        "error-container": "#ffdad6",
+                        "secondary": "#944a00",
+                        "primary-fixed": "#b8ede6",
+                        "tertiary-container": "#0079b7",
+                        "on-error": "#ffffff",
+                        "background": "#f8f9ff",
+                        "on-primary-fixed-variant": "#194f4a",
+                        "on-secondary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "xs": "4px",
+                        "md": "16px",
+                        "margin-desktop": "48px",
+                        "xl": "32px",
+                        "base": "4px",
+                        "sm": "8px",
+                        "lg": "24px",
+                        "gutter": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["20px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        /* Ambient category tint for cards */
+        .bg-cyan-tint {
+            background-color: rgba(0, 188, 212, 0.05);
+        }
+        
+        .progress-red { background-color: #ba1a1a; }
+        .progress-amber { background-color: #fc8f34; }
+        .progress-green { background-color: #30635e; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md h-full flex flex-col w-full max-w-[390px] mx-auto relative overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 bg-background flex justify-between items-center w-full px-margin-mobile py-base z-40 sticky top-0">
+<div class="flex items-center gap-sm cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined text-primary text-[24px]">arrow_back</span>
+<span class="font-headline-md text-headline-md font-bold text-primary">Cleaning Supplies</span>
+</div>
+<div class="flex items-center gap-sm">
+<button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 overflow-y-auto pb-[100px] px-margin-mobile space-y-lg pt-sm">
+<!-- Category Summary -->
+<section class="bg-cyan-tint rounded-xl p-md border border-outline-variant/30 flex justify-between items-center shadow-sm">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Overview</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">12 items total • 2 low stock</p>
+</div>
+<div class="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[32px] fill">cleaning_services</span>
+</div>
+</section>
+<!-- Subcategories Tabs -->
+<section class="flex gap-sm overflow-x-auto snap-x hide-scrollbar pb-xs">
+<button class="snap-start shrink-0 px-md py-sm rounded-full bg-primary-container text-on-primary-container font-label-md text-label-md shadow-sm transition-transform active:scale-95">All</button>
+<button class="snap-start shrink-0 px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label-md text-label-md shadow-[0_2px_4px_rgba(0,0,0,0.02)] transition-transform active:scale-95 hover:bg-surface-variant">Laundry</button>
+<button class="snap-start shrink-0 px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label-md text-label-md shadow-[0_2px_4px_rgba(0,0,0,0.02)] transition-transform active:scale-95 hover:bg-surface-variant">Kitchen</button>
+<button class="snap-start shrink-0 px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label-md text-label-md shadow-[0_2px_4px_rgba(0,0,0,0.02)] transition-transform active:scale-95 hover:bg-surface-variant">Bathroom</button>
+</section>
+<!-- Inventory List -->
+<section class="space-y-md">
+<!-- Item Card: Low Stock -->
+<div class="bg-surface rounded-xl border border-outline-variant/50 p-sm flex gap-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-shadow">
+<div class="w-[80px] h-[80px] rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center relative">
+<img class="object-cover w-full h-full" data-alt="A macro shot of a sleek, minimalist bottle of liquid laundry detergent. The bottle is a frosted white plastic with a subtle, modern label. It sits on a clean, white countertop illuminated by bright, diffused morning light. The overall aesthetic is fresh, pristine, and highly organized, reflecting a modern light-mode design system." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2ywCDREvmwwowXaYsxsXLXxHEEgfO9dpPdmfky7D-FaBNVpAd76PM0wUzFcxiMChBw6nnn_lEiu_fQNycs7FTrSz6sTAuiDPXKqSlNi8FDHu6M1p-nybNCsD2C3cEA3C7nHFctjl_sGlHSZS1cIzDpojQnhIHtk3ehKSiqOeva4KzfgjVE7NGluzvkjK4EQQbpa1P3C1xPACZU_tI-9A7qCwFTIZ3nlI0st9n_j7QH2P-dp5kzP0r-A">
+<div class="absolute top-1 right-1 bg-error text-on-error font-label-sm text-label-sm px-2 py-0.5 rounded-full">Low</div>
+</div>
+<div class="flex-1 flex flex-col justify-between py-xs">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="font-body-lg text-body-lg text-on-surface leading-tight">Liquid Laundry Detergent</h3>
+<button class="text-on-surface-variant active:scale-95"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-xs">Laundry • 1.5L</p>
+</div>
+<div class="mt-md">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mb-xs">
+<span>15% Capacity</span>
+<span>Target: 2 btls</span>
+</div>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full progress-red rounded-full" style="width: 15%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Item Card: Below Target -->
+<div class="bg-surface rounded-xl border border-outline-variant/50 p-sm flex gap-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-shadow">
+<div class="w-[80px] h-[80px] rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center relative">
+<img class="object-cover w-full h-full" data-alt="A close up image of a premium dishwashing liquid bottle next to a natural sea sponge. The bottle has a minimal, eco-friendly design with a bamboo pump dispenser. The setting is a bright, modern kitchen sink area with soft, natural daylight streaming in, emphasizing a clean, light-mode visual style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzgSJNMhhfuUOw2ps2VY4IpTTRzdkXyE-HyLgVvW7yHU26uBcw31o2V6YGkW3U7Ke9OSrdV29DhY_JXrFAL1uOZI7LLvsgcQZefdM-_Y-YZvfRrefXs1eZd4UAuhF2QZ_agiwUEJ79hx-EcUi1-N-b4N_L9keNCZmsWZd2PzaXCrlyhYcJS99nODKnKrK9PLT4FaNhQN4zbNg1T7EQ2fZoAnFUtYZuPqUhfNGXJ1UlJrItKxHk3_w9fw">
+</div>
+<div class="flex-1 flex flex-col justify-between py-xs">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="font-body-lg text-body-lg text-on-surface leading-tight">Dishwashing Liquid</h3>
+<button class="text-on-surface-variant active:scale-95"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-xs">Kitchen • 500ml</p>
+</div>
+<div class="mt-md">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mb-xs">
+<span>40% Capacity</span>
+<span>Target: 2 btls</span>
+</div>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full progress-amber rounded-full" style="width: 40%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Item Card: Sufficient -->
+<div class="bg-surface rounded-xl border border-outline-variant/50 p-sm flex gap-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-shadow">
+<div class="w-[80px] h-[80px] rounded-lg overflow-hidden shrink-0 bg-surface-container-low flex items-center justify-center relative">
+<img class="object-cover w-full h-full" data-alt="A beautifully styled shot of a bottle of fabric softener placed near neatly folded white towels. The fabric softener bottle is sleek and minimal, fitting perfectly into a highly organized, serene laundry room environment. Bright, soft lighting creates a calming, modern light-mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPDvp1qRnJfGbqu_XW53NKYlIjlu0DbL5ZILEHk-xubUhdBXftMSU6qw94n5Ce02ck96SteYjTKoGvJmRx9kSzY1zNW3lKyji7e-dtEIwqHkyfp1mJ5baO2DxXmV_ePtl-x4Kx1WNGT1fOGJuEIZTS6PoUpck_gtX7Z0y4wJNVqDAcWE4Ogdk1aHIPTdvKpkhkSDy6svjs76-mcj7p0uSFM3HNc-7DneHe_FauSxTexUOc6fRpz8sTrg">
+</div>
+<div class="flex-1 flex flex-col justify-between py-xs">
+<div>
+<div class="flex justify-between items-start">
+<h3 class="font-body-lg text-body-lg text-on-surface leading-tight">Fabric Softener</h3>
+<button class="text-on-surface-variant active:scale-95"><span class="material-symbols-outlined text-[20px]">more_vert</span></button>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mt-xs">Laundry • 1L</p>
+</div>
+<div class="mt-md">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mb-xs">
+<span>85% Capacity</span>
+<span>Target: 1 btl</span>
+</div>
+<div class="h-1.5 w-full bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full progress-green rounded-full" style="width: 85%"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Quick Add FAB (Contextual for Inventory category) -->
+<button class="fixed bottom-[100px] right-margin-mobile w-14 h-14 bg-primary text-on-primary rounded-xl flex items-center justify-center shadow-[0_8px_16px_rgba(48,99,94,0.2)] hover:shadow-[0_12px_24px_rgba(48,99,94,0.3)] transition-all active:scale-95 z-40">
+<span class="material-symbols-outlined text-[28px]">add</span>
+</button>
+</main>
+<!-- BottomNavBar -->
+<nav class="docked full-width bottom-0 rounded-t-xl bg-surface shadow-[0_-2px_10px_rgba(0,0,0,0.02)] fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-4 pt-2 md:hidden">
+<!-- Home (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Home</span>
+</button>
+<!-- Inventory (Active) -->
+<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-full px-4 py-1 scale-95 transition-all duration-150">
+<span class="material-symbols-outlined fill" data-icon="inventory_2" data-weight="fill">inventory_2</span>
+<span class="font-label-sm text-label-sm-mobile mt-1 font-medium">Inventory</span>
+</button>
+<!-- Scan (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Scan</span>
+</button>
+<!-- List (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">List</span>
+</button>
+<!-- Settings (Inactive) -->
+<button class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-sm text-label-sm-mobile mt-1">Settings</span>
+</button>
+</nav>
+</body></html>

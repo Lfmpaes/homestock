@@ -1,0 +1,396 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>HomeStock - Shopping List</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-background": "#0b1c30",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary": "#ffffff",
+                    "inverse-on-surface": "#eaf1ff",
+                    "on-tertiary-fixed-variant": "#004b73",
+                    "tertiary": "#005f91",
+                    "inverse-surface": "#213145",
+                    "on-primary": "#ffffff",
+                    "surface-container-high": "#dce9ff",
+                    "on-primary-fixed-variant": "#194f4a",
+                    "primary-fixed": "#b8ede6",
+                    "on-secondary-fixed-variant": "#713700",
+                    "on-error": "#ffffff",
+                    "on-tertiary-container": "#f8faff",
+                    "tertiary-fixed-dim": "#92ccff",
+                    "surface-dim": "#cbdbf5",
+                    "secondary-container": "#fc8f34",
+                    "surface-tint": "#346762",
+                    "secondary": "#944a00",
+                    "tertiary-fixed": "#cce5ff",
+                    "surface-bright": "#f8f9ff",
+                    "primary-container": "#4a7c77",
+                    "on-error-container": "#93000a",
+                    "on-secondary-fixed": "#301400",
+                    "primary-fixed-dim": "#9dd0ca",
+                    "on-surface": "#0b1c30",
+                    "primary": "#30635e",
+                    "on-tertiary": "#ffffff",
+                    "background": "#f8f9ff",
+                    "surface": "#f8f9ff",
+                    "outline-variant": "#bfc8c6",
+                    "outline": "#707977",
+                    "tertiary-container": "#0079b7",
+                    "surface-container": "#e5eeff",
+                    "surface-container-highest": "#d3e4fe",
+                    "on-tertiary-fixed": "#001d31",
+                    "error": "#ba1a1a",
+                    "surface-variant": "#d3e4fe",
+                    "inverse-primary": "#9dd0ca",
+                    "surface-container-low": "#eff4ff",
+                    "on-secondary-container": "#663100",
+                    "secondary-fixed-dim": "#ffb783",
+                    "on-primary-container": "#eafffb",
+                    "on-primary-fixed": "#00201e",
+                    "secondary-fixed": "#ffdcc5",
+                    "error-container": "#ffdad6",
+                    "on-surface-variant": "#404847"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "sm": "8px",
+                    "base": "4px",
+                    "gutter": "16px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "margin-desktop": "48px",
+                    "xl": "32px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["20px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                    "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                    "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                    "label-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                    "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                    "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                    "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500" }]
+            }
+          }
+        }
+      }
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        /* Custom scrollbar to maintain clean aesthetic */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #bfc8c6;
+            border-radius: 4px;
+        }
+        
+        /* Checkbox styling */
+        .custom-checkbox {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #bfc8c6;
+            border-radius: 50%;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease-in-out;
+            background-color: #ffffff;
+        }
+        
+        .custom-checkbox:checked {
+            background-color: #30635e;
+            border-color: #30635e;
+        }
+        
+        .custom-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 8px;
+            width: 6px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .item-checked {
+            opacity: 0.6;
+            text-decoration: line-through;
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased h-screen overflow-hidden flex flex-col md:flex-row">
+<!-- TopAppBar (Mobile & Desktop) -->
+<header class="bg-background dark:bg-on-background docked full-width top-0 flat no shadows flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-base z-20 sticky">
+<div class="flex items-center gap-sm">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">HomeStock</span>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant cursor-pointer active:opacity-80">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors text-on-surface-variant cursor-pointer active:opacity-80 hidden md:block">
+<span class="material-symbols-outlined" data-icon="swap_home">swap_horiz</span>
+</button>
+<div class="w-8 h-8 rounded-full overflow-hidden bg-surface-container-highest ml-2 hidden md:block border border-outline-variant">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A close up, well lit portrait of a professional looking individual, simple modern light mode aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWPz_KfcgPz_34jfUQq8Ox3Jj06jF5Rz10sg6RKrKDPA_nxP0tcFLgws-CRsOZiuuo8chrG1m4Xfy27g7AwB1HO3wSGnBz4v3-yx8UW9iBk4-jLSebemTrR0LSU7MDg_wcxZNBFz7aaUP1NiGWsFhMHjzlE2kyVm8tmbeC2Xlnk-gHTuHVuMleehgDCrAHkpk5zpYMxo8lyZQl7VKj60xuuOSVmyOzLvvv7EF6qhDc1s8nTEuxydRnQQ">
+</div>
+</div>
+</header>
+<!-- SideNavBar (Desktop Only) -->
+<nav class="hidden md:flex flex-col h-full py-lg px-md bg-surface dark:bg-on-background h-screen w-64 fixed left-0 top-0 shadow-sm dark:shadow-none z-30">
+<div class="mb-lg px-md">
+<h2 class="font-headline-md text-headline-md font-bold text-primary dark:text-primary-fixed">HomeStock</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">Greenwood Household</p>
+</div>
+<div class="flex-1 overflow-y-auto mt-lg flex flex-col gap-sm">
+<!-- Inactive -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-body-md text-body-md">Home</span>
+</a>
+<!-- Inactive -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-body-md text-body-md">Inventory</span>
+</a>
+<!-- Active -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-primary dark:text-primary-fixed font-bold border-r-4 border-primary dark:border-primary-fixed hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors active:scale-95 bg-surface-container-low" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart" data-weight="fill" style="font-variation-settings: 'FILL' 1;">shopping_cart</span>
+<span class="font-body-md text-body-md">Shopping List</span>
+</a>
+<!-- Inactive -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors active:scale-95" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+<!-- Inactive -->
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-outline hover:bg-surface-container-high dark:hover:bg-surface-variant transition-colors active:scale-95 mt-auto" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-body-md text-body-md">Settings</span>
+</a>
+</div>
+<div class="mt-lg">
+<button class="w-full flex items-center justify-center gap-sm bg-primary text-on-primary rounded-lg py-sm font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+                Add Item
+            </button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto px-margin-mobile md:px-margin-desktop md:ml-64 pb-24 md:pb-lg pt-sm">
+<!-- Header Section -->
+<div class="mb-lg flex justify-between items-end">
+<div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface mb-xs">Shopping List</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">5 items to buy</p>
+</div>
+<div class="flex gap-2">
+<button class="p-2 rounded-full border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+</button>
+<button class="p-2 rounded-full border border-outline-variant text-on-surface hover:bg-surface-container-low transition-colors hidden md:flex">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</div>
+<!-- Pantry Category -->
+<div class="mb-xl">
+<div class="flex items-center gap-sm mb-md pb-xs border-b border-outline-variant/30">
+<div class="w-8 h-8 rounded-full bg-secondary-container/20 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]" data-icon="kitchen">kitchen</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Pantry</h2>
+<span class="ml-auto bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded-full">2 Items</span>
+</div>
+<div class="flex flex-col gap-sm">
+<!-- Coffee (Suggested) -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] relative overflow-hidden group hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-all">
+<!-- Suggestion indicator -->
+<div class="absolute top-0 left-0 w-1 h-full bg-tertiary"></div>
+<div class="flex items-start gap-md">
+<div class="pt-1">
+<input class="custom-checkbox" id="check-coffee" onchange="toggleItem(this)" type="checkbox">
+</div>
+<div class="flex-1 item-content transition-all">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">Coffee Beans</h3>
+<span class="bg-tertiary/10 text-tertiary font-label-sm text-label-sm px-2 py-0.5 rounded-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="auto_awesome">auto_awesome</span> Suggested
+                                </span>
+</div>
+<p class="font-label-md text-label-md text-error mb-2">Out of stock (Target: 2)</p>
+<div class="flex items-center justify-between mt-sm">
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-1">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="remove">remove</span>
+</button>
+<span class="font-body-lg text-body-lg w-6 text-center">2</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Orange Juice (Manual) -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] relative overflow-hidden group hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-all">
+<div class="absolute top-0 left-0 w-1 h-full bg-outline-variant/50"></div>
+<div class="flex items-start gap-md">
+<div class="pt-1">
+<input class="custom-checkbox" id="check-oj" onchange="toggleItem(this)" type="checkbox">
+</div>
+<div class="flex-1 item-content transition-all">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">Orange Juice</h3>
+<span class="text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded-md flex items-center gap-1 border border-outline-variant/50">
+<span class="material-symbols-outlined text-[14px]" data-icon="edit">edit</span> Manual
+                                </span>
+</div>
+<p class="font-label-md text-label-md text-secondary mb-2">Current: 1 (Target: 3)</p>
+<div class="flex items-center justify-between mt-sm">
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-1">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="remove">remove</span>
+</button>
+<span class="font-body-lg text-body-lg w-6 text-center">2</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Cleaning Supplies Category -->
+<div class="mb-xl">
+<div class="flex items-center gap-sm mb-md pb-xs border-b border-outline-variant/30">
+<div class="w-8 h-8 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]" data-icon="cleaning_services">cleaning_services</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Cleaning Supplies</h2>
+<span class="ml-auto bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm px-2 py-0.5 rounded-full">1 Item</span>
+</div>
+<div class="flex flex-col gap-sm">
+<!-- Dishwashing Liquid (Suggested) -->
+<div class="bg-surface-container-lowest border border-outline-variant/50 rounded-xl p-md shadow-[0_4px_12px_rgba(0,0,0,0.02)] relative overflow-hidden group hover:shadow-[0_8px_16px_rgba(0,0,0,0.04)] transition-all">
+<!-- Suggestion indicator -->
+<div class="absolute top-0 left-0 w-1 h-full bg-tertiary"></div>
+<div class="flex items-start gap-md">
+<div class="pt-1">
+<input class="custom-checkbox" id="check-dish" onchange="toggleItem(this)" type="checkbox">
+</div>
+<div class="flex-1 item-content transition-all">
+<div class="flex justify-between items-start mb-1">
+<h3 class="font-body-lg text-body-lg text-on-surface">Dishwashing Liquid</h3>
+<span class="bg-tertiary/10 text-tertiary font-label-sm text-label-sm px-2 py-0.5 rounded-md flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="auto_awesome">auto_awesome</span> Suggested
+                                </span>
+</div>
+<p class="font-label-md text-label-md text-on-surface-variant mb-2">Current: 3 (Target: 4)</p>
+<div class="flex items-center justify-between mt-sm">
+<div class="flex items-center gap-2 bg-surface-container rounded-lg p-1">
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="remove">remove</span>
+</button>
+<span class="font-body-lg text-body-lg w-6 text-center">1</span>
+<button class="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:bg-surface-container-high rounded-md transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Add Manual Item Action Area (Mobile inline, fixed on bottom for real mobile usage if needed, but keeping it in flow here per clean design) -->
+<div class="mt-xl pt-md border-t border-outline-variant/30 flex justify-center pb-24 md:pb-0">
+<button class="flex items-center gap-2 text-primary font-body-lg text-body-lg hover:bg-primary/5 px-4 py-2 rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="add_circle">add_circle</span>
+                Add Manual Item
+            </button>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-4 pt-2 bg-surface dark:bg-on-background shadow-[0_-2px_10px_rgba(0,0,0,0.02)] rounded-t-xl">
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high dark:active:bg-surface-variant rounded-full" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="home">home</span>
+<span class="font-label-sm text-label-sm">Home</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high dark:active:bg-surface-variant rounded-full" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="inventory_2">inventory_2</span>
+<span class="font-label-sm text-label-sm">Inventory</span>
+</a>
+<!-- Action/Scan (FAB-like in nav) -->
+<a class="flex flex-col items-center justify-center text-primary px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high dark:active:bg-surface-variant rounded-full -mt-6" href="#">
+<div class="bg-primary text-on-primary rounded-full p-3 shadow-lg mb-1">
+<span class="material-symbols-outlined" data-icon="add_circle" data-weight="fill" style="font-variation-settings: 'FILL' 1;">add_circle</span>
+</div>
+<span class="font-label-sm text-label-sm">Scan</span>
+</a>
+<!-- Active -->
+<a class="flex flex-col items-center justify-center bg-primary-container dark:bg-primary text-on-primary-container dark:text-on-primary rounded-full px-4 py-1 scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="shopping_cart" data-weight="fill" style="font-variation-settings: 'FILL' 1;">shopping_cart</span>
+<span class="font-label-sm text-label-sm">List</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-outline px-4 py-1 scale-95 transition-all duration-150 active:bg-surface-container-high dark:active:bg-surface-variant rounded-full" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="settings">settings</span>
+<span class="font-label-sm text-label-sm">Settings</span>
+</a>
+</nav>
+<script>
+        // Simple micro-interaction for checking off items
+        function toggleItem(checkbox) {
+            const container = checkbox.closest('.flex.items-start');
+            const content = container.querySelector('.item-content');
+            
+            if (checkbox.checked) {
+                content.classList.add('item-checked');
+            } else {
+                content.classList.remove('item-checked');
+            }
+        }
+    </script>
+</body></html>

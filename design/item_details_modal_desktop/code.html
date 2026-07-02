@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>HomeStock - Inventory Details Modal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-surface-variant": "#404847",
+                      "on-secondary-container": "#663100",
+                      "outline": "#707977",
+                      "on-error": "#ffffff",
+                      "surface-container-high": "#dce9ff",
+                      "on-secondary": "#ffffff",
+                      "tertiary-fixed-dim": "#92ccff",
+                      "surface-dim": "#cbdbf5",
+                      "primary-container": "#4a7c77",
+                      "on-tertiary-container": "#f8faff",
+                      "secondary-fixed-dim": "#ffb783",
+                      "error": "#ba1a1a",
+                      "inverse-primary": "#9dd0ca",
+                      "secondary-container": "#fc8f34",
+                      "on-tertiary": "#ffffff",
+                      "on-secondary-fixed-variant": "#713700",
+                      "on-surface": "#0b1c30",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#b8ede6",
+                      "on-secondary-fixed": "#301400",
+                      "secondary-fixed": "#ffdcc5",
+                      "on-primary-container": "#eafffb",
+                      "on-primary": "#ffffff",
+                      "secondary": "#944a00",
+                      "tertiary-container": "#0079b7",
+                      "inverse-surface": "#213145",
+                      "surface-bright": "#f8f9ff",
+                      "error-container": "#ffdad6",
+                      "background": "#f8f9ff",
+                      "surface-variant": "#d3e4fe",
+                      "surface-tint": "#346762",
+                      "on-primary-fixed": "#00201e",
+                      "primary": "#30635e",
+                      "surface": "#f8f9ff",
+                      "outline-variant": "#bfc8c6",
+                      "on-tertiary-fixed-variant": "#004b73",
+                      "on-background": "#0b1c30",
+                      "on-tertiary-fixed": "#001d31",
+                      "surface-container": "#e5eeff",
+                      "surface-container-low": "#eff4ff",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-highest": "#d3e4fe",
+                      "primary-fixed-dim": "#9dd0ca",
+                      "tertiary-fixed": "#cce5ff",
+                      "on-primary-fixed-variant": "#194f4a",
+                      "inverse-on-surface": "#eaf1ff",
+                      "tertiary": "#005f91"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "base": "4px",
+                      "margin-desktop": "48px",
+                      "lg": "24px",
+                      "xl": "32px",
+                      "gutter": "16px",
+                      "md": "16px",
+                      "sm": "8px",
+                      "margin-mobile": "16px",
+                      "xs": "4px"
+              },
+              "fontFamily": {
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "headline-lg-mobile": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ],
+                      "headline-lg": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "20px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "body-lg": [
+                              "16px",
+                              {
+                                      "lineHeight": "1.5",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "1.4",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "1.2",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ]
+              }
+            },
+          }
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-hidden">
+<!-- Background Screen Context -->
+<div class="absolute inset-0 z-0">
+<iframe aria-hidden="true" class="w-full h-full border-none pointer-events-none" src="{{DATA:SCREEN:SCREEN_6}}" tabindex="-1"></iframe>
+<!-- Backdrop Blur/Overlay -->
+<div class="absolute inset-0 bg-surface/80 backdrop-blur-sm z-10"></div>
+</div>
+<!-- Modal Container -->
+<main class="relative z-20 flex items-center justify-center min-h-screen p-md md:p-xl pointer-events-auto">
+<!-- The Modal -->
+<div class="bg-surface-container-lowest rounded-xl shadow-[0_12px_24px_-4px_rgba(11,28,48,0.08)] w-full max-w-[600px] flex flex-col max-h-[921px] overflow-hidden border border-surface-variant">
+<!-- Header -->
+<header class="p-lg border-b border-surface-variant flex gap-md items-start sticky top-0 bg-surface-container-lowest z-30">
+<div class="w-24 h-24 rounded-lg bg-surface-container flex-shrink-0 overflow-hidden relative border border-surface-variant">
+<img class="w-full h-full object-cover" data-alt="A clean, highly detailed product shot of a carton of organic almond milk sitting on a light, slightly reflective surface. The lighting is soft and natural, emphasizing the creamy white of the packaging and a subtle green leaf motif. The aesthetic matches a modern, calm, and organized living environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6hzUDhBAlRQXJKTElH-XhRSRP2I_sC8AKore0qhyFLrKNO9dj9Mc5Md3hsT3SDrxjXrbceyGZRQe20El_bNV3cgR3zHsn4rn2XJFCW5IfslxPsfJ_FGmZC046g8URL4Cl410F-t46tKSvijoSLC6L1QZZy3R7tqwBh3DmX6sUDG2ahRSMUZsN4GcdmWViCNjus-0Kn2oi3sdKbbklF8pL0DNNkRpnB6RjttgbibG7XFYf7yPg8OFlpg">
+</div>
+<div class="flex-grow pt-xs">
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-xs">Pantry &gt; Fridge</p>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-sm">Organic Almond Milk</h2>
+<div class="flex gap-sm">
+<span class="inline-flex items-center px-2 py-1 rounded-full bg-error-container text-on-error-container font-label-sm text-label-sm">
+                            Below Target
+                        </span>
+</div>
+</div>
+<button aria-label="Close modal" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant shrink-0">
+<span class="material-symbols-outlined">close</span>
+</button>
+</header>
+<!-- Scrollable Content -->
+<div class="overflow-y-auto flex-grow p-lg flex flex-col gap-xl">
+<!-- Stock Summary & Quick Actions -->
+<section class="bg-surface-container-low rounded-lg p-md border border-surface-variant">
+<div class="flex justify-between items-end mb-md">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-xs">Current Stock</p>
+<div class="flex items-baseline gap-xs">
+<span class="font-headline-lg text-headline-lg text-on-surface">4</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ 6 Target</span>
+</div>
+</div>
+</div>
+<!-- Progress Bar -->
+<div class="h-2 w-full bg-surface-variant rounded-full mb-lg overflow-hidden">
+<div class="h-full bg-secondary-container rounded-full" style="width: 66%;"></div>
+</div>
+<!-- Actions -->
+<div class="flex gap-sm w-full">
+<button class="flex-1 bg-primary text-on-primary font-label-md text-label-md h-11 rounded-lg flex items-center justify-center gap-xs hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                            Add One
+                        </button>
+<button class="flex-1 border border-outline font-label-md text-label-md text-on-surface h-11 rounded-lg flex items-center justify-center gap-xs hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+                            Consume
+                        </button>
+<button aria-label="Add to List" class="w-11 h-11 border border-outline rounded-lg flex items-center justify-center text-on-surface hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[20px]">checklist</span>
+</button>
+</div>
+</section>
+<!-- Product Variations -->
+<section>
+<h3 class="font-body-lg text-body-lg text-on-surface mb-md">Current Inventory</h3>
+<div class="flex flex-col gap-sm">
+<!-- Variation Item 1 -->
+<div class="flex items-center justify-between p-sm rounded-lg border border-surface-variant bg-surface-container-lowest">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Piracanjuba Whole Milk</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">kitchen</span>
+                                    Refrigerator
+                                </span>
+</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-low rounded-lg border border-surface-variant">
+<button class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="w-8 text-center font-label-md text-label-md text-on-surface">3</span>
+<button class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+<!-- Variation Item 2 -->
+<div class="flex items-center justify-between p-sm rounded-lg border border-surface-variant bg-surface-container-lowest">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Italac Whole Milk</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">kitchen</span>
+                                    Pantry Shelf 2
+                                </span>
+</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-low rounded-lg border border-surface-variant">
+<button class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="w-8 text-center font-label-md text-label-md text-on-surface">1</span>
+<button class="w-9 h-9 flex items-center justify-center text-on-surface-variant hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Expiration Section -->
+<section>
+<h3 class="font-body-lg text-body-lg text-on-surface mb-md flex items-center gap-xs">
+<span class="material-symbols-outlined text-outline">event_busy</span>
+                        Expiration Dates
+                    </h3>
+<ul class="flex flex-col gap-xs">
+<li class="flex justify-between items-center py-xs border-b border-surface-variant last:border-0">
+<span class="font-body-md text-body-md text-on-surface-variant">Piracanjuba (1)</span>
+<span class="font-label-md text-label-md text-error">Expires in 3 days</span>
+</li>
+<li class="flex justify-between items-center py-xs border-b border-surface-variant last:border-0">
+<span class="font-body-md text-body-md text-on-surface-variant">Piracanjuba (2)</span>
+<span class="font-label-md text-label-md text-on-surface">Oct 24, 2023</span>
+</li>
+<li class="flex justify-between items-center py-xs border-b border-surface-variant last:border-0">
+<span class="font-body-md text-body-md text-on-surface-variant">Italac (1)</span>
+<span class="font-label-md text-label-md text-on-surface">Nov 15, 2023</span>
+</li>
+</ul>
+</section>
+</div>
+</div>
+</main>
+</body></html>
