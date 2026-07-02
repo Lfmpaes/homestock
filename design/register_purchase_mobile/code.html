@@ -1,0 +1,283 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Register Purchase - HomeStock</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#004b73",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed-variant": "#194f4a",
+                        "surface-dim": "#cbdbf5",
+                        "tertiary": "#005f91",
+                        "surface-container-low": "#eff4ff",
+                        "tertiary-container": "#0079b7",
+                        "background": "#f8f9ff",
+                        "secondary-container": "#fc8f34",
+                        "on-tertiary-fixed": "#001d31",
+                        "on-secondary": "#ffffff",
+                        "surface-tint": "#346762",
+                        "secondary": "#944a00",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#e5eeff",
+                        "on-primary-fixed": "#00201e",
+                        "on-secondary-fixed": "#301400",
+                        "on-tertiary": "#ffffff",
+                        "primary-fixed-dim": "#9dd0ca",
+                        "primary-fixed": "#b8ede6",
+                        "error": "#ba1a1a",
+                        "outline-variant": "#bfc8c6",
+                        "tertiary-fixed": "#cce5ff",
+                        "inverse-surface": "#213145",
+                        "on-primary": "#ffffff",
+                        "inverse-primary": "#9dd0ca",
+                        "surface": "#f8f9ff",
+                        "primary-container": "#4a7c77",
+                        "on-secondary-container": "#663100",
+                        "surface-variant": "#d3e4fe",
+                        "secondary-fixed-dim": "#ffb783",
+                        "on-surface": "#0b1c30",
+                        "on-secondary-fixed-variant": "#713700",
+                        "tertiary-fixed-dim": "#92ccff",
+                        "primary": "#30635e",
+                        "on-tertiary-container": "#f8faff",
+                        "surface-bright": "#f8f9ff",
+                        "on-background": "#0b1c30",
+                        "outline": "#707977",
+                        "inverse-on-surface": "#eaf1ff",
+                        "surface-container-high": "#dce9ff",
+                        "on-surface-variant": "#404847",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#d3e4fe",
+                        "secondary-fixed": "#ffdcc5",
+                        "on-primary-container": "#eafffb"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "gutter": "16px",
+                        "base": "4px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "margin-desktop": "48px",
+                        "xl": "32px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "headline-md": ["20px", { "lineHeight": "1.4", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "1.5", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "1.4", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined[data-weight="fill"] {
+            font-variation-settings: 'FILL' 1;
+        }
+        
+        /* Soft Ambient Shadow */
+        .card-shadow {
+            box-shadow: 0 2px 8px -2px rgba(11, 28, 48, 0.05);
+        }
+        
+        /* Hide scrollbar for cleaner look on mobile */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col pb-[120px]">
+<!-- Top App Bar -->
+<header class="flex justify-between items-center px-margin-mobile h-16 w-full bg-background dark:bg-on-background docked full-width top-0 z-50 sticky transition-colors duration-200">
+<button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-variant/20 dark:hover:bg-surface-variant/10 text-on-surface-variant dark:text-outline-variant transition-colors">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+<h1 class="text-headline-md font-headline-md text-on-background">Register Purchase</h1>
+<!-- Placeholder for symmetry -->
+<div class="w-10 h-10"></div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-margin-mobile flex flex-col gap-lg">
+<!-- Actions Area -->
+<section class="flex flex-col gap-md pt-sm">
+<!-- Scan Barcode Button (Prominent Action) -->
+<button class="w-full flex items-center justify-center gap-sm bg-primary-container text-on-primary-container rounded-xl py-4 shadow-sm hover:scale-[0.98] transition-transform duration-200 active:bg-primary/90">
+<span class="material-symbols-outlined" data-icon="barcode_scanner" data-weight="fill">barcode_scanner</span>
+<span class="font-label-md text-label-md font-semibold text-lg">Scan Barcode</span>
+</button>
+<!-- Search Bar -->
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline">search</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant rounded-full py-3 pl-12 pr-4 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary transition-all font-body-md text-body-md placeholder:text-outline shadow-sm card-shadow" placeholder="Search items to add..." type="text">
+</div>
+</section>
+<!-- Current Cart / Review Section -->
+<section class="flex flex-col gap-sm">
+<div class="flex justify-between items-end mb-xs">
+<h2 class="font-headline-md text-headline-md text-on-surface">Review Items</h2>
+<span class="font-label-md text-label-md text-primary font-semibold">2 Items</span>
+</div>
+<!-- Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-md flex flex-col gap-md card-shadow relative overflow-hidden">
+<!-- Decorative category tint (Optional: subtle color indication) -->
+<div class="absolute inset-y-0 left-0 w-1 bg-[#b8ede6]/30"></div>
+<div class="flex gap-md w-full">
+<!-- Thumbnail -->
+<div class="w-16 h-16 bg-surface-variant rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A clean, minimalist product shot of a carton of organic almond milk on a pristine white background. Bright, high-key lighting, soft modern aesthetic, suitable for an inventory app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBS8Rq9ZqkvmCpNuMNuXoG5H4NngQBfVqWUWERQzuxWC3AEYbb_oO79dvZeMofSMz9qrzkE5EYkHDua8UuZBDJLsEkkFQr5LUX47sph141eqXbg1FM041QW5F23keb31yaNcCI7Jrcw9qgL6dOjflvVCvlme_Ot70NoEedIru-8_ObdvCrKSd-sjOkHKxWyDZ_CVUIWyQxYx_m7Z20c-h8v8yXP4prutl2u3crdTIKIfDD7ALG8_AEsmg">
+</div>
+<!-- Details -->
+<div class="flex-1 flex flex-col justify-between">
+<div class="flex justify-between items-start w-full">
+<div>
+<h3 class="font-body-lg text-body-lg text-on-surface leading-tight mb-1">Organic Almond Milk</h3>
+<div class="flex gap-2 text-label-sm text-on-surface-variant items-center">
+<span>$4.50/ea</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-secondary flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">event</span> Oct 24</span>
+</div>
+</div>
+<button class="text-outline-variant hover:text-error transition-colors p-1 -mr-2 -mt-2">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stepper & Subtotal -->
+<div class="flex justify-between items-center w-full pt-sm border-t border-surface-variant/50">
+<div class="font-body-lg text-body-lg text-on-surface">$9.00</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-low rounded-full border border-outline-variant/50">
+<button class="w-10 h-10 flex items-center justify-center text-primary rounded-l-full hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined" data-icon="remove">remove</span>
+</button>
+<span class="w-8 text-center font-body-lg text-body-lg">2</span>
+<button class="w-10 h-10 flex items-center justify-center text-primary rounded-r-full hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-md flex flex-col gap-md card-shadow relative overflow-hidden">
+<div class="absolute inset-y-0 left-0 w-1 bg-[#ffb783]/30"></div>
+<div class="flex gap-md w-full">
+<!-- Thumbnail -->
+<div class="w-16 h-16 bg-surface-variant rounded-lg overflow-hidden shrink-0">
+<img class="w-full h-full object-cover" data-alt="A clean, minimalist product shot of a clear bottle of yellow dishwashing liquid on a pristine white background. Bright, high-key lighting, soft modern aesthetic, suitable for an inventory app." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6PwRNY-u_ghWP10hVVvQuskeYWwYH2i9UYs8WgNqrZ4m1iY5eZGoiXVhWGixYiZ1TQ2Qfi49Co9mieDk9r2uEGWTtvpMVTcTpBxO7ti4r5vVyT03pnCpBj51JRIbhmCVGbAojwE4Ji6DBZpBIjurPaYcuZ49MuHQWQgRdTxKEhz0ACmydVDNfwdbAIv6stnRR2XRhZHhaO48eVPHpweLBTOozFScDmIpY-jkURB-02DJuI9-1omRECA">
+</div>
+<!-- Details -->
+<div class="flex-1 flex flex-col justify-between">
+<div class="flex justify-between items-start w-full">
+<div>
+<h3 class="font-body-lg text-body-lg text-on-surface leading-tight mb-1">Dishwashing Liquid (Ypê)</h3>
+<div class="flex gap-2 text-label-sm text-on-surface-variant items-center">
+<span>$2.99/ea</span>
+</div>
+</div>
+<button class="text-outline-variant hover:text-error transition-colors p-1 -mr-2 -mt-2">
+<span class="material-symbols-outlined" data-icon="close">close</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stepper & Subtotal -->
+<div class="flex justify-between items-center w-full pt-sm border-t border-surface-variant/50">
+<div class="font-body-lg text-body-lg text-on-surface">$2.99</div>
+<!-- Stepper -->
+<div class="flex items-center bg-surface-container-low rounded-full border border-outline-variant/50">
+<button class="w-10 h-10 flex items-center justify-center text-outline-variant rounded-l-full hover:bg-surface-variant transition-colors" disabled="">
+<span class="material-symbols-outlined" data-icon="remove">remove</span>
+</button>
+<span class="w-8 text-center font-body-lg text-body-lg">1</span>
+<button class="w-10 h-10 flex items-center justify-center text-primary rounded-r-full hover:bg-surface-variant transition-colors">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+</button>
+</div>
+</div>
+</div>
+<button class="w-full py-3 mt-xs border-2 border-dashed border-primary-fixed-dim rounded-xl text-primary font-label-md text-label-md flex items-center justify-center gap-xs hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-[20px]" data-icon="add_circle">add_circle</span> Add Custom Item
+            </button>
+</section>
+<!-- Suggested from List Section (Horizontal Scroll for modern feel) -->
+<section class="flex flex-col gap-sm pb-lg mt-md border-t border-surface-variant pt-md">
+<div class="flex items-center gap-xs mb-xs">
+<span class="material-symbols-outlined text-tertiary-container" data-icon="shopping_basket" data-weight="fill">shopping_basket</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Pending on Shopping List</h2>
+</div>
+<div class="flex overflow-x-auto gap-md pb-xs -mx-margin-mobile px-margin-mobile snap-x">
+<!-- Suggested Item 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-md flex flex-col items-center gap-sm card-shadow min-w-[140px] snap-start">
+<div class="w-12 h-12 bg-surface-variant rounded-full flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined" data-icon="coffee_maker">coffee_maker</span>
+</div>
+<div class="text-center">
+<div class="font-label-md text-label-md text-on-surface truncate w-24">Coffee Beans</div>
+<div class="font-label-sm text-label-sm text-outline">Target Qty: 2</div>
+</div>
+<button class="w-full bg-surface-container-high hover:bg-tertiary-fixed text-on-surface py-2 rounded-lg font-label-md text-label-md transition-colors mt-auto">
+                        Add
+                    </button>
+</div>
+<!-- Suggested Item 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant/30 rounded-xl p-md flex flex-col items-center gap-sm card-shadow min-w-[140px] snap-start">
+<div class="w-12 h-12 bg-surface-variant rounded-full flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined" data-icon="cleaning_services">cleaning_services</span>
+</div>
+<div class="text-center">
+<div class="font-label-md text-label-md text-on-surface truncate w-24">Kitchen Sponges</div>
+<div class="font-label-sm text-label-sm text-outline">Target Qty: 4</div>
+</div>
+<button class="w-full bg-surface-container-high hover:bg-tertiary-fixed text-on-surface py-2 rounded-lg font-label-md text-label-md transition-colors mt-auto">
+                        Add
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<!-- Fixed Bottom Action Area (Replaces BottomNavBar for this transactional workflow) -->
+<div class="fixed bottom-0 w-full z-50 bg-surface-container-lowest border-t border-surface-variant/50 p-4 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+<div class="flex justify-between items-center mb-md px-2">
+<span class="font-body-md text-body-md text-on-surface-variant">Estimated Total</span>
+<span class="font-headline-md text-headline-md text-on-surface">$11.99</span>
+</div>
+<button class="w-full bg-primary text-on-primary py-4 rounded-xl font-body-lg text-body-lg shadow-md hover:bg-primary/90 transition-colors flex justify-center items-center gap-sm">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+            Confirm Purchase (2 Items)
+        </button>
+</div>
+</body></html>
