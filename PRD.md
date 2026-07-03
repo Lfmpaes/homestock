@@ -2,7 +2,7 @@
 
 ## 1. Product overview
 
-Working name: HomeStock Product type: Responsive web application / Progressive Web App Primary platforms: Desktop and mobile browsers Target audience: Individuals and households that want to manage groceries, cleaning supplies, and other household consumables.
+Working name: HomeStock Product type: Responsive web application / Progressive Web App Primary platforms: Desktop and mobile browsers Deployment model: Self-hosted only, with local storage and local administration Target audience: Individuals and households that want to manage groceries, cleaning supplies, and other household consumables.
 
 HomeStock is a household inventory manager that allows users to register, organize, and track the products available in their homes. The system should help users quickly understand:
 - Which items they currently have.
@@ -48,7 +48,7 @@ HomeStock centralizes this information and turns the household inventory into a 
 - Reduce waste caused by expired products.
 - Improve household purchase planning.
 - Provide a basic history of stock additions and removals.
-- Allow multiple household members to view and update the inventory.
+- Allow multiple household members to view and update the inventory when they use the same self-hosted deployment.
 - Prepare the system for barcode scanning and future automation.
 
 ### 3.3 MVP non-goals
@@ -227,7 +227,7 @@ The MVP should include:
 - Basic inventory movement history.
 - Responsive user interface.
 - Unit and notification settings.
-- Household sharing with other users.
+- Optional local multi-user household sharing within the same self-hosted deployment.
 
 ## 7. Functional requirements
 
@@ -249,13 +249,15 @@ Users must be able to:
 - Create a household.
 - Assign a name to it.
 - Configure language, time zone, and measurement system.
-- Invite other users.
+- Add or authorize other local users on the same deployment.
 - Define member permissions.
 
 Initial roles:
 - Administrator: manages household settings and members.
 - Member: views and modifies inventory.
 - Viewer: read-only access.
+
+HomeStock must not depend on email invitations, remote account provisioning, federated identity, or cross-instance household sharing. Any multi-user access must remain local to the same self-hosted installation.
 
 ### FR-03 — Categories and subcategories
 
@@ -424,7 +426,7 @@ Users must be able to:
 - Unmark an item.
 - Add items that are not tracked in inventory.
 - Hide a suggestion.
-- Share the list.
+- Copy, print, or export the list for use outside the application.
 - Copy the list as plain text.
 - Filter by category.
 - Order items according to their supermarket route.
@@ -509,9 +511,9 @@ The system may generate notifications for:
 - Products approaching expiration.
 - Expired products.
 - Updated shopping lists.
-- Household invitations.
+- Local account or access requests that require administrator review.
 
-In the MVP, notifications may be shown within the application. Push and email notifications may be added later.
+Notifications must remain local to the self-hosted application, primarily as in-app status indicators or notification center entries. Push, email, SMS, and other externally delivered notification channels are out of scope unless explicitly implemented through operator-managed local infrastructure.
 
 ### FR-17 — Import and export
 
@@ -523,18 +525,18 @@ Users must be able to:
 
 ### FR-18 — Unstable connection support
 
-As a PWA, the application should:
+As a self-hosted PWA, the application should:
 - Allow users to view recently loaded data while offline.
 - Store simple changes in a local queue.
-- Synchronize changes when connectivity returns.
-- Clearly indicate when data has not yet been synchronized.
-- Resolve conflicts without silently overwriting recent changes.
+- Apply queued changes to the same self-hosted server when connectivity to that server returns.
+- Clearly indicate when local changes have not yet been applied to the server.
+- Resolve conflicts between clients connected to the same self-hosted deployment without silently overwriting recent changes.
 
 ## 8. Primary user flows
 
 ### 8.1 First-time setup
 - The user creates an account.
-- The user creates or joins a household.
+- The user creates or joins a household on the same self-hosted deployment.
 - The user selects initial categories.
 - The user defines storage locations.
 - The user adds the first item types.
@@ -772,9 +774,9 @@ Expanding the card should reveal brands, variations, quantities, locations, and 
 - Pagination or virtualization for large inventories.
 
 ### Availability
-- Initial monthly availability target of 99.5%.
-- Regular backups.
-- Documented database recovery procedures.
+- The application should be operable on consumer-grade self-hosted hardware or a private server with clear deployment requirements.
+- Regular local backups must be supported through documented procedures.
+- Documented database recovery procedures must be provided for operators.
 
 ### Security
 - HTTPS-only communication.
@@ -812,19 +814,21 @@ Support current versions of major browsers:
 
 ## 14. Success metrics
 
+These metrics are intended for product evaluation, manual testing, or optional local reporting inside a self-hosted deployment. The product must not require external telemetry, vendor analytics, or centralized data collection.
+
 ### Activation
-- Percentage of users who register at least five item types on the first day.
-- Percentage of users who define at least one target.
+- Percentage of local accounts that register at least five item types on the first day.
+- Percentage of local accounts that define at least one target.
 - Average time required to complete initial setup.
 
 ### Engagement
-- Weekly active users.
+- Weekly active local accounts.
 - Number of inventory updates per household.
 - Shopping list usage.
 - Number of products added using the camera.
 
 ### Retention
-- Seven-day, thirty-day, and ninety-day retention.
+- Seven-day, thirty-day, and ninety-day retention, when measured locally or during research.
 - Percentage of households that continue updating their inventory.
 - Average return frequency.
 
@@ -837,7 +841,7 @@ Support current versions of major browsers:
 ### Quality
 - Inventory movement error rate.
 - Image upload failure rate.
-- Number of synchronization conflicts.
+- Number of same-deployment synchronization conflicts.
 - Support issues related to quantity inconsistencies.
 
 ## 15. MVP acceptance criteria
@@ -855,8 +859,8 @@ The MVP will be considered functional when:
 - The shopping list can be generated automatically.
 - The user can confirm a purchase and update inventory.
 - The interface functions correctly on desktop and mobile.
-- Two members of the same household can access the same inventory.
-- Unauthorized users cannot access another household.
+- If multi-user mode is enabled, two local members of the same household can access the same inventory from the same deployment.
+- Unauthorized local users cannot access another household.
 - Users can export their basic inventory data.
 
 ## 16. Suggested roadmap
@@ -874,19 +878,19 @@ The MVP will be considered functional when:
 
 ### Phase 2 — Advanced inventory management
 - Batches and expiration dates.
-- Push notifications.
+- Richer in-app notifications.
 - Improved offline support.
 - CSV imports.
-- Advanced household sharing.
+- Advanced household sharing within the same self-hosted deployment.
 - Brand preferences.
 - Storage locations.
 
 ### Phase 3 — Automation
 - Barcode scanning.
-- Image-based label recognition.
-- Automatic product registration suggestions.
+- Local image-based label recognition.
+- Automatic product registration suggestions generated locally.
 - Registering multiple products from one photograph.
-- Receipt integration where technically and legally feasible.
+- Receipt import from locally provided files where technically and legally feasible.
 - Suggestions based on historical consumption.
 
 ### Phase 4 — Household intelligence
@@ -894,9 +898,9 @@ The MVP will be considered functional when:
 - Dynamic targets based on consumption.
 - Period comparisons.
 - Estimated shopping list cost.
-- Smart home integrations.
+- Optional integrations with operator-managed local smart home systems.
 - Recipe suggestions based on pantry contents.
-- Public API and third-party integrations.
+- Optional local API for operator-controlled extensions running on the same self-hosted environment.
 
 ## 17. Risks
 
@@ -955,12 +959,13 @@ Mitigations:
 - The primary tracking unit will be the number of packages.
 - Inventory targets will be configured by item type.
 - Price and expiration information will remain optional.
-- Users may belong to more than one household in the future.
+- If multi-household support is added in the future, it will remain within the same self-hosted installation.
 - Mobile experience will be prioritized.
 - The system should be internationalized from the beginning.
 - Brazilian Portuguese and English will be the first supported languages.
 - Default currency will be configured per household.
 - Images will be stored separately from the primary relational database.
+- The product will not require cloud services, third-party identity providers, external analytics, or vendor-hosted storage.
 
 ## 19. Product decisions requiring further validation
 - Should the MVP support fractional quantities for opened packages?
