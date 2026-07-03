@@ -1,0 +1,163 @@
+# AGENTS.md
+
+Guidance for AI coding agents working on HomeStock. Treat this as a living project guide: update it when implementation choices become settled, and keep uncertain or planned details clearly marked.
+
+## Project Snapshot
+
+HomeStock is a local-first household inventory manager for groceries, pantry staples, cleaning products, and other household consumables.
+
+Current stack:
+
+- Next.js 15 App Router
+- React 19
+- TypeScript with `strict` enabled
+- SQLite through `better-sqlite3`
+- Bun as the package manager/runtime entry point
+- Server actions for most form mutations
+- Global CSS in `app/globals.css`
+- Local uploads stored under `public/uploads`
+- SQLite database created under `data/homestock.db` unless `DATABASE_PATH` is set
+
+Core product docs:
+
+- `README.md` for current feature status and setup
+- `PRD.md` for product requirements and domain language
+- `PLAN.md` and `CHECKLIST.md` for implementation direction
+- `design/DESIGN.md` for the current design system
+- `design/*/code.html` for generated reference screens
+
+## Prior Chat Context
+
+This file was created without direct access to previous chats outside the current thread. Style and design guidance below is inferred from the repository, product docs, and existing code.
+
+When a future chat reveals a stable user preference, add it here under "Working Preferences" or "Design Preferences" instead of relying on memory from the conversation.
+
+## Working Preferences
+
+- Prefer pragmatic, incremental changes over broad rewrites.
+- Preserve the local-first, self-hosted MVP direction unless the user explicitly changes it.
+- Keep code close to the existing patterns before introducing new abstractions.
+- Avoid speculative features that are only planned in the PRD unless the task asks for them.
+- Make household workflows fast and obvious: adding stock, consuming stock, checking what is low, and building a shopping list should stay low-friction.
+- Favor readable code and explicit domain names over clever generalization.
+- Keep the project open to growth. If a decision is not settled yet, document the assumption in code or docs instead of hard-coding a narrow future.
+
+## Design Preferences
+
+HomeStock follows the "Organized Living" / "Mindful Utility" direction from `design/DESIGN.md`.
+
+Use these principles when touching UI:
+
+- Calm, practical, household-oriented interface.
+- Teal/sage as the primary family, amber for food/pantry context, soft cyan for cleaning context.
+- Modern, efficient, tactile feel with soft surfaces and restrained depth.
+- Mobile experience matters; kitchen, pantry, bathroom, and laundry-room use cases should be quick on a phone.
+- Keep dense information scannable rather than decorative.
+- Use clear hierarchy, generous spacing, and strong labels for inventory data.
+- Cards are appropriate for individual inventory items, forms, and compact panels.
+- Use status chips and progress bars for stock state.
+- Keep touch targets comfortable, especially quantity steppers and primary actions.
+- UI changes must work in `light`, `dark`, and `system` theme modes.
+- Prefer existing CSS variables in `app/globals.css` over hardcoded color values so both themes stay consistent.
+
+Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/classes over adding isolated one-off styling.
+
+## Code Style
+
+- Use TypeScript throughout. Keep `strict` compatibility.
+- Use the `@/*` path alias for project imports.
+- Prefer server components by default in `app/` pages.
+- Use server actions in `lib/actions.ts` for form mutations unless a client-side interaction truly needs client state.
+- Keep database access in `lib/db.ts` or a nearby domain helper if that file becomes too large.
+- Keep authentication concerns in `lib/auth.ts`.
+- Keep upload/image processing concerns in `lib/uploads.ts`.
+- Do not introduce a new state manager, ORM, UI kit, or styling framework without a clear reason and user approval.
+- Use plain form submissions and progressive enhancement where practical.
+- Revalidate affected routes after mutations with `revalidatePath`.
+- Redirect after successful form mutations when that matches the existing flow.
+
+## Data And Domain Rules
+
+- Item types represent the generic household need, such as milk or dishwashing liquid.
+- Product variants represent brand/package details.
+- Batches represent purchased stock and optional expiration or price details.
+- Inventory movements are the audit trail. Any stock-changing behavior should write a movement record.
+- Stock-affecting writes should stay inside `db.transaction(...)` blocks so batch updates and movement records remain consistent.
+- Current stock is derived from batch quantities.
+- Target quantity and minimum quantity drive shopping suggestions and low-stock states.
+- Stock should never go below zero.
+- Keep support for future categories beyond food and cleaning by respecting `category_key = 'custom'`.
+- Database schema changes should be added in `migrate()` in `lib/db.ts` and remain safe to run repeatedly.
+- Default seed data should stay idempotent so local databases can initialize without duplicate categories or locations.
+
+## UI Copy
+
+- Use plain household language.
+- Prefer action labels like "Add item", "Add purchase", "Save item", and "Sign out".
+- Avoid technical wording in user-facing screens unless the page is explicitly administrative.
+- Keep page subtitles useful and short.
+- Preserve the product tone: calm, practical, direct.
+
+## Commands
+
+Use Bun:
+
+```bash
+bun install
+bun run dev
+bun run build
+```
+
+There is a `bun run lint` script, but it currently calls `next lint`; this may require lint setup changes with the installed Next.js version. If lint fails because the command is unavailable or unconfigured, report that separately from code failures.
+
+## Verification
+
+For most changes, run the most relevant command available:
+
+- `bun run build` for application/type integration checks.
+- Focused manual browser checks for UI workflows.
+- `bun run lint` only if the local lint setup is known to work.
+
+When changing stock logic, verify:
+
+- Inventory quantity changes.
+- A movement row is created.
+- Shopping list suggestions update.
+- Stock cannot become negative.
+
+When changing auth, verify:
+
+- First-user setup still works.
+- Login and logout still work.
+- Protected routes still call `requireUser`.
+
+When changing uploads, verify:
+
+- File type and size validation still works.
+- Images are resized/converted as expected.
+- Stored paths remain browser-accessible.
+
+## Files To Avoid Committing Unless Intended
+
+Generated or local runtime data should usually stay out of commits:
+
+- `data/`
+- `public/uploads/`
+- `.next/`
+- `node_modules/`
+
+## Living Decisions
+
+Use this section to record choices as they become real.
+
+- Testing framework: not selected yet.
+- Lint/format setup: not settled yet.
+- Multi-user household model: planned, not implemented.
+- Barcode scanning: planned, not implemented.
+- Offline/PWA behavior: planned, not fully implemented.
+- Advanced expiration workflows: planned, not fully implemented.
+- Component library: none selected; current UI is custom React plus global CSS.
+
+## Agent Maintenance Rule
+
+If you learn a stable convention while working, update this file in the same change when it helps future agents. Keep updates specific, current, and reversible. Do not turn temporary implementation details into permanent rules.
