@@ -19,18 +19,19 @@ export function ItemForm() {
           <span className="label">Item type</span>
           <input className="input" name="name" placeholder="Milk, rice, dishwashing liquid" required />
         </label>
-        <label className="field">
+        <div className="field">
           <span className="label">Category</span>
-          <select className="select" name="categoryId" required>
+          <div className="segmented-control" role="radiogroup" aria-label="Category">
             {categories
               .filter((category) => !category.parentCategoryId)
-              .map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
+              .map((category, index) => (
+                <label className="segment-option" key={category.id}>
+                  <input defaultChecked={index === 0} name="categoryId" type="radio" value={category.id} required />
+                  <span>{category.name}</span>
+                </label>
               ))}
-          </select>
-        </label>
+          </div>
+        </div>
       </div>
 
       <div className="form-row">
