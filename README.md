@@ -137,19 +137,18 @@ HomeStock is currently in **MVP development**. The core local inventory workflow
 
 ### Prerequisites
 
-- Node.js 20 or newer recommended
-- npm
+- Bun 1.3 or newer
 
 ### Installation
 
 ```bash
-npm install
+bun install
 ```
 
 ### Run Locally
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 Open the local Next.js URL printed by the dev server, usually:
@@ -163,14 +162,14 @@ On first launch, HomeStock redirects to `/setup` so you can create the first loc
 ### Build
 
 ```bash
-npm run build
-npm run start
+bun run build
+bun run start
 ```
 
 ### Lint
 
 ```bash
-npm run lint
+bun run lint
 ```
 
 > Note: the current `package.json` includes a `next lint` script. Depending on the installed Next.js version and local configuration, lint setup may need to be updated before this command is usable.
@@ -186,7 +185,7 @@ data/homestock.db
 You can override the database path with:
 
 ```bash
-DATABASE_PATH=./data/custom.db npm run dev
+DATABASE_PATH=./data/custom.db bun run dev
 ```
 
 Uploaded images are stored under:
