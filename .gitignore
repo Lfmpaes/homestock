@@ -1,2 +1,8 @@
 *.docx
 *.pdf
+node_modules
+.next
+tsconfig.tsbuildinfo
+data
+public/uploads
+.env
