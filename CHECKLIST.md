@@ -1,0 +1,284 @@
+# HomeStock Feature Checklist
+
+This checklist reflects the current repository implementation, not only the broader PRD. Status meanings:
+
+- `[x]` Implemented in the current app.
+- `[~]` Partially implemented or supported by the data model, but missing a complete user workflow.
+- `[ ]` Still needed.
+
+## Implemented
+
+### Foundation
+
+- [x] Next.js App Router application with TypeScript.
+- [x] Local SQLite persistence through `better-sqlite3`.
+- [x] Automatic database directory creation and schema migration at startup.
+- [x] WAL mode and foreign key support enabled for SQLite.
+- [x] Default category and location seeding.
+- [x] Local upload directory creation under `public/uploads`.
+- [x] Responsive global app shell with desktop sidebar and mobile bottom navigation.
+- [x] Root redirect flow that sends first-time users to setup, unauthenticated users to login, and authenticated users to the dashboard.
+
+### Authentication
+
+- [x] First-user local setup flow.
+- [x] Local username/password authentication as the intended auth model.
+- [x] Username and display name capture during setup.
+- [x] Password hashing with `scrypt`.
+- [x] Username/password login.
+- [x] Session table and HTTP-only session cookie.
+- [x] Session expiration.
+- [x] Protected app pages through `requireUser`.
+- [x] Sign out action that clears the session.
+
+### Inventory Data Model
+
+- [x] Categories and subcategories table.
+- [x] Storage locations table.
+- [x] Item types with category, control unit, target quantity, minimum quantity, default location, image, notes, archive flag, and timestamps.
+- [x] Product variants with brand, commercial name, package size, package unit, barcode field, preferred flag, image, notes, archive flag, and timestamps.
+- [x] Inventory batches with quantity, location, purchase date, expiration date, unit price, currency, notes, and timestamps.
+- [x] Immutable inventory movements with movement type, quantity delta, before/after quantities, reason, and timestamp.
+- [x] Shopping list items with manual/auto source, requested quantity, status, notes, and timestamps.
+
+### Inventory Workflow
+
+- [x] Inventory page with item search.
+- [x] Inventory page category filter for Food and Cleaning.
+- [x] Item creation form.
+- [x] Category selection during item creation.
+- [x] Initial product variant creation when creating an item.
+- [x] Initial batch creation when creating an item.
+- [x] Initial quantity capture.
+- [x] Tracking unit selection.
+- [x] Target quantity and minimum quantity capture.
+- [x] Default location selection.
+- [x] Brand, product name, package size, and package unit capture.
+- [x] Notes capture.
+- [x] Item image upload from file/camera input.
+- [x] Inventory card display with image or category placeholder.
+- [x] Aggregated current stock per item type.
+- [x] Variant count per item type.
+- [x] Stock status calculation: adequate, below target, low, out of stock, and not configured.
+- [x] Suggested purchase quantity calculation from target minus current quantity.
+- [x] Quick `+1` stock adjustment.
+- [x] Quick `-1` stock adjustment.
+- [x] Negative stock prevention.
+- [x] Batch consumption order prioritizing nearest expiration dates when available.
+- [x] Movement history rows written for initial stock, quick add, quick consume, purchase, and shopping-list purchase confirmation.
+
+### Purchases
+
+- [x] Register purchase form.
+- [x] Add purchase quantity to the selected item.
+- [x] Optional purchase date capture.
+- [x] Optional expiration date capture.
+- [x] Optional unit price capture.
+- [x] Optional purchase location capture.
+- [x] Optional purchase notes capture.
+- [x] Purchase action creates a new inventory batch.
+- [x] Purchase action writes a movement record.
+
+### Dashboard
+
+- [x] Dashboard page.
+- [x] Signed-in user display.
+- [x] Item type count.
+- [x] Total unit count.
+- [x] Below-target count.
+- [x] Out-of-stock count.
+- [x] Needs-attention section for below-target, low-stock, and out-of-stock items.
+- [x] Recent movement preview.
+- [x] Quick navigation to add item and shopping list.
+
+### Shopping List
+
+- [x] Shopping list page.
+- [x] Automatic suggestions from target stock gaps.
+- [x] Manual shopping list item form.
+- [x] Manual item can reference a tracked item.
+- [x] Manual item can be a free-form note.
+- [x] Requested quantity capture for manual items.
+- [x] Open list display with item, category, current quantity, target quantity, notes, and requested quantity.
+- [x] Confirm purchased tracked list items.
+- [x] Confirmation adds stock to inventory.
+- [x] Confirmation writes a purchase movement.
+- [x] Confirmation marks persisted manual list items as purchased.
+- [x] Hide automatic suggestions.
+- [x] Copy shopping list as plain text through a read-only textarea.
+
+### History
+
+- [x] Movement history page.
+- [x] Latest movement list.
+- [x] Item name and product name display.
+- [x] Movement type display.
+- [x] Timestamp display.
+- [x] Reason display.
+- [x] Quantity delta display.
+- [x] Before/after quantity display.
+
+### Settings and Export
+
+- [x] Settings page.
+- [x] Current local account display.
+- [x] CSV inventory export route.
+- [x] CSV export includes item, category, current quantity, target, minimum, unit, and status.
+- [x] CSV response includes download headers.
+
+### Image Handling
+
+- [x] Image type validation for JPEG, PNG, WebP, HEIC, and HEIF.
+- [x] Maximum upload size validation.
+- [x] Image auto-rotation.
+- [x] Image resize to fit within 1600x1600.
+- [x] WebP conversion and compression.
+- [x] Randomized uploaded image filenames.
+
+### Documentation and Design Assets
+
+- [x] README with current app status and setup instructions.
+- [x] PRD document.
+- [x] MVP implementation plan.
+- [x] Design direction documents and generated reference screens.
+- [x] App icon asset.
+
+## Partially Implemented
+
+- [~] Categories support parent/child records in the schema, but item creation only exposes top-level Food and Cleaning categories.
+- [~] Product variants exist in the schema and one variant is created per item, but there is no UI to add, edit, archive, or choose among multiple variants after item creation.
+- [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
+- [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
+- [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
+- [~] Barcode is present in the product variant schema, but there is no barcode entry UI, lookup, or scanner workflow.
+- [~] Locations exist and can be selected on item creation and purchase entry, but users cannot create, edit, archive, or manage locations from the UI.
+- [~] Archived flags exist for categories, item types, product variants, and locations, but archive/restore flows are not implemented.
+- [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
+- [~] Settings page exists, but it only shows account information and export access.
+- [~] Responsive layout is implemented, but PWA/offline behavior is not.
+
+## Still Needed
+
+### Account and Security
+
+- [ ] Password change flow.
+- [ ] Account deletion flow.
+- [ ] Export-before-deletion workflow.
+- [ ] Session management UI for viewing/revoking active sessions.
+- [ ] Rate limiting or lockout for repeated failed login attempts.
+- [ ] CSRF hardening review for server-action forms.
+
+### Household and Collaboration
+
+- [ ] Household entity and household setup.
+- [ ] Household naming and settings.
+- [ ] Household language, time zone, currency, and measurement-system settings.
+- [ ] Multiple users per household.
+- [ ] Invite flow.
+- [ ] Roles and permissions: administrator, member, viewer.
+- [ ] Authorization boundaries between households.
+- [ ] Multi-household support, if required by future scope.
+- [ ] Conflict handling for simultaneous household updates.
+
+### Categories, Subcategories, and Locations
+
+- [ ] Category management UI.
+- [ ] Subcategory management UI.
+- [ ] Assign item types to subcategories.
+- [ ] Location management UI.
+- [ ] Location archive/restore.
+- [ ] Category archive/restore.
+- [ ] Additional category support beyond Food and Cleaning in the UI.
+
+### Item and Product Management
+
+- [ ] Item detail page or modal.
+- [ ] Edit item type details.
+- [ ] Archive/delete item types.
+- [ ] Replace or remove item images.
+- [ ] Add product variants to existing items.
+- [ ] Edit product variants.
+- [ ] Archive/delete product variants.
+- [ ] Mark preferred variant.
+- [ ] Variant-level image management.
+- [ ] Variant-level barcode entry.
+- [ ] Show variant quantities under an item.
+- [ ] Choose a specific variant when registering purchases or confirming shopping-list purchases.
+
+### Stock and Batch Management
+
+- [ ] Batch detail view.
+- [ ] Edit batch quantity, location, purchase date, expiration date, unit price, and notes.
+- [ ] Manual correction workflow with explicit correction reason.
+- [ ] Mark a batch/package as finished.
+- [ ] Move stock between locations.
+- [ ] Support richer quantity adjustments than fixed `+1` and `-1`.
+- [ ] Optional fractional quantity support, if future scope requires it.
+- [ ] Reversal movements or adjustment audit behavior for corrections.
+- [ ] Prevent or warn on inconsistent batch totals after edits.
+
+### Expiration and Waste Reduction
+
+- [ ] Approaching-expiration dashboard section.
+- [ ] Expiration date filters.
+- [ ] Expiration date sorting.
+- [ ] Expiration alerts.
+- [ ] Expired item state.
+- [ ] Batch consumption suggestions based on nearest expiration.
+
+### Shopping List
+
+- [ ] Edit manual shopping list items.
+- [ ] Remove manual shopping list items.
+- [ ] Mark manual free-form items as purchased/completed without inventory changes.
+- [ ] Restore hidden automatic suggestions.
+- [ ] Choose purchase variant, location, purchase date, expiration date, and price when confirming a shopping-list item.
+- [ ] Shopping-list filtering or grouping by category/location.
+- [ ] Multiple shopping lists, if future scope requires them.
+- [ ] Share/export shopping list beyond textarea copy.
+
+### History and Reporting
+
+- [ ] History filters by item.
+- [ ] History filters by category.
+- [ ] History filters by movement type.
+- [ ] History filters by date range.
+- [ ] History pagination or incremental loading.
+- [ ] Movement detail view.
+- [ ] Inventory valuation or spending reports if price data becomes productized.
+- [ ] Consumption trend reports.
+
+### Import and Export
+
+- [ ] CSV import.
+- [ ] Richer CSV export options.
+- [ ] Export product variants.
+- [ ] Export batches.
+- [ ] Export movement history.
+- [ ] Export shopping list.
+- [ ] Full local backup/restore workflow.
+
+### Automation and PWA
+
+- [ ] Barcode scanning.
+- [ ] Barcode lookup or product autofill.
+- [ ] PWA manifest.
+- [ ] Service worker.
+- [ ] Offline read behavior.
+- [ ] Offline write queue/sync behavior.
+- [ ] Installable mobile experience polish.
+- [ ] Push or local notifications for low stock and expiration alerts.
+
+### Quality, Testing, and Operations
+
+- [ ] Automated tests for first-user setup, login, logout, and protected routes.
+- [ ] Automated tests for inventory creation and stock aggregation.
+- [ ] Automated tests for quick adjustments and negative-stock prevention.
+- [ ] Automated tests for movement history creation.
+- [ ] Automated tests for shopping-list suggestions, hide behavior, manual items, and purchase confirmation.
+- [ ] Automated tests for image upload validation and processing.
+- [ ] Automated tests for CSV export.
+- [ ] Responsive UI verification for dashboard, inventory, shopping list, history, settings, setup, and login.
+- [ ] Accessibility review for forms, navigation, contrast, keyboard usage, and screen-reader labels.
+- [ ] Replace deprecated or unsupported lint script if needed for the installed Next.js version.
+- [ ] Add a reliable CI check for typecheck, build, lint, and tests.
