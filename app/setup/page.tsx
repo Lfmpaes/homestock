@@ -18,9 +18,9 @@ export default async function SetupPage({
     <main className="auth-page">
       <form action={setupAction} className="auth-card form-grid">
         <div>
-          <span className="eyebrow">Local setup</span>
-          <h1 className="title">Create your HomeStock user</h1>
-          <p className="subtitle">This account is stored only in your local SQLite database.</p>
+          <span className="eyebrow">Welcome</span>
+          <h1 className="title">Create your account</h1>
+          <p className="subtitle">Your home supplies start here.</p>
         </div>
         {params.error ? <p className="error">{params.error}</p> : null}
         <label className="field">
@@ -36,7 +36,7 @@ export default async function SetupPage({
           <input autoComplete="new-password" className="input" minLength={8} name="password" required type="password" />
         </label>
         <button className="btn" type="submit">
-          Create local account
+          Create account
         </button>
       </form>
     </main>

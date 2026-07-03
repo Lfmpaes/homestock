@@ -1,4 +1,5 @@
 import { AppShell } from "@/components/AppShell";
+import { ThemeSettings } from "@/components/ThemeSettings";
 import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -10,13 +11,16 @@ export default async function SettingsPage() {
     <AppShell active="settings" title="Settings">
       <section className="page-header">
         <div>
-          <span className="eyebrow">Local settings</span>
-          <h1 className="title">Self-hosted configuration</h1>
-          <p className="subtitle">HomeStock is running with a local SQLite database and local uploads.</p>
+          <span className="eyebrow">Settings</span>
+          <h1 className="title">Preferences</h1>
+          <p className="subtitle">Choose how HomeStock works for you.</p>
         </div>
       </section>
 
       <section className="grid two-col">
+        <article className="card card-pad">
+          <ThemeSettings />
+        </article>
         <article className="card card-pad">
           <h2 style={{ marginTop: 0 }}>Account</h2>
           <p>
@@ -26,9 +30,9 @@ export default async function SettingsPage() {
         </article>
         <article className="card card-pad">
           <h2 style={{ marginTop: 0 }}>Export</h2>
-          <p className="subtitle">Download a CSV snapshot of your inventory.</p>
+          <p className="subtitle">Download a spreadsheet of your items.</p>
           <a className="btn" href="/api/export/inventory" style={{ marginTop: "1rem" }}>
-            Export inventory CSV
+            Download list
           </a>
         </article>
       </section>

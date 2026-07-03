@@ -2,11 +2,11 @@ import { adjustItemAction } from "@/lib/actions";
 import type { InventoryItem } from "@/lib/db";
 
 const statusLabel: Record<InventoryItem["status"], string> = {
-  adequate: "Adequate",
-  below_target: "Below Target",
+  adequate: "Enough",
+  below_target: "Restock Soon",
   low: "Low Stock",
   out_of_stock: "Out of Stock",
-  not_configured: "No Target"
+  not_configured: "No Reminder"
 };
 
 export function InventoryCard({ item }: { item: InventoryItem }) {
@@ -36,7 +36,7 @@ export function InventoryCard({ item }: { item: InventoryItem }) {
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.45rem" }}>
           <span className="muted">Current stock</span>
           <strong>
-            {item.currentQuantity} / {item.targetQuantity ?? "no target"} {item.unit}
+            {item.currentQuantity} / {item.targetQuantity ?? "not set"} {item.unit}
           </strong>
         </div>
         <div className="progress">

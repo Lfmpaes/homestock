@@ -15,14 +15,15 @@ export default async function ShoppingListPage({
   const params = await searchParams;
   const items = getShoppingListItems();
   const copyText = items.map((item) => `${item.requestedQuantity} x ${item.itemName}${item.notes ? ` - ${item.notes}` : ""}`).join("\n");
+  const itemCountLabel = `${items.length} ${items.length === 1 ? "item" : "items"} to buy.`;
 
   return (
     <AppShell active="shopping-list" title="Shopping List">
       <section className="page-header">
         <div>
-          <span className="eyebrow">Shopping list</span>
-          <h1 className="title">Suggested and manual purchases</h1>
-          <p className="subtitle">Suggestions are generated from target quantity minus current stock.</p>
+          <span className="eyebrow">List</span>
+          <h1 className="title">Shopping list</h1>
+          <p className="subtitle">Items are added when stock runs low, or when you add them yourself.</p>
         </div>
       </section>
 
@@ -33,7 +34,7 @@ export default async function ShoppingListPage({
           <div className="page-header" style={{ marginBottom: "1rem" }}>
             <div>
               <h2 style={{ margin: 0 }}>Open list</h2>
-              <p className="subtitle">{items.length} items ready for purchase.</p>
+              <p className="subtitle">{itemCountLabel}</p>
             </div>
           </div>
           <div className="list">
@@ -43,8 +44,8 @@ export default async function ShoppingListPage({
                   <div>
                     <strong>{item.itemName}</strong>
                     <div className="muted">
-                      {item.categoryName ?? "Manual"} • current {item.currentQuantity}
-                      {item.targetQuantity !== null ? ` / target ${item.targetQuantity}` : ""}
+                      {item.categoryName ?? "Added by you"} • you have {item.currentQuantity}
+                      {item.targetQuantity !== null ? ` / keep ${item.targetQuantity}` : ""}
                     </div>
                     {item.notes ? <div className="eyebrow">{item.notes}</div> : null}
                   </div>
@@ -72,7 +73,7 @@ export default async function ShoppingListPage({
                 </article>
               ))
             ) : (
-              <p className="subtitle">No items are below target and no manual items are open.</p>
+              <p className="subtitle">Your shopping list is clear.</p>
             )}
           </div>
         </div>

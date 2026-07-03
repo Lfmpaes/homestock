@@ -428,7 +428,7 @@ export function getShoppingListItems() {
       currentQuantity: item.currentQuantity,
       targetQuantity: item.targetQuantity,
       status: "open",
-      notes: "Auto-suggested from target stock"
+      notes: "Added because stock is low"
     }));
 
   return [...suggestions, ...manual];

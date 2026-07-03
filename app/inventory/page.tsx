@@ -16,6 +16,7 @@ export default async function InventoryPage({
   const categoryKey = params.category === "food" || params.category === "cleaning" ? params.category : undefined;
   const allCategoriesHref = params.q ? `/inventory?q=${encodeURIComponent(params.q)}` : "/inventory";
   const items = getInventoryItems({ categoryKey, query: params.q });
+  const itemCountLabel = `${items.length} ${items.length === 1 ? "item" : "items"} in your home.`;
 
   return (
     <AppShell active="inventory" title="Inventory">
@@ -23,10 +24,10 @@ export default async function InventoryPage({
         <div>
           <span className="eyebrow">Inventory</span>
           <h1 className="title">Food and cleaning supplies</h1>
-          <p className="subtitle">Manage item types, brands, quantities, targets, and purchases.</p>
+          <p className="subtitle">Add items, update counts, and keep enough on hand.</p>
         </div>
         <form className="toolbar">
-          <input className="input" name="q" placeholder="Search inventory..." style={{ minWidth: "14rem" }} defaultValue={params.q ?? ""} />
+          <input className="input" name="q" placeholder="Search items..." style={{ minWidth: "14rem" }} defaultValue={params.q ?? ""} />
           <div className="segmented-control toolbar-segment" role="radiogroup" aria-label="Category filter">
             <label className="segment-option">
               <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
@@ -59,7 +60,7 @@ export default async function InventoryPage({
         <div className="page-header" style={{ marginBottom: "1rem" }}>
           <div>
             <h2 style={{ margin: 0 }}>Current stock</h2>
-            <p className="subtitle">{items.length} item types registered.</p>
+            <p className="subtitle">{itemCountLabel}</p>
           </div>
         </div>
         {items.length ? (
@@ -69,7 +70,7 @@ export default async function InventoryPage({
             ))}
           </div>
         ) : (
-          <div className="card card-pad">Add your first item to start tracking HomeStock.</div>
+          <div className="card card-pad">Add your first item to start keeping count.</div>
         )}
       </section>
     </AppShell>

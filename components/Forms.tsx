@@ -11,12 +11,12 @@ export function ItemForm() {
     <form action={createItemAction} className="card card-pad form-grid">
       <div>
         <h2 style={{ margin: 0 }}>Add item</h2>
-        <p className="subtitle">Only the item name, category, and initial quantity are essential.</p>
+        <p className="subtitle">Start with the basics. You can add more details later.</p>
       </div>
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Item type</span>
+          <span className="label">Item</span>
           <input className="input" name="name" placeholder="Milk, rice, dishwashing liquid" required />
         </label>
         <div className="field">
@@ -40,8 +40,8 @@ export function ItemForm() {
           <input className="input" name="brand" placeholder="Optional" />
         </label>
         <label className="field">
-          <span className="label">Product name</span>
-          <input className="input" name="commercialName" placeholder="Defaults to item name" />
+          <span className="label">Name on package</span>
+          <input className="input" name="commercialName" placeholder="Same as item name" />
         </label>
       </div>
 
@@ -51,7 +51,7 @@ export function ItemForm() {
           <input className="input" min="0" name="quantity" step="1" type="number" defaultValue="1" />
         </label>
         <label className="field">
-          <span className="label">Tracking unit</span>
+          <span className="label">Unit</span>
           <select className="select" name="unit">
             {units.map((unit) => (
               <option key={unit} value={unit}>
@@ -64,11 +64,11 @@ export function ItemForm() {
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Target quantity</span>
+          <span className="label">Keep on hand</span>
           <input className="input" min="0" name="targetQuantity" step="1" type="number" />
         </label>
         <label className="field">
-          <span className="label">Minimum quantity</span>
+          <span className="label">Restock at</span>
           <input className="input" min="0" name="minimumQuantity" step="1" type="number" />
         </label>
       </div>
@@ -77,7 +77,7 @@ export function ItemForm() {
         <label className="field">
           <span className="label">Location</span>
           <select className="select" name="locationId">
-            <option value="">No default location</option>
+            <option value="">No usual spot</option>
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
                 {location.name}
@@ -121,8 +121,8 @@ export function PurchaseForm() {
   return (
     <form action={addPurchaseAction} className="card card-pad form-grid">
       <div>
-        <h2 style={{ margin: 0 }}>Register purchase</h2>
-        <p className="subtitle">Add purchased quantity to the selected item.</p>
+        <h2 style={{ margin: 0 }}>Add purchase</h2>
+        <p className="subtitle">Add what you bought to your stock.</p>
       </div>
       <label className="field">
         <span className="label">Item</span>
@@ -142,7 +142,7 @@ export function PurchaseForm() {
         <label className="field">
           <span className="label">Location</span>
           <select className="select" name="locationId">
-            <option value="">Default</option>
+            <option value="">Usual spot</option>
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
                 {location.name}
@@ -184,13 +184,13 @@ export function ManualShoppingForm() {
   return (
     <form action={addManualShoppingItemAction} className="card card-pad form-grid">
       <div>
-        <h2 style={{ margin: 0 }}>Manual list item</h2>
-        <p className="subtitle">Add an inventory item or a free-form note.</p>
+        <h2 style={{ margin: 0 }}>Add to list</h2>
+        <p className="subtitle">Add a saved item or a quick note.</p>
       </div>
       <label className="field">
-        <span className="label">Tracked item</span>
+        <span className="label">Saved item</span>
         <select className="select" name="itemTypeId">
-          <option value="">No tracked item</option>
+          <option value="">No saved item</option>
           {items.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
