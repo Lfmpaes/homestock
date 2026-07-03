@@ -73,6 +73,7 @@ Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/cla
 - Keep upload/image processing concerns in `lib/uploads.ts`.
 - Do not introduce a new state manager, ORM, UI kit, or styling framework without a clear reason and user approval.
 - Use plain form submissions and progressive enhancement where practical.
+- Use client components for truly client-side UI preferences or interactions, such as per-device theme selection. Keep those preferences local when they are not account or household data.
 - Revalidate affected routes after mutations with `revalidatePath`.
 - Redirect after successful form mutations when that matches the existing flow.
 
@@ -93,10 +94,14 @@ Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/cla
 ## UI Copy
 
 - Use plain household language.
+- Keep implementation details out of normal product screens. Avoid terms like "SQLite", "database", "uploads", "self-hosted", "local", "variant", "batch", "movement", "target quantity", and "manual" unless the screen is explicitly technical or administrative.
+- Prefer household wording over inventory-system wording. For example: "Preferences" over "Configuration", "Recent changes" over "Recent movement", "Keep on hand" over "Target quantity", "Restock soon" over "Below target", and "Saved item" over "Tracked item".
 - Prefer action labels like "Add item", "Add purchase", "Save item", and "Sign out".
 - Avoid technical wording in user-facing screens unless the page is explicitly administrative.
 - Keep page subtitles useful and short.
 - Preserve the product tone: calm, practical, direct.
+- Settings should feel like everyday product preferences, not an admin console, unless the task specifically asks for an admin surface.
+- Translate stored technical values at the display boundary instead of showing raw internal strings to users.
 
 ## Commands
 
@@ -117,6 +122,8 @@ For most changes, run the most relevant command available:
 - `bun run build` for application/type integration checks.
 - Focused manual browser checks for UI workflows.
 - `bun run lint` only if the local lint setup is known to work.
+
+If `bun run build` runs while a dev server is active, restart `bun run dev` before final browser checks. The production build rewrites `.next`, which can leave the running dev server serving stale chunks.
 
 When changing stock logic, verify:
 
