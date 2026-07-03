@@ -14,6 +14,7 @@ export default async function InventoryPage({
   await requireUser();
   const params = await searchParams;
   const categoryKey = params.category === "food" || params.category === "cleaning" ? params.category : undefined;
+  const allCategoriesHref = params.q ? `/inventory?q=${encodeURIComponent(params.q)}` : "/inventory";
   const items = getInventoryItems({ categoryKey, query: params.q });
 
   return (
@@ -25,15 +26,25 @@ export default async function InventoryPage({
           <p className="subtitle">Manage item types, brands, quantities, targets, and purchases.</p>
         </div>
         <form className="toolbar">
-          <input className="input" name="q" placeholder="Search inventory..." style={{ minWidth: "14rem" }} />
-          <select className="select" name="category">
-            <option value="">All categories</option>
-            <option value="food">Food</option>
-            <option value="cleaning">Cleaning</option>
-          </select>
+          <input className="input" name="q" placeholder="Search inventory..." style={{ minWidth: "14rem" }} defaultValue={params.q ?? ""} />
+          <div className="segmented-control toolbar-segment" role="radiogroup" aria-label="Category filter">
+            <label className="segment-option">
+              <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
+              <span>Food</span>
+            </label>
+            <label className="segment-option">
+              <input defaultChecked={categoryKey === "cleaning"} name="category" type="radio" value="cleaning" />
+              <span>Cleaning</span>
+            </label>
+          </div>
           <button className="btn secondary" type="submit">
             Filter
           </button>
+          {categoryKey ? (
+            <a className="btn secondary" href={allCategoriesHref}>
+              All
+            </a>
+          ) : null}
         </form>
       </section>
 
