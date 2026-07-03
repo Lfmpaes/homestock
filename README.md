@@ -129,7 +129,7 @@ HomeStock is currently in **MVP development**. The core local inventory workflow
 ├── lib/                    # Auth, database, actions, uploads
 ├── design/                 # Design direction and generated reference screens
 ├── PLAN.md                 # MVP implementation plan
-├── PRD-EN.md               # Product requirements in English
+├── PRD.en                  # Product requirements
 └── package.json
 ```
 
@@ -242,7 +242,7 @@ Planned next steps include:
 ## Product Docs
 
 - [`PLAN.md`](PLAN.md) - MVP execution plan.
-- [`PRD-EN.md`](PRD-EN.md) - Product requirements in English.
+- [`PRD.en`](PRD.en) - Product requirements.
 - [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction.
 
 ## Contributing
