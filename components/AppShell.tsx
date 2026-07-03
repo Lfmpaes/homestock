@@ -89,7 +89,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
           </span>
           <span>
             <span style={{ display: "block", fontSize: "1.15rem" }}>HomeStock</span>
-            <span className="eyebrow">Local household</span>
+            <span className="eyebrow">Home supplies</span>
           </span>
         </Link>
 

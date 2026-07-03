@@ -32,7 +32,7 @@ export async function setupAction(formData: FormData) {
   const password = text(formData, "password");
 
   if (username.length < 3 || password.length < 8) {
-    redirect("/setup?error=Username%20must%20have%203%20characters%20and%20password%208%20characters.");
+    redirect("/setup?error=Use%20at%20least%203%20characters%20for%20the%20username%20and%208%20for%20the%20password.");
   }
 
   const existing = db.prepare("SELECT COUNT(*) as count FROM users").get() as { count: number };
@@ -83,7 +83,7 @@ export async function createItemAction(formData: FormData) {
   const notes = optionalText(formData, "notes");
   const imagePath = await saveUploadedImage(fileValue(formData, "image"));
 
-  if (!name || !categoryId) redirect("/inventory?error=Item%20name%20and%20category%20are%20required.");
+  if (!name || !categoryId) redirect("/inventory?error=Add%20an%20item%20name%20and%20category.");
 
   db.transaction(() => {
     const itemResult = db
@@ -112,7 +112,7 @@ export async function createItemAction(formData: FormData) {
       db.prepare(
         `INSERT INTO inventory_movements
           (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-         VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Initial item registration')`
+         VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Starting amount')`
       ).run(productVariantId, Number(batchResult.lastInsertRowid), quantity, quantity);
     }
   })();
@@ -125,18 +125,18 @@ export async function adjustItemAction(formData: FormData) {
   await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const delta = numberValue(formData, "delta");
-  const reason = optionalText(formData, "reason") ?? (delta > 0 ? "Quick add" : "Quick consume");
+  const reason = optionalText(formData, "reason") ?? (delta > 0 ? "Added by hand" : "Used at home");
 
   if (!itemTypeId || delta === 0) redirect("/inventory");
 
   const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/inventory?error=Create%20a%20product%20variant%20before%20adjusting%20stock.");
+  if (!variant) redirect("/inventory?error=Add%20this%20item%20again%20before%20changing%20stock.");
 
   const item = getInventoryItem(itemTypeId);
   if (!item) redirect("/inventory");
   const before = item.currentQuantity;
   const after = before + delta;
-  if (after < 0) redirect("/inventory?error=Quantity%20cannot%20be%20negative.");
+  if (after < 0) redirect("/inventory?error=Stock%20cannot%20go%20below%20zero.");
 
   db.transaction(() => {
     if (delta > 0) {
@@ -194,10 +194,10 @@ export async function addPurchaseAction(formData: FormData) {
   const locationId = numberValue(formData, "locationId") || null;
   const note = optionalText(formData, "notes");
 
-  if (!itemTypeId || quantity <= 0) redirect("/inventory?error=Purchase%20needs%20an%20item%20and%20quantity.");
+  if (!itemTypeId || quantity <= 0) redirect("/inventory?error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
 
   const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/inventory?error=Create%20a%20product%20variant%20before%20adding%20a%20purchase.");
+  if (!variant) redirect("/inventory?error=Add%20this%20item%20again%20before%20adding%20a%20purchase.");
 
   const before = getInventoryItem(itemTypeId)?.currentQuantity ?? 0;
   const after = before + quantity;
@@ -215,7 +215,7 @@ export async function addPurchaseAction(formData: FormData) {
       `INSERT INTO inventory_movements
         (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
        VALUES (?, ?, 'purchase', ?, ?, ?, ?)`
-    ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after, note ?? "Purchase entry");
+    ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after, note ?? "Purchase");
   })();
 
   revalidatePath("/");
@@ -228,7 +228,7 @@ export async function addManualShoppingItemAction(formData: FormData) {
   const quantity = Math.max(numberValue(formData, "quantity", 1), 1);
   const notes = optionalText(formData, "notes");
 
-  if (!itemTypeId && !notes) redirect("/shopping-list?error=Choose%20an%20item%20or%20write%20a%20manual%20note.");
+  if (!itemTypeId && !notes) redirect("/shopping-list?error=Choose%20an%20item%20or%20write%20a%20note.");
 
   db.prepare(
     `INSERT INTO shopping_list_items (item_type_id, source, requested_quantity, notes)
@@ -247,7 +247,7 @@ export async function confirmShoppingItemAction(formData: FormData) {
   if (!itemTypeId || quantity <= 0) redirect("/shopping-list");
 
   const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/shopping-list?error=Create%20a%20product%20variant%20before%20confirming%20a%20purchase.");
+  if (!variant) redirect("/shopping-list?error=Add%20this%20item%20again%20before%20marking%20it%20purchased.");
 
   const before = getInventoryItem(itemTypeId)?.currentQuantity ?? 0;
   const after = before + quantity;
@@ -257,14 +257,14 @@ export async function confirmShoppingItemAction(formData: FormData) {
       .prepare(
         `INSERT INTO inventory_batches
           (product_variant_id, quantity, notes)
-         VALUES (?, ?, 'Confirmed from shopping list')`
+         VALUES (?, ?, 'Marked as bought')`
       )
       .run(variant.id, quantity);
 
     db.prepare(
       `INSERT INTO inventory_movements
         (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-       VALUES (?, ?, 'purchase', ?, ?, ?, 'Confirmed from shopping list')`
+       VALUES (?, ?, 'purchase', ?, ?, ?, 'Marked as bought')`
     ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after);
 
     if (listId > 0) {
@@ -291,7 +291,7 @@ export async function hideShoppingSuggestionAction(formData: FormData) {
 export async function exportInventoryCsv() {
   await requireUser();
   const rows = getInventoryItems();
-  const header = ["Item", "Category", "Current quantity", "Target", "Minimum", "Unit", "Status"];
+  const header = ["Item", "Category", "Current stock", "Keep on hand", "Restock at", "Unit", "Status"];
   const body = rows.map((row) => [
     row.name,
     row.categoryName,

@@ -17,7 +17,7 @@ export default async function LoginPage({
         <div>
           <span className="eyebrow">Welcome back</span>
           <h1 className="title">Sign in to HomeStock</h1>
-          <p className="subtitle">Use your local username and password.</p>
+          <p className="subtitle">Enter your username and password.</p>
         </div>
         {params.error ? <p className="error">{params.error}</p> : null}
         <label className="field">

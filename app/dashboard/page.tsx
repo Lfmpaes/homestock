@@ -17,8 +17,8 @@ export default async function DashboardPage() {
       <section className="page-header">
         <div>
           <span className="eyebrow">HomeStock</span>
-          <h1 className="title">State of your home</h1>
-          <p className="subtitle">Signed in as {user.displayName}. Track food and cleaning supplies locally.</p>
+          <h1 className="title">Home overview</h1>
+          <p className="subtitle">Welcome, {user.displayName}. See what you have and what needs restocking.</p>
         </div>
         <div className="toolbar">
           <Link className="btn" href="/inventory?new=1">
@@ -31,9 +31,9 @@ export default async function DashboardPage() {
       </section>
 
       <section className="grid summary-grid" style={{ marginBottom: "1.5rem" }}>
-        <Stat label="Item types" value={stats.itemTypes} />
-        <Stat label="Total units" value={stats.totalUnits} />
-        <Stat label="Below target" value={stats.belowTarget} />
+        <Stat label="Items" value={stats.itemTypes} />
+        <Stat label="In stock" value={stats.totalUnits} />
+        <Stat label="Restock soon" value={stats.belowTarget} />
         <Stat label="Out of stock" value={stats.outOfStock} />
       </section>
 
@@ -41,8 +41,8 @@ export default async function DashboardPage() {
         <div>
           <div className="page-header" style={{ marginBottom: "1rem" }}>
             <div>
-              <h2 style={{ margin: 0 }}>Needs attention</h2>
-              <p className="subtitle">Low and below-target items.</p>
+              <h2 style={{ margin: 0 }}>Restock soon</h2>
+              <p className="subtitle">Items that are running low.</p>
             </div>
           </div>
           {attention.length ? (
@@ -57,14 +57,14 @@ export default async function DashboardPage() {
         </div>
 
         <aside className="card card-pad">
-          <h2 style={{ marginTop: 0 }}>Recent movement</h2>
+          <h2 style={{ marginTop: 0 }}>Recent changes</h2>
           <div className="list">
             {movements.length ? (
               movements.map((movement) => (
                 <div className="list-row" key={movement.id}>
                   <div>
                     <strong>{movement.itemName}</strong>
-                    <div className="muted">{movement.movementType.replaceAll("_", " ")}</div>
+                    <div className="muted">{movementLabel(movement.movementType)}</div>
                   </div>
                   <span className={movement.quantityDelta < 0 ? "chip out_of_stock" : "chip adequate"}>
                     {movement.quantityDelta > 0 ? "+" : ""}
@@ -73,13 +73,25 @@ export default async function DashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="subtitle">Movements appear after inventory changes.</p>
+              <p className="subtitle">Changes appear here after you update stock.</p>
             )}
           </div>
         </aside>
       </section>
     </AppShell>
   );
+}
+
+function movementLabel(type: string) {
+  const labels: Record<string, string> = {
+    initial_stock: "Added item",
+    quick_add: "Added stock",
+    quick_consume: "Used item",
+    purchase: "Added purchase",
+    shopping_confirmed: "Bought from list"
+  };
+
+  return labels[type] ?? "Updated stock";
 }
 
 function Stat({ label, value }: { label: string; value: number }) {

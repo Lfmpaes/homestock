@@ -1,6 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
 :root {
+  color-scheme: light;
   --background: #f8f9ff;
   --surface: #ffffff;
   --surface-low: #eff4ff;
@@ -21,6 +22,56 @@
   --danger-bg: #ffdad6;
   --success: #2f6f4e;
   --success-bg: #d9f4df;
+  --body-glow-primary: rgba(74, 124, 119, 0.14);
+  --body-glow-secondary: rgba(230, 126, 34, 0.1);
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-glass-strong: rgba(255, 255, 255, 0.9);
+  --surface-glass-soft: rgba(255, 255, 255, 0.72);
+  --background-glass: rgba(248, 249, 255, 0.82);
+  --outline-glass: rgba(191, 200, 198, 0.55);
+  --outline-glass-strong: rgba(191, 200, 198, 0.65);
+  --shadow-soft: rgba(11, 28, 48, 0.045);
+  --shadow-strong: rgba(11, 28, 48, 0.1);
+  --focus-ring: rgba(48, 99, 94, 0.18);
+  --selected-ring: rgba(48, 99, 94, 0.14);
+  --stat-glow: rgba(74, 124, 119, 0.08);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #071417;
+  --surface: #101f23;
+  --surface-low: #172a2e;
+  --surface-container: #20363a;
+  --surface-high: #294347;
+  --surface-highest: #335155;
+  --on-surface: #edf7f5;
+  --on-surface-muted: #a9bbb7;
+  --outline: #526863;
+  --primary: #9fd6cf;
+  --primary-container: #74aaa2;
+  --on-primary: #09201e;
+  --food: #ffb16e;
+  --cleaning: #8dccff;
+  --warning: #ffb36b;
+  --warning-bg: #492812;
+  --danger: #ffb4ab;
+  --danger-bg: #5a1f1d;
+  --success: #9bd9ad;
+  --success-bg: #1b3a27;
+  --body-glow-primary: rgba(116, 170, 162, 0.16);
+  --body-glow-secondary: rgba(255, 177, 110, 0.1);
+  --surface-glass: rgba(16, 31, 35, 0.8);
+  --surface-glass-strong: rgba(16, 31, 35, 0.92);
+  --surface-glass-soft: rgba(16, 31, 35, 0.72);
+  --background-glass: rgba(7, 20, 23, 0.84);
+  --outline-glass: rgba(82, 104, 99, 0.62);
+  --outline-glass-strong: rgba(82, 104, 99, 0.75);
+  --shadow-soft: rgba(0, 0, 0, 0.22);
+  --shadow-strong: rgba(0, 0, 0, 0.34);
+  --focus-ring: rgba(159, 214, 207, 0.24);
+  --selected-ring: rgba(159, 214, 207, 0.2);
+  --stat-glow: rgba(159, 214, 207, 0.08);
 }
 
 * {
@@ -30,8 +81,8 @@
 body {
   margin: 0;
   background:
-    radial-gradient(circle at top left, rgba(74, 124, 119, 0.14), transparent 30rem),
-    radial-gradient(circle at right 10rem, rgba(230, 126, 34, 0.1), transparent 22rem),
+    radial-gradient(circle at top left, var(--body-glow-primary), transparent 30rem),
+    radial-gradient(circle at right 10rem, var(--body-glow-secondary), transparent 22rem),
     var(--background);
   color: var(--on-surface);
   font-family: Inter, sans-serif;
@@ -58,10 +109,10 @@ textarea {
 
 .auth-card {
   width: min(100%, 440px);
-  background: rgba(255, 255, 255, 0.82);
-  border: 1px solid rgba(191, 200, 198, 0.65);
+  background: var(--surface-glass);
+  border: 1px solid var(--outline-glass-strong);
   border-radius: 1.5rem;
-  box-shadow: 0 24px 80px rgba(11, 28, 48, 0.1);
+  box-shadow: 0 24px 80px var(--shadow-strong);
   padding: 2rem;
   backdrop-filter: blur(14px);
 }
@@ -75,8 +126,8 @@ textarea {
   position: fixed;
   inset: 0 auto 0 0;
   width: 16rem;
-  background: rgba(255, 255, 255, 0.72);
-  border-right: 1px solid rgba(191, 200, 198, 0.5);
+  background: var(--surface-glass-soft);
+  border-right: 1px solid var(--outline-glass);
   padding: 1.5rem 1rem;
   backdrop-filter: blur(16px);
   display: flex;
@@ -195,10 +246,10 @@ textarea {
 }
 
 .card {
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(191, 200, 198, 0.55);
+  background: var(--surface-glass);
+  border: 1px solid var(--outline-glass);
   border-radius: 1rem;
-  box-shadow: 0 8px 30px rgba(11, 28, 48, 0.045);
+  box-shadow: 0 8px 30px var(--shadow-soft);
 }
 
 .card-pad {
@@ -219,7 +270,7 @@ textarea {
   width: 7rem;
   height: 7rem;
   border-radius: 999px;
-  background: rgba(74, 124, 119, 0.08);
+  background: var(--stat-glow);
   position: absolute;
   right: -2rem;
   top: -2rem;
@@ -281,14 +332,14 @@ textarea {
   border: 1px solid var(--outline);
   border-radius: 0.8rem;
   padding: 0.75rem 0.85rem;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--surface-glass);
   color: var(--on-surface);
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
-  outline: 2px solid rgba(48, 99, 94, 0.18);
+  outline: 2px solid var(--focus-ring);
   border-color: var(--primary);
 }
 
@@ -301,12 +352,17 @@ textarea {
   padding: 0.25rem;
   border: 1px solid var(--outline);
   border-radius: 0.8rem;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--surface-glass);
 }
 
 .toolbar-segment {
   width: auto;
   min-width: 14rem;
+}
+
+.theme-segment {
+  max-width: 28rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .segment-option {
@@ -340,11 +396,11 @@ textarea {
 .segment-option input:checked + span {
   background: var(--surface-low);
   color: var(--primary);
-  box-shadow: inset 0 0 0 1px rgba(48, 99, 94, 0.14);
+  box-shadow: inset 0 0 0 1px var(--selected-ring);
 }
 
 .segment-option:focus-within span {
-  outline: 2px solid rgba(48, 99, 94, 0.18);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -429,7 +485,7 @@ textarea {
 .stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(191, 200, 198, 0.6);
+  border: 1px solid var(--outline-glass-strong);
   border-radius: 0.85rem;
   overflow: hidden;
   background: var(--surface-low);
@@ -503,7 +559,7 @@ textarea {
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
-    background: rgba(248, 249, 255, 0.82);
+    background: var(--background-glass);
     backdrop-filter: blur(14px);
   }
 
@@ -515,8 +571,8 @@ textarea {
     justify-content: space-around;
     align-items: center;
     padding: 0.65rem 0.75rem 1rem;
-    background: rgba(255, 255, 255, 0.9);
-    border-top: 1px solid rgba(191, 200, 198, 0.55);
+    background: var(--surface-glass-strong);
+    border-top: 1px solid var(--outline-glass);
     border-radius: 1.25rem 1.25rem 0 0;
     backdrop-filter: blur(16px);
   }
