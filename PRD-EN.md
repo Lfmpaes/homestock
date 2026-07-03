@@ -234,14 +234,14 @@ The MVP should include:
 ### FR-01 — Registration and access
 
 Users must be able to:
-- Create an account with an email address and password.
+- Create a local account with a username and password.
 - Sign in and sign out.
-- Recover their password.
+- Change their password while authenticated.
 - Maintain a secure authenticated session.
 - Delete their account.
 - Export their data before deletion.
 
-Social login may be introduced after the MVP.
+HomeStock will rely solely on local username/password authentication. Email authentication, social login, magic links, and third-party identity providers are not part of the product scope.
 
 ### FR-02 — Household
 
@@ -599,10 +599,9 @@ Mobile navigation should use a bottom bar or compact menu with prominent access 
 
 ### User
 - id
-- name
-- email
+- username
+- display_name
 - password_hash
-- avatar_url
 - language
 - timezone
 - created_at
@@ -844,7 +843,7 @@ Support current versions of major browsers:
 ## 15. MVP acceptance criteria
 
 The MVP will be considered functional when:
-- A user can create an account and household.
+- A user can create a local username/password account and household.
 - The user can register categories, item types, and products.
 - An item type can contain products from different brands.
 - The system correctly calculates aggregated stock.
