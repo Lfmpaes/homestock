@@ -20,6 +20,7 @@ const themeScript = `
 `;
 
 export const metadata: Metadata = {
+  applicationName: "homestock",
   title: "HomeStock",
   description: "Home supplies inventory"
 };
