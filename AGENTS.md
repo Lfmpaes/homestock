@@ -63,8 +63,11 @@ Use these principles when touching UI:
 - Prefer existing CSS variables in `app/globals.css` over hardcoded color values so both themes stay consistent.
 - Keep top-level app page headers compact. Prefer a single clear title, and only add eyebrow/subtitle copy when it adds useful context that is not already obvious from the page.
 - When header actions would otherwise wrap awkwardly on narrower widths, prefer icon-only controls with accessible labels over stacked text buttons.
+- On mobile, keep top-level page titles and primary header actions aligned compactly; one row is preferred when actions are icon-only.
+- Mobile bottom navigation should expose all primary app destinations, including Settings.
 - Avoid browser-default file input presentation in product UI. Wrap uploads in a custom-styled control that matches the rest of the interface.
 - Make filter and segmented controls resilient to narrower widths and longer labels. Avoid one-off inline sizing that forces awkward wrapping or text overflow.
+- Inventory filters should have a deliberate mobile layout: search first, compact icon actions, and category segmented controls on a stable row.
 
 Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/classes over adding isolated one-off styling.
 
@@ -132,6 +135,8 @@ For most changes, run the most relevant command available:
 - `bun run lint` only if the local lint setup is known to work.
 
 If `bun run build` runs while a dev server is active, restart `bun run dev` before final browser checks. The production build rewrites `.next`, which can leave the running dev server serving stale chunks.
+
+If browser verification shows missing page files, empty pages, or unexpected 404/500 errors after a build, check for stale `next-serv` or `homestock` processes and restart the dev server before judging the UI.
 
 When changing stock logic, verify:
 
