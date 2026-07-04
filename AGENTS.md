@@ -17,6 +17,7 @@ Current stack:
 - Global CSS in `app/globals.css`
 - Local uploads stored under `public/uploads`
 - SQLite database created under `data/homestock.db` unless `DATABASE_PATH` is set
+- Development server bootstrapped through `scripts/dev-server.cjs` so the local process title is `homestock` for IDE/server discovery tools
 
 Core product docs:
 
@@ -112,6 +113,8 @@ bun install
 bun run dev
 bun run build
 ```
+
+`bun run dev` uses the custom `scripts/dev-server.cjs` bootstrap instead of plain `next dev`.
 
 There is a `bun run lint` script, but it currently calls `next lint`; this may require lint setup changes with the installed Next.js version. If lint fails because the command is unavailable or unconfigured, report that separately from code failures.
 
