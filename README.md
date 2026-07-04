@@ -1,8 +1,7 @@
-<p align="center">
-  <img src="./logo/pantry-outlined.svg" alt="HomeStock pantry logo" width="84" />
-</p>
-
-# HomeStock
+<h1>
+  <img src="./logo/pantry-outlined.svg" alt="HomeStock pantry logo" width="42" align="left" style="margin-right: 0.5rem;" />
+   HomeStock
+</h1>
 
 ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs)
 ![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
