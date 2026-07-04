@@ -145,6 +145,12 @@ textarea {
   display: none;
 }
 
+.mobile-topbar-title {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
 .bottom-nav {
   display: none;
 }
@@ -294,10 +300,27 @@ textarea {
   justify-content: flex-end;
 }
 
+.inventory-header {
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.inventory-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
 .inventory-filter {
   justify-content: flex-end;
   align-items: flex-start;
   max-width: min(100%, 44rem);
+}
+
+.inventory-filter-bar {
+  justify-content: flex-start;
+  align-items: center;
+  max-width: none;
+  margin-bottom: 1rem;
 }
 
 .inventory-search {
@@ -335,6 +358,86 @@ textarea {
 .btn.warning {
   background: var(--warning-bg);
   color: var(--warning);
+}
+
+.inventory-results {
+  margin-top: 0;
+}
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.inventory-add-layout {
+  width: min(100%, 56rem);
+  display: grid;
+  gap: 1rem;
+}
+
+.add-page-header {
+  align-items: center;
+}
+
+.add-page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--on-surface-muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.add-page-back:hover {
+  color: var(--primary);
+}
+
+.add-page-back:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  border-radius: 0.5rem;
+}
+
+.add-mode-tabs {
+  width: min(100%, 28rem);
+  min-height: 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border: 1px solid var(--outline);
+  border-radius: 0.8rem;
+  background: var(--surface-glass);
+}
+
+.add-mode-tab {
+  min-width: 0;
+  min-height: 2.4rem;
+  display: grid;
+  place-items: center;
+  padding: 0 0.55rem;
+  border-radius: 0.6rem;
+  color: var(--on-surface-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-mode-tab.active {
+  background: var(--surface-low);
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--selected-ring);
+}
+
+.add-mode-tab:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 .field {
@@ -643,6 +746,7 @@ textarea {
   }
 
   .icon-responsive {
+    position: relative;
     width: 2.875rem;
     min-width: 2.875rem;
     height: 2.875rem;
@@ -673,13 +777,37 @@ textarea {
     display: flex;
     position: fixed;
     inset: 0 0 auto 0;
-    height: 4.75rem;
+    height: 4.35rem;
     z-index: 10;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
-    padding: 1rem;
+    padding: 0.8rem 1rem;
     background: var(--background-glass);
     backdrop-filter: blur(14px);
+  }
+
+  .mobile-topbar .brand {
+    width: 100%;
+    gap: 0.65rem;
+    color: var(--on-surface);
+  }
+
+  .mobile-topbar .brand-mark,
+  .mobile-topbar .brand-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+  }
+
+  .mobile-topbar-title {
+    min-width: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .bottom-nav {
@@ -748,20 +876,34 @@ textarea {
   }
 
   .inventory-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
     gap: 0.75rem;
+  }
+
+  .inventory-actions {
+    justify-content: flex-end;
+    justify-self: end;
+    margin-left: auto;
   }
 
   .inventory-filter {
     width: 100%;
     max-width: none;
     display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+  }
+
+  .inventory-filter.has-clear {
     grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 0.65rem;
   }
 
   .inventory-search {
     min-width: 0;
     max-width: none;
+    grid-column: 1;
   }
 
   .inventory-filter .toolbar-segment {
@@ -770,11 +912,22 @@ textarea {
     min-width: 0;
   }
 
+  .inventory-filter button.mobile-icon-button {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .inventory-filter.has-clear a.mobile-icon-button {
+    grid-column: 3;
+    justify-self: end;
+  }
+
   .inventory-filter .mobile-icon-button {
     grid-row: 1;
   }
 
   .mobile-icon-button {
+    position: relative;
     width: 2.875rem;
     min-width: 2.875rem;
     height: 2.875rem;
@@ -788,5 +941,27 @@ textarea {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+
+  .add-page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.75rem;
+  }
+
+  .add-page-back {
+    justify-self: end;
+    align-self: start;
+    font-size: 0.82rem;
+  }
+
+  .add-mode-tabs {
+    width: 100%;
+  }
+
+  .empty-state {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }
