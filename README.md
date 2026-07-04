@@ -1,5 +1,5 @@
 <h1>
-  <img src="./logo/pantry-outlined.svg" alt="HomeStock pantry logo" width="42" align="left" style="margin-right: 0.5rem;" />
+  <img src="./logo/logo-v3.svg" alt="HomeStock pantry logo" width="42" align="left" style="margin-right: 0.5rem;" />
    HomeStock
 </h1>
 

@@ -74,7 +74,8 @@ Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/cla
 ## Branding Assets
 
 - Logo source files live in `logo/`.
-- `public/homestock-icon.svg` is the app icon used by Next metadata and in-app branding.
+- `logo/logo-v3.svg` is the current default HomeStock brand mark and should be the source used for app branding and README usage.
+- `public/homestock-icon.svg` is the public app icon used by Next metadata and in-app branding, and should stay aligned with `logo/logo-v3.svg`.
 - `logo/pantry.svg` is the standalone pantry mark without the rounded square app icon background.
 - `logo/pantry-outlined.svg` is the standalone pantry mark for white or light backgrounds, including the README title. Its sage outline should remain exterior-only so inner pantry objects keep their original visual size.
 - Preserve transparent backgrounds for standalone logo marks. Do not add white canvas paths around SVG artwork unless a specific export target requires it.
@@ -166,6 +167,13 @@ When changing uploads, verify:
 - File type and size validation still works.
 - Images are resized/converted as expected.
 - Stored paths remain browser-accessible.
+
+For browser checks that need user authentication, use the following testing credentials:
+
+- Username: `lfmpaes`
+- Password: `12345678`
+
+Prefer navigating to `http://localhost:3000` instead of `http://127.0.0.1:3000` when testing
 
 For throwaway local/browser checks that need a first-user setup, use these test-only credentials unless the user provides different ones:
 

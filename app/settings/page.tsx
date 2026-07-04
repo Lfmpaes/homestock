@@ -29,40 +29,56 @@ export default async function SettingsPage({
       {params.error ? <p className="error">{params.error}</p> : null}
 
       <section className="settings-overview">
-        <article className="card card-pad">
+        <article className="card card-pad settings-section-card">
+          <div className="settings-action-row">
+            <h2 className="settings-section-title">Account</h2>
+            <div className="settings-account-summary">
+              <p>
+                <strong>{user.displayName}</strong>
+              </p>
+              <p className="muted">Username: {user.username}</p>
+              <span className="settings-link-arrow" aria-hidden="true" />
+            </div>
+          </div>
+        </article>
+
+        <article className="card card-pad settings-section-card">
           <ThemeSettings />
         </article>
 
-        <Link className="card card-pad settings-link-card" href="/settings/categories">
-          <div>
-            <h2>Household groups</h2>
-            <p className="subtitle">Food, cleaning, and other groups used when adding items.</p>
-          </div>
-          <span className="settings-card-meta">{activeCategories.length} active</span>
-        </Link>
+        <article className="card card-pad settings-section-card">
+          <h2 className="settings-section-title">Household setup</h2>
+          <div className="settings-row-list">
+            <Link className="settings-link-card" href="/settings/categories">
+              <div>
+                <h2>Household groups</h2>
+                <p className="subtitle">Food, cleaning, and other groups used when adding items.</p>
+              </div>
+              <span className="settings-card-meta">{activeCategories.length} active</span>
+              <span className="settings-link-arrow" aria-hidden="true" />
+            </Link>
 
-        <Link className="card card-pad settings-link-card" href="/settings/locations">
-          <div>
-            <h2>Storage spots</h2>
-            <p className="subtitle">Usual places like pantry, refrigerator, and laundry room.</p>
+            <Link className="settings-link-card" href="/settings/locations">
+              <div>
+                <h2>Storage spots</h2>
+                <p className="subtitle">Usual places like pantry, refrigerator, and laundry room.</p>
+              </div>
+              <span className="settings-card-meta">{activeLocations.length} active</span>
+              <span className="settings-link-arrow" aria-hidden="true" />
+            </Link>
           </div>
-          <span className="settings-card-meta">{activeLocations.length} active</span>
-        </Link>
-
-        <article className="card card-pad settings-compact-card">
-          <h2>Account</h2>
-          <p>
-            <strong>{user.displayName}</strong>
-          </p>
-          <p className="muted">Username: {user.username}</p>
         </article>
 
-        <article className="card card-pad settings-compact-card">
-          <h2>Export</h2>
-          <p className="subtitle">Download a spreadsheet of your items.</p>
-          <a className="btn" href="/api/export/inventory">
-            Download list
-          </a>
+        <article className="card card-pad settings-section-card settings-compact-card">
+          <div className="settings-action-row">
+            <div>
+              <h2 className="settings-section-title">Data export</h2>
+              <p className="subtitle">Download a spreadsheet of your items.</p>
+            </div>
+            <a className="btn" href="/api/export/inventory">
+              Download list
+            </a>
+          </div>
         </article>
       </section>
     </AppShell>

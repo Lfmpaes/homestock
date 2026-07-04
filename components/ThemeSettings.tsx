@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import type { SVGProps } from "react";
 
 type ThemePreference = "system" | "light" | "dark";
+type IconProps = SVGProps<SVGSVGElement>;
 
 const storageKey = "homestock-theme";
 const preferences: Array<{ value: ThemePreference; label: string }> = [
@@ -10,6 +12,46 @@ const preferences: Array<{ value: ThemePreference; label: string }> = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" }
 ];
+
+function SystemIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <rect x="3.5" y="4.5" width="17" height="11.5" rx="2" />
+      <path d="M9 19.5h6" />
+      <path d="M12 16v3.5" />
+    </svg>
+  );
+}
+
+function LightIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.8v2.4" />
+      <path d="M12 18.8v2.4" />
+      <path d="m4.2 4.2 1.7 1.7" />
+      <path d="m18.1 18.1 1.7 1.7" />
+      <path d="M2.8 12h2.4" />
+      <path d="M18.8 12h2.4" />
+      <path d="m4.2 19.8 1.7-1.7" />
+      <path d="m18.1 5.9 1.7-1.7" />
+    </svg>
+  );
+}
+
+function DarkIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M20.3 14.5A7.6 7.6 0 0 1 9.5 3.7 8.2 8.2 0 1 0 20.3 14.5Z" />
+    </svg>
+  );
+}
+
+const icons = {
+  system: SystemIcon,
+  light: LightIcon,
+  dark: DarkIcon
+};
 
 function resolveTheme(preference: ThemePreference) {
   if (preference !== "system") return preference;
@@ -74,24 +116,30 @@ export function ThemeSettings() {
   }
 
   return (
-    <div className="form-grid">
+    <div className="theme-settings-row">
       <div>
-        <h2 style={{ margin: 0 }}>Appearance</h2>
+        <h2 className="settings-section-title">Appearance</h2>
         <p className="subtitle">Choose the look you prefer.</p>
       </div>
       <div className="segmented-control theme-segment" role="radiogroup" aria-label="Theme preference">
-        {preferences.map((item) => (
-          <label className="segment-option" key={item.value}>
-            <input
-              checked={preference === item.value}
-              name="theme"
-              onChange={() => updatePreference(item.value)}
-              type="radio"
-              value={item.value}
-            />
-            <span>{item.label}</span>
-          </label>
-        ))}
+        {preferences.map((item) => {
+          const Icon = icons[item.value];
+          return (
+            <label className="segment-option theme-option" key={item.value}>
+              <input
+                checked={preference === item.value}
+                name="theme"
+                onChange={() => updatePreference(item.value)}
+                type="radio"
+                value={item.value}
+              />
+              <span>
+                <Icon className="theme-option-icon" aria-hidden="true" />
+                {item.label}
+              </span>
+            </label>
+          );
+        })}
       </div>
     </div>
   );
