@@ -26,6 +26,15 @@ function fileValue(formData: FormData, key: string) {
   return value instanceof File ? value : null;
 }
 
+function revalidateInventorySurfaces() {
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/inventory");
+  revalidatePath("/inventory/add");
+  revalidatePath("/shopping-list");
+  revalidatePath("/history");
+}
+
 export async function setupAction(formData: FormData) {
   const username = text(formData, "username");
   const displayName = text(formData, "displayName") || username;
@@ -83,7 +92,7 @@ export async function createItemAction(formData: FormData) {
   const notes = optionalText(formData, "notes");
   const imagePath = await saveUploadedImage(fileValue(formData, "image"));
 
-  if (!name || !categoryId) redirect("/inventory?error=Add%20an%20item%20name%20and%20category.");
+  if (!name || !categoryId) redirect("/inventory/add?mode=item&error=Add%20an%20item%20name%20and%20category.");
 
   db.transaction(() => {
     const itemResult = db
@@ -117,7 +126,7 @@ export async function createItemAction(formData: FormData) {
     }
   })();
 
-  revalidatePath("/");
+  revalidateInventorySurfaces();
   redirect("/inventory");
 }
 
@@ -194,10 +203,12 @@ export async function addPurchaseAction(formData: FormData) {
   const locationId = numberValue(formData, "locationId") || null;
   const note = optionalText(formData, "notes");
 
-  if (!itemTypeId || quantity <= 0) redirect("/inventory?error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
+  if (!itemTypeId || quantity <= 0) {
+    redirect("/inventory/add?mode=purchase&error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
+  }
 
   const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/inventory?error=Add%20this%20item%20again%20before%20adding%20a%20purchase.");
+  if (!variant) redirect("/inventory/add?mode=purchase&error=Add%20this%20item%20again%20before%20adding%20a%20purchase.");
 
   const before = getInventoryItem(itemTypeId)?.currentQuantity ?? 0;
   const after = before + quantity;
@@ -218,7 +229,7 @@ export async function addPurchaseAction(formData: FormData) {
     ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after, note ?? "Purchase");
   })();
 
-  revalidatePath("/");
+  revalidateInventorySurfaces();
   redirect("/inventory");
 }
 
