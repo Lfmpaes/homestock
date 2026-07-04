@@ -61,6 +61,10 @@ Use these principles when touching UI:
 - Keep touch targets comfortable, especially quantity steppers and primary actions.
 - UI changes must work in `light`, `dark`, and `system` theme modes.
 - Prefer existing CSS variables in `app/globals.css` over hardcoded color values so both themes stay consistent.
+- Keep top-level app page headers compact. Prefer a single clear title, and only add eyebrow/subtitle copy when it adds useful context that is not already obvious from the page.
+- When header actions would otherwise wrap awkwardly on narrower widths, prefer icon-only controls with accessible labels over stacked text buttons.
+- Avoid browser-default file input presentation in product UI. Wrap uploads in a custom-styled control that matches the rest of the interface.
+- Make filter and segmented controls resilient to narrower widths and longer labels. Avoid one-off inline sizing that forces awkward wrapping or text overflow.
 
 Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/classes over adding isolated one-off styling.
 
