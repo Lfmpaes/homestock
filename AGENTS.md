@@ -38,6 +38,7 @@ When a future chat reveals a stable user preference, add it here under "Working 
 - Prefer pragmatic, incremental changes over broad rewrites.
 - Preserve the local-first, self-hosted MVP direction unless the user explicitly changes it.
 - Keep code close to the existing patterns before introducing new abstractions.
+- If a dev server is already running, avoid killing or restarting it unless the task requires it; assume it may be running in a separate terminal managed by the user.
 - Avoid speculative features that are only planned in the PRD unless the task asks for them.
 - Make household workflows fast and obvious: adding stock, consuming stock, checking what is low, and building a shopping list should stay low-friction.
 - Favor readable code and explicit domain names over clever generalization.
