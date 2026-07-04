@@ -1,3 +1,4 @@
+import type { SVGProps } from "react";
 import { addManualShoppingItemAction, addPurchaseAction, createItemAction } from "@/lib/actions";
 import { getCategories, getInventoryItems, getLocations } from "@/lib/db";
 
@@ -87,7 +88,13 @@ export function ItemForm() {
         </label>
         <label className="field">
           <span className="label">Image</span>
-          <input accept="image/*" capture="environment" className="input" name="image" type="file" />
+          <span className="file-upload">
+            <input accept="image/*" capture="environment" className="file-input" name="image" type="file" />
+            <span className="file-upload-button">
+              <UploadIcon className="action-icon" aria-hidden="true" />
+              <span>Choose photo</span>
+            </span>
+          </span>
         </label>
       </div>
 
@@ -111,6 +118,18 @@ export function ItemForm() {
         Save item
       </button>
     </form>
+  );
+}
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function UploadIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 15.5V4.8" />
+      <path d="m7.8 8.9 4.2-4.1 4.2 4.1" />
+      <path d="M5.2 15.7v2.6a1.7 1.7 0 0 0 1.7 1.7h10.2a1.7 1.7 0 0 0 1.7-1.7v-2.6" />
+    </svg>
   );
 }
 

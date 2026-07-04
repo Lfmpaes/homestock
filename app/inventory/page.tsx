@@ -24,8 +24,8 @@ export default async function InventoryPage({
         <div>
           <h1 className="title">Inventory</h1>
         </div>
-        <form className="toolbar">
-          <input className="input" name="q" placeholder="Search items..." style={{ minWidth: "14rem" }} defaultValue={params.q ?? ""} />
+        <form className="toolbar inventory-filter">
+          <input className="input inventory-search" name="q" placeholder="Search items..." defaultValue={params.q ?? ""} />
           <div className="segmented-control toolbar-segment" role="radiogroup" aria-label="Category filter">
             <label className="segment-option">
               <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
