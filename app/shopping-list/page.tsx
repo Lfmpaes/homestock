@@ -21,9 +21,7 @@ export default async function ShoppingListPage({
     <AppShell active="shopping-list" title="Shopping List">
       <section className="page-header">
         <div>
-          <span className="eyebrow">List</span>
           <h1 className="title">Shopping list</h1>
-          <p className="subtitle">Items are added when stock runs low, or when you add them yourself.</p>
         </div>
       </section>
 

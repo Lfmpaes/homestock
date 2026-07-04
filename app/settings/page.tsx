@@ -11,9 +11,7 @@ export default async function SettingsPage() {
     <AppShell active="settings" title="Settings">
       <section className="page-header">
         <div>
-          <span className="eyebrow">Settings</span>
-          <h1 className="title">Preferences</h1>
-          <p className="subtitle">Choose how HomeStock works for you.</p>
+          <h1 className="title">Settings</h1>
         </div>
       </section>
 

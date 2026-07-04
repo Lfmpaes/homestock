@@ -32,8 +32,8 @@ export function InventoryCard({ item }: { item: InventoryItem }) {
           {item.categoryName}
           {item.locationName ? ` • ${item.locationName}` : ""}
         </span>
-        <h3 style={{ margin: "0.2rem 0 0.85rem" }}>{item.name}</h3>
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.85rem", marginBottom: "0.45rem" }}>
+        <h3 className="item-title">{item.name}</h3>
+        <div className="item-stock-row">
           <span className="muted">Current stock</span>
           <strong>
             {item.currentQuantity} / {item.targetQuantity ?? "not set"} {item.unit}
@@ -50,7 +50,7 @@ export function InventoryCard({ item }: { item: InventoryItem }) {
         </div>
       </div>
 
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem" }}>
+      <div className="item-actions">
         <div className="stepper">
           <form action={adjustItemAction}>
             <input name="itemTypeId" type="hidden" value={item.id} />

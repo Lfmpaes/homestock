@@ -238,7 +238,8 @@ textarea {
 }
 
 .inventory-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: stretch;
 }
 
 .two-col {
@@ -289,6 +290,10 @@ textarea {
   align-items: center;
 }
 
+.header-actions {
+  justify-content: flex-end;
+}
+
 .btn {
   border: 0;
   border-radius: 999px;
@@ -301,6 +306,12 @@ textarea {
   gap: 0.45rem;
   align-items: center;
   justify-content: center;
+}
+
+.action-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex: 0 0 auto;
 }
 
 .btn.secondary {
@@ -419,6 +430,7 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  min-width: 0;
 }
 
 .item-head {
@@ -426,6 +438,7 @@ textarea {
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .item-image {
@@ -442,6 +455,33 @@ textarea {
   place-items: center;
   color: var(--primary);
   font-size: 1.5rem;
+}
+
+.item-title {
+  margin: 0.2rem 0 0.85rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.item-stock-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  margin-bottom: 0.45rem;
+}
+
+.item-stock-row strong {
+  text-align: right;
+}
+
+.item-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: auto;
 }
 
 .chip {
@@ -534,9 +574,30 @@ textarea {
 
 @media (max-width: 1080px) {
   .summary-grid,
-  .inventory-grid,
   .two-col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1263px) {
+  .header-actions {
+    flex-wrap: nowrap;
+  }
+
+  .icon-responsive {
+    width: 2.875rem;
+    min-width: 2.875rem;
+    height: 2.875rem;
+    padding: 0;
+  }
+
+  .icon-responsive span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 }
 
@@ -607,5 +668,9 @@ textarea {
   .page-header {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .header-actions {
+    align-self: stretch;
   }
 }

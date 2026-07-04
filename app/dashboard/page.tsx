@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { requireUser } from "@/lib/auth";
@@ -7,7 +8,7 @@ import { getDashboardStats, getInventoryItems, getMovements } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const user = await requireUser();
+  await requireUser();
   const stats = getDashboardStats();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
   const movements = getMovements(5);
@@ -16,16 +17,16 @@ export default async function DashboardPage() {
     <AppShell active="dashboard" title="Home">
       <section className="page-header">
         <div>
-          <span className="eyebrow">HomeStock</span>
-          <h1 className="title">Home overview</h1>
-          <p className="subtitle">Welcome, {user.displayName}. See what you have and what needs restocking.</p>
+          <h1 className="title">Home</h1>
         </div>
-        <div className="toolbar">
-          <Link className="btn" href="/inventory?new=1">
-            Add item
+        <div className="toolbar header-actions">
+          <Link className="btn icon-responsive" href="/inventory?new=1" aria-label="Add item">
+            <PlusIcon className="action-icon" aria-hidden="true" />
+            <span>Add item</span>
           </Link>
-          <Link className="btn secondary" href="/shopping-list">
-            Shopping list
+          <Link className="btn secondary icon-responsive" href="/shopping-list" aria-label="Shopping list">
+            <ShoppingListIcon className="action-icon" aria-hidden="true" />
+            <span>Shopping list</span>
           </Link>
         </div>
       </section>
@@ -79,6 +80,28 @@ export default async function DashboardPage() {
         </aside>
       </section>
     </AppShell>
+  );
+}
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function PlusIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+function ShoppingListIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M8.5 4.8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2Z" />
+      <path d="M9.4 8.7h5.2" />
+      <path d="M9.4 12.4h5.2" />
+      <path d="m9.3 16.3 1.3 1.2 3-3.1" />
+    </svg>
   );
 }
 

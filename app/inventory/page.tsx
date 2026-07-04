@@ -22,9 +22,7 @@ export default async function InventoryPage({
     <AppShell active="inventory" title="Inventory">
       <section className="page-header">
         <div>
-          <span className="eyebrow">Inventory</span>
-          <h1 className="title">Food and cleaning supplies</h1>
-          <p className="subtitle">Add items, update counts, and keep enough on hand.</p>
+          <h1 className="title">Inventory</h1>
         </div>
         <form className="toolbar">
           <input className="input" name="q" placeholder="Search items..." style={{ minWidth: "14rem" }} defaultValue={params.q ?? ""} />
