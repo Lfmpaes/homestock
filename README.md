@@ -1,160 +1,105 @@
-<h1>
-  <img src="./logo/logo-v3.svg" alt="HomeStock pantry logo" width="42" align="left" style="margin-right: 0.5rem;" />
-   HomeStock
-</h1>
+<div align="center">
+  <img src="./logo/logo-v3.svg" alt="HomeStock logo" width="168" />
 
-![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs)
-![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
-![SQLite](https://img.shields.io/badge/SQLite-local-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
-![Status](https://img.shields.io/badge/status-MVP%20in%20development-f59e0b?style=for-the-badge)
-![License](https://img.shields.io/badge/license-GPLv3-2f855a?style=for-the-badge)
+  <h1>HomeStock</h1>
 
-HomeStock is a local-first household inventory manager for keeping track of groceries, pantry staples, cleaning products, and other everyday consumables. It helps answer the practical questions that usually get solved by memory, sticky notes, or opening every cabinet:
+  **🏠 A local-first household inventory manager for groceries, pantry staples, cleaning supplies, and everyday consumables.**
 
-- What do we already have at home?
-- What is running low?
-- Which products should go on the shopping list?
-- When did stock change, and by how much?
-- Where are common household items stored?
+  ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs)
+  ![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
+  ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
+  ![Status](https://img.shields.io/badge/status-MVP%20in%20development-f59e0b?style=for-the-badge)
+  ![License](https://img.shields.io/badge/license-GPLv3-2f855a?style=for-the-badge)
+</div>
 
-The current app is a self-hosted, single-user MVP built with Next.js App Router and SQLite. It runs locally, stores data in a local database, and keeps uploaded item images on disk.
+## ✨ Overview
 
-## Project Goals
+HomeStock helps you answer the practical questions that usually get solved by memory, sticky notes, or opening every cabinet:
 
-HomeStock is designed around a simple idea: household inventory should be fast enough to update in the moment and clear enough to trust while shopping.
+- 🥫 What do we already have at home?
+- 📉 What is running low?
+- 🛒 What should go on the shopping list?
+- 📦 Where is a product stored?
+- 🕒 When did stock change, and by how much?
 
-The product goals are:
+The current app is a self-hosted, single-user MVP built with Next.js App Router and SQLite. It runs locally, keeps inventory data in a local database, and stores uploaded item images on disk.
 
-- **Reduce duplicate purchases** by making current stock visible.
-- **Prevent surprise shortages** with target quantities and low-stock states.
-- **Support real household products** through item types, brands, package sizes, and batches.
-- **Make shopping lists automatic** by comparing current stock with desired stock.
-- **Keep data local and portable** for users who prefer self-hosted tools.
-- **Provide a strong mobile experience** for quick updates in kitchens, pantries, bathrooms, and laundry rooms.
-- **Create a foundation for future automation** such as barcode scanning, richer expiration tracking, and shared households.
+## 🚀 Major Features
 
-## Current Development Status
+| Feature | What it does |
+| --- | --- |
+| 🗂️ Inventory management | Create household item types, variants, quantities, targets, storage locations, notes, and images. |
+| 📊 Stock visibility | See low-stock items, below-target quantities, and recent movement from the dashboard. |
+| ➕ Quick adjustments | Add or consume stock with movement history recorded automatically. |
+| 🧾 Purchase tracking | Log purchases, create inventory batches, and keep a clean audit trail. |
+| 🛒 Shopping list | Combine automatic target-based suggestions with manual shopping items. |
+| 🖼️ Local image uploads | Validate, resize, convert to WebP, and store product images in `public/uploads`. |
+| 🔐 Local auth | Use a simple local account with username/password login and session cookies. |
+| 💾 Local-first storage | Keep data in SQLite with no external account provider or cloud database required. |
 
-HomeStock is currently in **MVP development**. The core local inventory workflow is implemented, while collaboration, advanced settings, and automation features remain planned.
-
-| Area | Status | Notes |
-| --- | --- | --- |
-| Local SQLite persistence | Implemented | Database is created automatically under `data/homestock.db` by default. |
-| First-user setup | Implemented | The first visit creates the local account. |
-| Username/password login | Implemented | Uses local session cookies and `scrypt` password hashing. |
-| Dashboard | Implemented | Shows stock totals, low-stock attention items, and recent movement. |
-| Inventory management | Implemented | Create item types, variants, quantities, targets, minimums, locations, notes, and images. |
-| Quantity adjustments | Implemented | Quick add/consume actions write movement history. |
-| Purchases | Implemented | Purchase entries create inventory batches and movement records. |
-| Shopping list | Implemented | Combines automatic target-based suggestions with manual items. |
-| Movement history | Implemented | Displays recent stock changes as an audit trail. |
-| CSV export | Implemented | Inventory export available from settings. |
-| Local image uploads | Implemented | Images are validated, resized, converted to WebP, and stored in `public/uploads`. |
-| Multi-household sharing | Planned | Described in the PRD, not yet implemented. |
-| Barcode scanning | Planned | Future workflow for faster product registration. |
-| Password recovery | Planned | Not included in the local single-user MVP. |
-| Offline/PWA polish | Planned | App is responsive, but advanced offline behavior is not complete. |
-
-## Features
-
-### Inventory Tracking
-
-- Register household item types such as milk, pasta, dishwashing liquid, laundry detergent, or sponges.
-- Organize items by default categories for **Food** and **Cleaning**.
-- Track product variants with brand, commercial name, package size, and package unit.
-- Store default locations such as pantry, refrigerator, laundry room, and bathroom cabinet.
-- Attach item photos through local upload.
-
-### Stock Intelligence
-
-- Set target quantities for each item type.
-- Set minimum quantities for urgent low-stock states.
-- View stock status at a glance:
-  - `adequate`
-  - `below_target`
-  - `low`
-  - `out_of_stock`
-  - `not_configured`
-- Generate suggested shopping quantities from `target quantity - current quantity`.
-
-### Shopping List
-
-- Automatically suggests items that are below target.
-- Add manual shopping list entries.
-- Copy the list as plain text.
-- Confirm purchased items and move them directly into inventory.
-- Hide automatic suggestions when they are not relevant.
-
-### Movement History
-
-- Every stock-changing action writes an immutable movement record.
-- History includes item name, product, movement type, delta, before/after quantities, reason, and timestamp.
-- Useful for understanding consumption patterns and debugging inventory mismatches.
-
-### Local-First Storage
-
-- SQLite database stored locally.
-- Uploaded images stored locally.
-- No external account provider or cloud database required.
-- Basic CSV export for inventory snapshots.
-
-## Tech Stack
+## 🧰 Stack
 
 | Layer | Technology |
 | --- | --- |
 | Framework | Next.js 15 App Router |
-| UI | React 19, CSS modules/global CSS |
+| UI | React 19, global CSS |
 | Language | TypeScript |
 | Database | SQLite via `better-sqlite3` |
-| Auth | Local username/password, signed session cookie |
-| Images | `sharp` for resize/compression/WebP conversion |
-| Runtime | Node.js |
+| Auth | Local username/password, signed session cookies |
+| Images | `sharp` for resize, compression, and WebP conversion |
+| Package manager | Bun |
 
-## Repository Structure
+## 📸 Screenshots
 
-```text
-.
-├── app/                    # Next.js App Router pages and API routes
-│   ├── api/export/         # CSV export endpoint
-│   ├── dashboard/          # Home dashboard
-│   ├── history/            # Inventory movement history
-│   ├── inventory/          # Inventory management
-│   ├── login/              # Login screen
-│   ├── settings/           # Account/export settings
-│   ├── setup/              # First-user setup
-│   └── shopping-list/      # Shopping list workflow
-├── components/             # App shell, forms, and inventory cards
-├── lib/                    # Auth, database, actions, uploads
-├── design/                 # Design direction and generated reference screens
-├── PLAN.md                 # MVP implementation plan
-├── PRD.en                  # Product requirements
-└── package.json
-```
+TBA
 
-## Getting Started
+## 🏗️ Current Status
 
-### Prerequisites
+HomeStock is currently in **MVP development**.
 
-- Bun 1.3 or newer
+Implemented today:
 
-### Installation
+- ✅ Local SQLite persistence
+- ✅ First-user setup
+- ✅ Username/password login
+- ✅ Dashboard overview
+- ✅ Inventory management
+- ✅ Quantity adjustments
+- ✅ Purchase entries
+- ✅ Shopping list workflow
+- ✅ Movement history
+- ✅ CSV export
+- ✅ Local image uploads
+
+Planned next:
+
+- 🧩 Editable categories and storage locations
+- 📄 Richer item detail pages
+- ⏰ Expiration-date views and alerts
+- 📷 Barcode scanning
+- 👥 Household sharing
+- 📱 PWA and offline polish
+
+## 🛠️ Local Setup
+
+### Requirements
+
+- Bun `1.3` or newer
+
+### Install
 
 ```bash
 bun install
 ```
 
-### Run Locally
+### Run the app
 
 ```bash
 bun run dev
 ```
 
-Open the local Next.js URL printed by the dev server, usually:
-
-```text
-http://localhost:3000
-```
+Open the local URL printed by the dev server, usually `http://localhost:3000`.
 
 On first launch, HomeStock redirects to `/setup` so you can create the first local user.
 
@@ -171,92 +116,44 @@ bun run start
 bun run lint
 ```
 
-> Note: the current `package.json` includes a `next lint` script. Depending on the installed Next.js version and local configuration, lint setup may need to be updated before this command is usable.
+`bun run lint` currently calls `next lint`; depending on the installed Next.js version and local configuration, lint setup may still need adjustment.
 
-## Configuration
+## ⚙️ Configuration
 
-HomeStock works without environment variables. By default, the SQLite database is created at:
+HomeStock works without environment variables.
 
-```text
-data/homestock.db
-```
+- 🗄️ Default database path: `data/homestock.db`
+- 🖼️ Upload directory: `public/uploads`
+- 🔧 Override database path with `DATABASE_PATH=./data/custom.db bun run dev`
 
-You can override the database path with:
+## 📚 Project Docs
 
-```bash
-DATABASE_PATH=./data/custom.db bun run dev
-```
+- [`PRD.md`](PRD.md) - Product requirements and domain direction
+- [`PLAN.md`](PLAN.md) - MVP implementation plan
+- [`CHECKLIST.md`](CHECKLIST.md) - Execution checklist
+- [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction
 
-Uploaded images are stored under:
+## 🗺️ Roadmap
 
-```text
-public/uploads
-```
+Planned improvements include:
 
-## Data Model
+- Better history filtering
+- CSV import and richer exports
+- Variant management beyond the initial item flow
+- Stronger test coverage for auth, inventory math, shopping lists, uploads, and export
 
-The MVP database includes:
+## 🤝 Contributing
 
-- `users`
-- `sessions`
-- `categories`
-- `storage_locations`
-- `item_types`
-- `product_variants`
-- `inventory_batches`
-- `inventory_movements`
-- `shopping_list_items`
-
-The schema is created automatically at app startup. Default categories and locations are seeded when the category table is empty.
-
-## Design Direction
-
-HomeStock follows the **Organized Living** design language documented in [`design/DESIGN.md`](design/DESIGN.md).
-
-The visual direction is calm, practical, and household-oriented:
-
-- Teal/sage primary colors for dependability and cleanliness.
-- Amber accents for pantry and grocery contexts.
-- Cyan accents for cleaning and maintenance contexts.
-- Rounded cards, soft borders, and low-contrast shadows.
-- Responsive layouts with desktop navigation and mobile-friendly controls.
-
-The goal is a product that feels closer to a quiet home operations tool than a task list.
-
-## Roadmap
-
-Planned next steps include:
-
-- Editable categories, subcategories, and storage locations.
-- Product variant management beyond the initial variant created with an item.
-- Rich item detail pages with batch-level editing.
-- Expiration-date views and alerts.
-- Better history filtering by item, category, movement type, and date range.
-- CSV import and richer export options.
-- Household sharing with roles and permissions.
-- Barcode scanning.
-- PWA installability and offline-friendly workflows.
-- Stronger test coverage for auth, inventory math, shopping list behavior, uploads, and export.
-
-## Product Docs
-
-- [`PLAN.md`](PLAN.md) - MVP execution plan.
-- [`PRD.en`](PRD.en) - Product requirements.
-- [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction.
-
-## Contributing
-
-This repository is currently shaped as an early MVP. Before making large changes, read the PRD and implementation plan so new work stays aligned with the intended product direction.
+This repository is still an early MVP. Before making broad changes, read the PRD and implementation plan so new work stays aligned with the product direction.
 
 Good contribution areas:
 
-- Focused bug fixes.
-- Inventory and shopping-list workflow improvements.
-- Accessibility improvements.
-- Responsive UI polish.
-- Tests around stock calculations and movement history.
-- Documentation updates that clarify current behavior.
+- Focused bug fixes
+- Inventory and shopping-list workflow improvements
+- Accessibility fixes
+- Responsive UI polish
+- Documentation updates that clarify current behavior
 
-## License
+## 📄 License
 
 This project is licensed under the GNU General Public License v3.0. See [`LICENSE`](LICENSE) for the full text.
