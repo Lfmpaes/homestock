@@ -71,6 +71,16 @@ Use these principles when touching UI:
 
 Existing CSS tokens live in `app/globals.css`; prefer extending those tokens/classes over adding isolated one-off styling.
 
+## Branding Assets
+
+- Logo source files live in `logo/`.
+- `public/homestock-icon.svg` is the app icon used by Next metadata and in-app branding.
+- `logo/pantry.svg` is the standalone pantry mark without the rounded square app icon background.
+- `logo/pantry-outlined.svg` is the standalone pantry mark for white or light backgrounds, including the README title. Its sage outline should remain exterior-only so inner pantry objects keep their original visual size.
+- Preserve transparent backgrounds for standalone logo marks. Do not add white canvas paths around SVG artwork unless a specific export target requires it.
+- Use the established sage family for logo outlines; the current outline color is `#8DAA7E`.
+- When editing traced SVG logos, render them on both transparent/dark and white backgrounds before finishing, since path strokes can introduce unwanted interior lines or make white shapes disappear.
+
 ## Code Style
 
 - Use TypeScript throughout. Keep `strict` compatibility.
