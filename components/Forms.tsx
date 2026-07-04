@@ -7,6 +7,7 @@ const units = ["unit", "package", "box", "bottle", "container", "can", "kg", "g"
 export function ItemForm() {
   const categories = getCategories();
   const locations = getLocations();
+  const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
 
   return (
     <form action={createItemAction} className="card card-pad form-grid">
@@ -20,19 +21,25 @@ export function ItemForm() {
           <span className="label">Item</span>
           <input className="input" name="name" placeholder="Milk, rice, dishwashing liquid" required />
         </label>
-        <div className="field">
+        <label className="field">
           <span className="label">Category</span>
-          <div className="segmented-control" role="radiogroup" aria-label="Category">
-            {categories
-              .filter((category) => !category.parentCategoryId)
-              .map((category, index) => (
-                <label className="segment-option" key={category.id}>
-                  <input defaultChecked={index === 0} name="categoryId" type="radio" value={category.id} required />
-                  <span>{category.name}</span>
-                </label>
-              ))}
-          </div>
-        </div>
+          <select className="select" name="categoryId" required defaultValue={topLevelCategories[0]?.id ?? ""}>
+            {topLevelCategories.map((category) => {
+              const children = categories.filter((child) => child.parentCategoryId === category.id);
+
+              return (
+                <optgroup key={category.id} label={category.name}>
+                  <option value={category.id}>{category.name}</option>
+                  {children.map((child) => (
+                    <option key={child.id} value={child.id}>
+                      {child.name}
+                    </option>
+                  ))}
+                </optgroup>
+              );
+            })}
+          </select>
+        </label>
       </div>
 
       <div className="form-row">

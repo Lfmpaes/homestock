@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clearSession, createSession, hashPassword, requireUser, verifyPassword } from "./auth";
-import { db, ensureWritableBatch, firstVariantForItem, getInventoryItem, getInventoryItems } from "./db";
+import { db, ensureWritableBatch, firstVariantForItem, getInventoryItem, getInventoryItems, type CategoryKey } from "./db";
 import { saveUploadedImage } from "./uploads";
 
 function text(formData: FormData, key: string) {
@@ -33,6 +33,39 @@ function revalidateInventorySurfaces() {
   revalidatePath("/inventory/add");
   revalidatePath("/shopping-list");
   revalidatePath("/history");
+}
+
+function revalidateManagementSurfaces() {
+  revalidatePath("/settings");
+  revalidatePath("/settings/categories");
+  revalidatePath("/settings/locations");
+  revalidatePath("/dashboard");
+  revalidatePath("/inventory");
+  revalidatePath("/inventory/add");
+  revalidatePath("/shopping-list");
+}
+
+function settingsReturnPath(formData: FormData) {
+  const value = text(formData, "returnTo");
+  return value === "/settings/categories" || value === "/settings/locations" ? value : "/settings";
+}
+
+function settingsActionError(formData: FormData, message: string) {
+  redirect(`${settingsReturnPath(formData)}?error=${encodeURIComponent(message)}`);
+}
+
+function redirectToSettingsReturn(formData: FormData) {
+  redirect(settingsReturnPath(formData));
+}
+
+function categoryKeyValue(formData: FormData) {
+  const value = text(formData, "categoryKey");
+  return value === "food" || value === "cleaning" || value === "custom" ? (value as CategoryKey) : "custom";
+}
+
+function optionalCategoryKeyValue(formData: FormData) {
+  if (!formData.has("categoryKey")) return null;
+  return categoryKeyValue(formData);
 }
 
 export async function setupAction(formData: FormData) {
@@ -297,6 +330,191 @@ export async function hideShoppingSuggestionAction(formData: FormData) {
      VALUES (?, 'auto', 0, 'hidden', 'Suggestion hidden')`
   ).run(itemTypeId);
   revalidatePath("/shopping-list");
+}
+
+export async function createCategoryAction(formData: FormData) {
+  await requireUser();
+
+  const name = text(formData, "name");
+  const parentCategoryId = numberValue(formData, "parentCategoryId") || null;
+  const icon = optionalText(formData, "icon");
+  const sortOrder = formData.has("sortOrder") ? numberValue(formData, "sortOrder") : 0;
+  let categoryKey = optionalCategoryKeyValue(formData) ?? "custom";
+
+  if (!name) settingsActionError(formData, "Add a category name.");
+  if (parentCategoryId) {
+    const parent = db
+      .prepare("SELECT category_key as categoryKey, parent_category_id as parentCategoryId, is_archived as isArchived FROM categories WHERE id = ?")
+      .get(parentCategoryId) as { categoryKey: CategoryKey; parentCategoryId: number | null; isArchived: number } | undefined;
+    if (!parent || parent.isArchived) {
+      settingsActionError(formData, "Choose an active group for this smaller group.");
+      return;
+    }
+    if (parent.parentCategoryId) settingsActionError(formData, "Choose a top-level group for this smaller group.");
+    categoryKey = optionalCategoryKeyValue(formData) ?? parent.categoryKey;
+  }
+
+  db.prepare(
+    `INSERT INTO categories (name, category_key, parent_category_id, icon, sort_order)
+     VALUES (?, ?, ?, ?, ?)`
+  ).run(name, categoryKey, parentCategoryId, icon, sortOrder);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function updateCategoryAction(formData: FormData) {
+  await requireUser();
+
+  const categoryId = numberValue(formData, "categoryId");
+  const name = text(formData, "name");
+  const parentCategoryId = numberValue(formData, "parentCategoryId") || null;
+
+  if (!categoryId || !name) settingsActionError(formData, "Choose a category and add a name.");
+  if (parentCategoryId === categoryId) settingsActionError(formData, "A category cannot be its own subcategory.");
+
+  const existing = db
+    .prepare("SELECT category_key as categoryKey, icon, sort_order as sortOrder FROM categories WHERE id = ?")
+    .get(categoryId) as { categoryKey: CategoryKey; icon: string | null; sortOrder: number } | undefined;
+  if (!existing) {
+    settingsActionError(formData, "Choose a category to update.");
+    return;
+  }
+
+  let categoryKey = optionalCategoryKeyValue(formData) ?? existing.categoryKey;
+  if (parentCategoryId) {
+    const parent = db
+      .prepare("SELECT category_key as categoryKey, parent_category_id as parentCategoryId, is_archived as isArchived FROM categories WHERE id = ?")
+      .get(parentCategoryId) as { categoryKey: CategoryKey; parentCategoryId: number | null; isArchived: number } | undefined;
+    if (!parent || parent.isArchived) {
+      settingsActionError(formData, "Choose an active group for this smaller group.");
+      return;
+    }
+    if (parent.parentCategoryId) settingsActionError(formData, "Choose a top-level group for this smaller group.");
+    categoryKey = optionalCategoryKeyValue(formData) ?? parent.categoryKey;
+  }
+
+  const icon = formData.has("icon") ? optionalText(formData, "icon") : existing.icon;
+  const sortOrder = formData.has("sortOrder") ? numberValue(formData, "sortOrder") : existing.sortOrder;
+
+  db.prepare(
+    `UPDATE categories
+     SET name = ?, category_key = ?, parent_category_id = ?, icon = ?, sort_order = ?
+     WHERE id = ?`
+  ).run(name, categoryKey, parentCategoryId, icon, sortOrder, categoryId);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function archiveCategoryAction(formData: FormData) {
+  await requireUser();
+
+  const categoryId = numberValue(formData, "categoryId");
+  if (!categoryId) settingsActionError(formData, "Choose a category to archive.");
+
+  const activeItems = db
+    .prepare("SELECT COUNT(*) as count FROM item_types WHERE category_id = ? AND is_archived = 0")
+    .get(categoryId) as { count: number };
+  if (activeItems.count > 0) settingsActionError(formData, "Move or archive items in this category first.");
+
+  const activeChildren = db
+    .prepare(
+      `SELECT COUNT(*) as count
+       FROM categories parent
+       JOIN categories child ON child.parent_category_id = parent.id
+       WHERE parent.id = ? AND parent.parent_category_id IS NULL AND child.is_archived = 0`
+    )
+    .get(categoryId) as { count: number };
+  if (activeChildren.count > 0) settingsActionError(formData, "Archive this category's subcategories first.");
+
+  db.prepare("UPDATE categories SET is_archived = 1 WHERE id = ?").run(categoryId);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function restoreCategoryAction(formData: FormData) {
+  await requireUser();
+
+  const categoryId = numberValue(formData, "categoryId");
+  if (!categoryId) settingsActionError(formData, "Choose a category to restore.");
+
+  db.transaction(() => {
+    const category = db
+      .prepare("SELECT parent_category_id as parentCategoryId FROM categories WHERE id = ?")
+      .get(categoryId) as { parentCategoryId: number | null } | undefined;
+    if (category?.parentCategoryId) {
+      db.prepare("UPDATE categories SET is_archived = 0 WHERE id = ?").run(category.parentCategoryId);
+    }
+    db.prepare("UPDATE categories SET is_archived = 0 WHERE id = ?").run(categoryId);
+  })();
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function createLocationAction(formData: FormData) {
+  await requireUser();
+
+  const name = text(formData, "name");
+  const description = optionalText(formData, "description");
+
+  if (!name) settingsActionError(formData, "Add a location name.");
+
+  db.prepare("INSERT INTO storage_locations (name, description) VALUES (?, ?)").run(name, description);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function updateLocationAction(formData: FormData) {
+  await requireUser();
+
+  const locationId = numberValue(formData, "locationId");
+  const name = text(formData, "name");
+  const description = optionalText(formData, "description");
+
+  if (!locationId || !name) settingsActionError(formData, "Choose a location and add a name.");
+
+  db.prepare("UPDATE storage_locations SET name = ?, description = ? WHERE id = ?").run(name, description, locationId);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function archiveLocationAction(formData: FormData) {
+  await requireUser();
+
+  const locationId = numberValue(formData, "locationId");
+  if (!locationId) settingsActionError(formData, "Choose a location to archive.");
+
+  const activeItems = db
+    .prepare("SELECT COUNT(*) as count FROM item_types WHERE default_location_id = ? AND is_archived = 0")
+    .get(locationId) as { count: number };
+  if (activeItems.count > 0) settingsActionError(formData, "Move or archive items using this location first.");
+
+  const stockedBatches = db
+    .prepare("SELECT COUNT(*) as count FROM inventory_batches WHERE location_id = ? AND quantity > 0")
+    .get(locationId) as { count: number };
+  if (stockedBatches.count > 0) settingsActionError(formData, "Move or use stock stored in this location first.");
+
+  db.prepare("UPDATE storage_locations SET is_archived = 1 WHERE id = ?").run(locationId);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
+}
+
+export async function restoreLocationAction(formData: FormData) {
+  await requireUser();
+
+  const locationId = numberValue(formData, "locationId");
+  if (!locationId) settingsActionError(formData, "Choose a location to restore.");
+
+  db.prepare("UPDATE storage_locations SET is_archived = 0 WHERE id = ?").run(locationId);
+
+  revalidateManagementSurfaces();
+  redirectToSettingsReturn(formData);
 }
 
 export async function exportInventoryCsv() {

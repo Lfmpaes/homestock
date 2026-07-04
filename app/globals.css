@@ -360,6 +360,12 @@ textarea {
   color: var(--warning);
 }
 
+.btn.ghost {
+  background: transparent;
+  color: var(--on-surface-muted);
+  border: 1px solid var(--outline);
+}
+
 .inventory-results {
   margin-top: 0;
 }
@@ -544,6 +550,148 @@ textarea {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem;
+}
+
+.settings-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.settings-link-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  min-height: 8rem;
+  color: inherit;
+}
+
+.settings-link-card h2,
+.settings-compact-card h2 {
+  margin: 0 0 0.5rem;
+}
+
+.settings-link-card:hover,
+.settings-link-card:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 10px 34px var(--shadow-strong);
+}
+
+.settings-card-meta {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: var(--surface-low);
+  color: var(--primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.settings-compact-card {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+}
+
+.settings-compact-card .btn {
+  width: fit-content;
+  margin-top: 0.5rem;
+}
+
+.settings-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.settings-panel {
+  display: grid;
+  gap: 1rem;
+  container-type: inline-size;
+}
+
+.management-forms {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.inline-form,
+.managed-edit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.65fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.inline-form {
+  padding: 0.8rem;
+  border: 1px solid var(--outline-glass);
+  border-radius: 0.9rem;
+  background: var(--surface-low);
+}
+
+.inline-form > .field:only-of-type,
+.inline-form > input[type="hidden"] + .btn {
+  grid-column: auto;
+}
+
+.managed-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.managed-list.compact {
+  gap: 0.5rem;
+}
+
+.managed-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding: 0.8rem;
+  border: 1px solid var(--outline-glass);
+  border-radius: 0.9rem;
+  background: var(--surface-glass);
+}
+
+.managed-row.archived {
+  align-items: center;
+  background: var(--surface-low);
+}
+
+.managed-row .muted {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+}
+
+.managed-archive {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.managed-archive h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+@container (max-width: 42rem) {
+  .inline-form,
+  .managed-row,
+  .managed-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form .btn,
+  .managed-row .btn,
+  .managed-edit-form .btn {
+    width: 100%;
+  }
 }
 
 .file-upload {
@@ -852,8 +1000,22 @@ textarea {
   .summary-grid,
   .inventory-grid,
   .two-col,
+  .settings-overview,
+  .settings-detail-layout,
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .inline-form,
+  .managed-row,
+  .managed-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .inline-form .btn,
+  .managed-row .btn,
+  .managed-edit-form .btn {
+    width: 100%;
   }
 
   .page-header {

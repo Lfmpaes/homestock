@@ -167,6 +167,14 @@ When changing uploads, verify:
 - Images are resized/converted as expected.
 - Stored paths remain browser-accessible.
 
+For throwaway local/browser checks that need a first-user setup, use these test-only credentials unless the user provides different ones:
+
+- Username: `tester`
+- Display name: `Test User`
+- Password: `password123`
+
+Do not assume these credentials exist in the user's normal `data/homestock.db`; they are for temporary databases and disposable test accounts.
+
 ## Files To Avoid Committing Unless Intended
 
 Generated or local runtime data should usually stay out of commits:

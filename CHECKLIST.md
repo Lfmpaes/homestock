@@ -173,13 +173,13 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Categories, Subcategories, and Locations
 
-- [ ] Category management UI.
-- [ ] Subcategory management UI.
-- [ ] Assign item types to subcategories.
-- [ ] Location management UI.
-- [ ] Location archive/restore.
-- [ ] Category archive/restore.
-- [ ] Additional category support beyond Food and Cleaning in the UI.
+- [x] Category management UI.
+- [x] Subcategory management UI.
+- [x] Assign item types to subcategories.
+- [x] Location management UI.
+- [x] Location archive/restore.
+- [x] Category archive/restore.
+- [x] Additional category support beyond Food and Cleaning in the UI.
 
 ### Item and Product Management
 

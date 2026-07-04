@@ -87,6 +87,28 @@ export type ShoppingListItem = {
   notes: string | null;
 };
 
+export type ManagedCategory = {
+  id: number;
+  name: string;
+  categoryKey: CategoryKey;
+  parentCategoryId: number | null;
+  icon: string | null;
+  isDefault: boolean;
+  isArchived: boolean;
+  sortOrder: number;
+  itemCount: number;
+  childCount: number;
+};
+
+export type ManagedLocation = {
+  id: number;
+  name: string;
+  description: string | null;
+  isArchived: boolean;
+  itemCount: number;
+  batchCount: number;
+};
+
 type CountRow = { count: number };
 type IdRow = { id: number };
 
@@ -248,6 +270,59 @@ export function getLocations() {
   return db
     .prepare("SELECT id, name, description FROM storage_locations WHERE is_archived = 0 ORDER BY name")
     .all() as Array<{ id: number; name: string; description: string | null }>;
+}
+
+export function getManagedCategories() {
+  const rows = db
+    .prepare(
+      `SELECT
+        c.id,
+        c.name,
+        c.category_key as categoryKey,
+        c.parent_category_id as parentCategoryId,
+        c.icon,
+        c.is_default as isDefault,
+        c.is_archived as isArchived,
+        c.sort_order as sortOrder,
+        COUNT(DISTINCT it.id) as itemCount,
+        COUNT(DISTINCT child.id) as childCount
+      FROM categories c
+      LEFT JOIN item_types it ON it.category_id = c.id AND it.is_archived = 0
+      LEFT JOIN categories child ON child.parent_category_id = c.id
+      GROUP BY c.id
+      ORDER BY c.parent_category_id IS NOT NULL, c.sort_order, c.name`
+    )
+    .all() as Array<Omit<ManagedCategory, "isDefault" | "isArchived"> & { isDefault: number; isArchived: number }>;
+
+  return rows.map((row) => ({
+    ...row,
+    isDefault: row.isDefault === 1,
+    isArchived: row.isArchived === 1
+  }));
+}
+
+export function getManagedLocations() {
+  const rows = db
+    .prepare(
+      `SELECT
+        sl.id,
+        sl.name,
+        sl.description,
+        sl.is_archived as isArchived,
+        COUNT(DISTINCT it.id) as itemCount,
+        COUNT(DISTINCT ib.id) as batchCount
+      FROM storage_locations sl
+      LEFT JOIN item_types it ON it.default_location_id = sl.id AND it.is_archived = 0
+      LEFT JOIN inventory_batches ib ON ib.location_id = sl.id AND ib.quantity > 0
+      GROUP BY sl.id
+      ORDER BY sl.name`
+    )
+    .all() as Array<Omit<ManagedLocation, "isArchived"> & { isArchived: number }>;
+
+  return rows.map((row) => ({
+    ...row,
+    isArchived: row.isArchived === 1
+  }));
 }
 
 function statusFor(currentQuantity: number, targetQuantity: number | null, minimumQuantity: number | null): StockStatus {
