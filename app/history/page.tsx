@@ -12,9 +12,7 @@ export default async function HistoryPage() {
     <AppShell active="history" title="History">
       <section className="page-header">
         <div>
-          <span className="eyebrow">Activity</span>
-          <h1 className="title">Stock history</h1>
-          <p className="subtitle">See what was added, bought, or used.</p>
+          <h1 className="title">History</h1>
         </div>
       </section>
 
