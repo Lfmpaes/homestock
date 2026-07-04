@@ -1,6 +1,6 @@
+import Link from "next/link";
 import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
-import { ItemForm, PurchaseForm } from "@/components/Forms";
 import { InventoryCard } from "@/components/InventoryCard";
 import { requireUser } from "@/lib/auth";
 import { getInventoryItems } from "@/lib/db";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function InventoryPage({
   searchParams
 }: {
-  searchParams: Promise<{ category?: string; q?: string; new?: string; error?: string }>;
+  searchParams: Promise<{ category?: string; q?: string; error?: string }>;
 }) {
   await requireUser();
   const params = await searchParams;
@@ -24,46 +24,47 @@ export default async function InventoryPage({
       <section className="page-header inventory-header">
         <div>
           <h1 className="title">Inventory</h1>
+          <p className="subtitle">{itemCountLabel}</p>
         </div>
-        <form className="toolbar inventory-filter">
-          <input className="input inventory-search" name="q" placeholder="Search items..." defaultValue={params.q ?? ""} />
-          <div className="segmented-control toolbar-segment" role="radiogroup" aria-label="Category filter">
-            <label className="segment-option">
-              <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
-              <span>Food</span>
-            </label>
-            <label className="segment-option">
-              <input defaultChecked={categoryKey === "cleaning"} name="category" type="radio" value="cleaning" />
-              <span>Cleaning</span>
-            </label>
-          </div>
-          <button className="btn secondary mobile-icon-button" type="submit" aria-label="Filter">
-            <FilterIcon className="action-icon" aria-hidden="true" />
-            <span>Filter</span>
-          </button>
-          {categoryKey ? (
-            <a className="btn secondary mobile-icon-button" href={allCategoriesHref} aria-label="Show all categories">
-              <ClearFilterIcon className="action-icon" aria-hidden="true" />
-              <span>All</span>
-            </a>
-          ) : null}
-        </form>
+        <div className="toolbar inventory-actions">
+          <Link className="btn secondary icon-responsive" href="/inventory/add?mode=purchase" aria-label="Add purchase">
+            <PurchaseIcon className="action-icon" aria-hidden="true" />
+            <span>Add purchase</span>
+          </Link>
+          <Link className="btn icon-responsive" href="/inventory/add?mode=item" aria-label="Add item">
+            <PlusIcon className="action-icon" aria-hidden="true" />
+            <span>Add item</span>
+          </Link>
+        </div>
       </section>
+
+      <form className={`toolbar inventory-filter inventory-filter-bar${categoryKey ? " has-clear" : ""}`}>
+        <input className="input inventory-search" name="q" placeholder="Search items..." defaultValue={params.q ?? ""} />
+        <div className="segmented-control toolbar-segment" role="radiogroup" aria-label="Category filter">
+          <label className="segment-option">
+            <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
+            <span>Food</span>
+          </label>
+          <label className="segment-option">
+            <input defaultChecked={categoryKey === "cleaning"} name="category" type="radio" value="cleaning" />
+            <span>Cleaning</span>
+          </label>
+        </div>
+        <button className="btn secondary mobile-icon-button" type="submit" aria-label="Filter">
+          <FilterIcon className="action-icon" aria-hidden="true" />
+          <span>Filter</span>
+        </button>
+        {categoryKey ? (
+          <a className="btn secondary mobile-icon-button" href={allCategoriesHref} aria-label="Show all categories">
+            <ClearFilterIcon className="action-icon" aria-hidden="true" />
+            <span>All</span>
+          </a>
+        ) : null}
+      </form>
 
       {params.error ? <p className="error">{params.error}</p> : null}
 
-      <section className="grid two-col" style={{ alignItems: "start", marginBottom: "1.5rem" }}>
-        {params.new || items.length === 0 ? <ItemForm /> : <PurchaseForm />}
-        {params.new || items.length === 0 ? <PurchaseForm /> : <ItemForm />}
-      </section>
-
-      <section>
-        <div className="page-header" style={{ marginBottom: "1rem" }}>
-          <div>
-            <h2 style={{ margin: 0 }}>Current stock</h2>
-            <p className="subtitle">{itemCountLabel}</p>
-          </div>
-        </div>
+      <section className="inventory-results">
         {items.length ? (
           <div className="grid inventory-grid">
             {items.map((item) => (
@@ -71,7 +72,12 @@ export default async function InventoryPage({
             ))}
           </div>
         ) : (
-          <div className="card card-pad">Add your first item to start keeping count.</div>
+          <div className="card card-pad empty-state">
+            <p className="subtitle">Add your first item to start keeping count.</p>
+            <Link className="btn" href="/inventory/add?mode=item">
+              Add item
+            </Link>
+          </div>
         )}
       </section>
     </AppShell>
@@ -79,6 +85,25 @@ export default async function InventoryPage({
 }
 
 type IconProps = SVGProps<SVGSVGElement>;
+
+function PlusIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+function PurchaseIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M5.2 8.5h13.6l-1.2 10.1a1.6 1.6 0 0 1-1.6 1.4H8a1.6 1.6 0 0 1-1.6-1.4L5.2 8.5Z" />
+      <path d="M8.8 8.5a3.2 3.2 0 0 1 6.4 0" />
+      <path d="M9.2 12.7h5.6" />
+    </svg>
+  );
+}
 
 function FilterIcon(props: IconProps) {
   return (

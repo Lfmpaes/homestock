@@ -20,7 +20,7 @@ export default async function DashboardPage() {
           <h1 className="title">Home</h1>
         </div>
         <div className="toolbar header-actions">
-          <Link className="btn icon-responsive" href="/inventory?new=1" aria-label="Add item">
+          <Link className="btn icon-responsive" href="/inventory/add?mode=item" aria-label="Add item">
             <PlusIcon className="action-icon" aria-hidden="true" />
             <span>Add item</span>
           </Link>

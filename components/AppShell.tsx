@@ -103,9 +103,6 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
         </nav>
 
         <div style={{ marginTop: "auto", display: "grid", gap: "0.75rem" }}>
-          <Link className="btn" href="/inventory?new=1">
-            + Add Item
-          </Link>
           <form action={logoutAction}>
             <button className="btn secondary" style={{ width: "100%" }} type="submit">
               Sign out
@@ -119,14 +116,10 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
           <span className="brand-mark">
             <BrandIcon className="brand-icon" />
           </span>
-          <span>
-            <span style={{ display: "block" }}>{title}</span>
-            <span className="eyebrow">HomeStock</span>
+          <span className="mobile-topbar-title">
+            <span>HomeStock</span>
           </span>
         </div>
-        <Link className="btn" href="/inventory?new=1">
-          +
-        </Link>
       </header>
 
       <main className="content">{children}</main>
