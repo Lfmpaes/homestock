@@ -1,3 +1,4 @@
+import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ItemForm, PurchaseForm } from "@/components/Forms";
 import { InventoryCard } from "@/components/InventoryCard";
@@ -20,7 +21,7 @@ export default async function InventoryPage({
 
   return (
     <AppShell active="inventory" title="Inventory">
-      <section className="page-header">
+      <section className="page-header inventory-header">
         <div>
           <h1 className="title">Inventory</h1>
         </div>
@@ -36,12 +37,14 @@ export default async function InventoryPage({
               <span>Cleaning</span>
             </label>
           </div>
-          <button className="btn secondary" type="submit">
-            Filter
+          <button className="btn secondary mobile-icon-button" type="submit" aria-label="Filter">
+            <FilterIcon className="action-icon" aria-hidden="true" />
+            <span>Filter</span>
           </button>
           {categoryKey ? (
-            <a className="btn secondary" href={allCategoriesHref}>
-              All
+            <a className="btn secondary mobile-icon-button" href={allCategoriesHref} aria-label="Show all categories">
+              <ClearFilterIcon className="action-icon" aria-hidden="true" />
+              <span>All</span>
             </a>
           ) : null}
         </form>
@@ -72,5 +75,26 @@ export default async function InventoryPage({
         )}
       </section>
     </AppShell>
+  );
+}
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function FilterIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M4.5 6.5h15" />
+      <path d="M7.5 12h9" />
+      <path d="M10.5 17.5h3" />
+    </svg>
+  );
+}
+
+function ClearFilterIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M5 5 19 19" />
+      <path d="M19 5 5 19" />
+    </svg>
   );
 }

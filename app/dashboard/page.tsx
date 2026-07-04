@@ -15,7 +15,7 @@ export default async function DashboardPage() {
 
   return (
     <AppShell active="dashboard" title="Home">
-      <section className="page-header">
+      <section className="page-header dashboard-header">
         <div>
           <h1 className="title">Home</h1>
         </div>

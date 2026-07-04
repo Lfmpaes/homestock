@@ -132,7 +132,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
       <main className="content">{children}</main>
 
       <nav className="bottom-nav">
-        {navItems.slice(0, 4).map((item) => (
+        {navItems.map((item) => (
           <Link className={active === item.key ? "active" : ""} href={item.href} key={item.key}>
             <item.Icon className="nav-icon" aria-hidden="true" />
             {item.label}
