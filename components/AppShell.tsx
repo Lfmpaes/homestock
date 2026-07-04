@@ -61,16 +61,6 @@ function SettingsIcon(props: IconProps) {
   );
 }
 
-function BrandIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 44 44" fill="none" aria-hidden="true" {...props}>
-      <rect width="44" height="44" rx="14" fill="currentColor" />
-      <rect x="10" y="10" width="24" height="24" rx="5" fill="var(--surface-low)" />
-      <rect x="17" y="17" width="10" height="10" rx="3" fill="currentColor" />
-    </svg>
-  );
-}
-
 const navItems = [
   { href: "/dashboard", key: "dashboard", label: "Home", Icon: HomeIcon },
   { href: "/inventory", key: "inventory", label: "Inventory", Icon: InventoryIcon },
@@ -85,7 +75,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
       <aside className="sidebar">
         <Link className="brand" href="/dashboard">
           <span className="brand-mark">
-            <BrandIcon className="brand-icon" />
+            <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
           <span>
             <span style={{ display: "block", fontSize: "1.15rem" }}>HomeStock</span>
@@ -114,7 +104,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
       <header className="mobile-topbar">
         <div className="brand">
           <span className="brand-mark">
-            <BrandIcon className="brand-icon" />
+            <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
           <span className="mobile-topbar-title">
             <span>HomeStock</span>

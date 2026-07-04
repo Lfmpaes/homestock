@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./public/homestock-icon.svg" alt="HomeStock icon" width="84" />
+  <img src="./logo/pantry-outlined.svg" alt="HomeStock pantry logo" width="84" />
 </p>
 
 # HomeStock

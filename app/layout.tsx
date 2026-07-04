@@ -22,7 +22,10 @@ const themeScript = `
 export const metadata: Metadata = {
   applicationName: "homestock",
   title: "HomeStock",
-  description: "Home supplies inventory"
+  description: "Home supplies inventory",
+  icons: {
+    icon: "/homestock-icon.svg"
+  }
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
