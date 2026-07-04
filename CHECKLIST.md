@@ -122,6 +122,8 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [x] Settings page.
 - [x] Current local account display.
+- [x] Appearance preference with system, light, and dark modes.
+- [x] Theme preference stored locally per device.
 - [x] CSV inventory export route.
 - [x] CSV export includes item, category, current quantity, target, minimum, unit, and status.
 - [x] CSV response includes download headers.
@@ -145,7 +147,7 @@ This checklist reflects the current repository implementation, not only the broa
 
 ## Partially Implemented
 
-- [~] Categories support parent/child records in the schema, but item creation only exposes top-level Food and Cleaning categories.
+- [~] Categories support parent/child records in the schema and default subcategories are seeded, but item creation only exposes top-level Food and Cleaning categories.
 - [~] Product variants exist in the schema and one variant is created per item, but there is no UI to add, edit, archive, or choose among multiple variants after item creation.
 - [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
 - [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
@@ -154,7 +156,8 @@ This checklist reflects the current repository implementation, not only the broa
 - [~] Locations exist and can be selected on item creation and purchase entry, but users cannot create, edit, archive, or manage locations from the UI.
 - [~] Archived flags exist for categories, item types, product variants, and locations, but archive/restore flows are not implemented.
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
-- [~] Settings page exists, but it only shows account information and export access.
+- [~] Settings page exists with appearance, account, and inventory export access, but it does not yet include account management, household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
+- [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
 - [~] Responsive layout is implemented, but PWA/offline behavior is not.
 
 ## Still Needed
@@ -167,18 +170,6 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Session management UI for viewing/revoking active sessions.
 - [ ] Rate limiting or lockout for repeated failed login attempts.
 - [ ] CSRF hardening review for server-action forms.
-
-### Household and Collaboration
-
-- [ ] Household entity and household setup.
-- [ ] Household naming and settings.
-- [ ] Household language, time zone, currency, and measurement-system settings.
-- [ ] Multiple users per household.
-- [ ] Invite flow.
-- [ ] Roles and permissions: administrator, member, viewer.
-- [ ] Authorization boundaries between households.
-- [ ] Multi-household support, if required by future scope.
-- [ ] Conflict handling for simultaneous household updates.
 
 ### Categories, Subcategories, and Locations
 
@@ -282,3 +273,19 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Accessibility review for forms, navigation, contrast, keyboard usage, and screen-reader labels.
 - [ ] Replace deprecated or unsupported lint script if needed for the installed Next.js version.
 - [ ] Add a reliable CI check for typecheck, build, lint, and tests.
+
+## Long-Term Deferred
+
+These features are intentionally last priority. Keep the current product direction focused on the local single-household/single-user workflow unless this priority changes explicitly.
+
+### Household and Collaboration
+
+- [ ] Household entity and household setup.
+- [ ] Household naming and settings.
+- [ ] Household language, time zone, currency, and measurement-system settings.
+- [ ] Multiple users per household.
+- [ ] Invite flow.
+- [ ] Roles and permissions: administrator, member, viewer.
+- [ ] Authorization boundaries between households.
+- [ ] Multi-household support, if required by future scope.
+- [ ] Conflict handling for simultaneous household updates.
