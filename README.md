@@ -124,6 +124,7 @@ HomeStock works without environment variables.
 
 - 🗄️ Default database path: `data/homestock.db`
 - 🖼️ Upload directory: `public/uploads`
+- 🎨 App icon: `assets/homestock-icon.svg`
 - 🔧 Override database path with `DATABASE_PATH=./data/custom.db bun run dev`
 
 ## 📚 Project Docs
@@ -131,16 +132,12 @@ HomeStock works without environment variables.
 - [`PRD.md`](PRD.md) - Product requirements and domain direction
 - [`PLAN.md`](PLAN.md) - MVP implementation plan
 - [`CHECKLIST.md`](CHECKLIST.md) - Execution checklist
+- [`ROADMAP.md`](ROADMAP.md) - Planned releases, priorities, and long-term direction
 - [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction
 
 ## 🗺️ Roadmap
 
-Planned improvements include:
-
-- Better history filtering
-- CSV import and richer exports
-- Variant management beyond the initial item flow
-- Stronger test coverage for auth, inventory math, shopping lists, uploads, and export
+See the full [HomeStock roadmap](ROADMAP.md) for planned releases and development priorities.
 
 ## 🤝 Contributing
 
