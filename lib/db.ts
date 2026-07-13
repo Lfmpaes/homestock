@@ -1,6 +1,8 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
+import { getOpenShoppingListRows } from "./inventory";
+import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
 
 const dbPath = process.env.DATABASE_PATH ?? "./data/homestock.db";
 const resolvedDbPath = path.resolve(process.cwd(), dbPath);
@@ -23,8 +25,6 @@ db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
 export type CategoryKey = "food" | "cleaning" | "custom";
-export type StockStatus = "adequate" | "below_target" | "low" | "out_of_stock" | "not_configured";
-
 export type DashboardStats = {
   itemTypes: number;
   totalUnits: number;
@@ -325,14 +325,6 @@ export function getManagedLocations() {
   }));
 }
 
-function statusFor(currentQuantity: number, targetQuantity: number | null, minimumQuantity: number | null): StockStatus {
-  if (currentQuantity <= 0) return "out_of_stock";
-  if (minimumQuantity !== null && currentQuantity <= minimumQuantity) return "low";
-  if (targetQuantity === null) return "not_configured";
-  if (currentQuantity < targetQuantity) return "below_target";
-  return "adequate";
-}
-
 function mapInventoryItem(row: {
   id: number;
   name: string;
@@ -348,13 +340,13 @@ function mapInventoryItem(row: {
   variantsCount: number;
 }): InventoryItem {
   const currentQuantity = row.currentQuantity ?? 0;
-  const suggestedQuantity = Math.max((row.targetQuantity ?? 0) - currentQuantity, 0);
+  const quantityToAdd = suggestedQuantity(currentQuantity, row.targetQuantity);
 
   return {
     ...row,
     currentQuantity,
     status: statusFor(currentQuantity, row.targetQuantity, row.minimumQuantity),
-    suggestedQuantity
+    suggestedQuantity: quantityToAdd
   };
 }
 
@@ -469,26 +461,7 @@ export function getShoppingListItems() {
       .filter((item) => item.itemTypeId)
       .map((item) => item.itemTypeId)
   );
-  const manual = db
-    .prepare(
-      `SELECT
-        sli.id,
-        sli.item_type_id as itemTypeId,
-        COALESCE(it.name, 'Manual item') as itemName,
-        c.name as categoryName,
-        sli.source,
-        sli.requested_quantity as requestedQuantity,
-        0 as currentQuantity,
-        it.target_quantity as targetQuantity,
-        sli.status,
-        sli.notes
-      FROM shopping_list_items sli
-      LEFT JOIN item_types it ON it.id = sli.item_type_id
-      LEFT JOIN categories c ON c.id = it.category_id
-      WHERE sli.status = 'open'
-      ORDER BY sli.created_at DESC`
-    )
-    .all() as ShoppingListItem[];
+  const manual = getOpenShoppingListRows(db) as ShoppingListItem[];
 
   const manualAutoIds = new Set([...hiddenAutoIds, ...manual.filter((item) => item.itemTypeId).map((item) => item.itemTypeId)]);
   const suggestions = getInventoryItems()
@@ -507,40 +480,4 @@ export function getShoppingListItems() {
     }));
 
   return [...suggestions, ...manual];
-}
-
-export function firstVariantForItem(itemTypeId: number) {
-  return db
-    .prepare(
-      `SELECT id FROM product_variants
-       WHERE item_type_id = ? AND is_archived = 0
-       ORDER BY preferred DESC, id ASC
-       LIMIT 1`
-    )
-    .get(itemTypeId) as IdRow | undefined;
-}
-
-export function ensureWritableBatch(productVariantId: number, locationId?: number | null) {
-  const existing = db
-    .prepare(
-      `SELECT id FROM inventory_batches
-       WHERE product_variant_id = ?
-       ORDER BY id ASC
-       LIMIT 1`
-    )
-    .get(productVariantId) as IdRow | undefined;
-
-  if (existing) return existing.id;
-
-  const result = db
-    .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity) VALUES (?, ?, 0)")
-    .run(productVariantId, locationId ?? null);
-  return Number(result.lastInsertRowid);
-}
-
-export function currentVariantQuantity(productVariantId: number) {
-  const row = db
-    .prepare("SELECT COALESCE(SUM(quantity), 0) as count FROM inventory_batches WHERE product_variant_id = ?")
-    .get(productVariantId) as CountRow;
-  return row.count;
 }

@@ -7,7 +7,8 @@
     "dev": "node scripts/dev-server.cjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests/stock.test.ts && node --experimental-strip-types tests/inventory.test.ts"
   },
   "dependencies": {
     "@types/better-sqlite3": "^7.6.13",

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { clearSession, createSession, hashPassword, requireUser, verifyPassword } from "./auth";
-import { db, ensureWritableBatch, firstVariantForItem, getInventoryItem, getInventoryItems, type CategoryKey } from "./db";
+import { db, getInventoryItems, type CategoryKey } from "./db";
+import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
 import { saveUploadedImage } from "./uploads";
 
 function text(formData: FormData, key: string) {
@@ -171,55 +172,14 @@ export async function adjustItemAction(formData: FormData) {
 
   if (!itemTypeId || delta === 0) redirect("/inventory");
 
-  const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/inventory?error=Add%20this%20item%20again%20before%20changing%20stock.");
-
-  const item = getInventoryItem(itemTypeId);
-  if (!item) redirect("/inventory");
-  const before = item.currentQuantity;
-  const after = before + delta;
-  if (after < 0) redirect("/inventory?error=Stock%20cannot%20go%20below%20zero.");
-
-  db.transaction(() => {
-    if (delta > 0) {
-      const batchId = ensureWritableBatch(variant.id);
-      db.prepare("UPDATE inventory_batches SET quantity = quantity + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(
-        delta,
-        batchId
-      );
-      db.prepare(
-        `INSERT INTO inventory_movements
-          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-         VALUES (?, ?, 'quick_add', ?, ?, ?, ?)`
-      ).run(variant.id, batchId, delta, before, after, reason);
-      return;
+  try {
+    adjustItemStock(db, { itemTypeId, delta, reason });
+  } catch (error) {
+    if (error instanceof InventoryMutationError) {
+      redirect(`/inventory?error=${encodeURIComponent(error.message)}`);
     }
-
-    let remaining = Math.abs(delta);
-    const batches = db
-      .prepare(
-        `SELECT id, quantity FROM inventory_batches
-         WHERE product_variant_id = ? AND quantity > 0
-         ORDER BY expiration_date IS NULL, expiration_date ASC, id ASC`
-      )
-      .all(variant.id) as Array<{ id: number; quantity: number }>;
-
-    for (const batch of batches) {
-      if (remaining <= 0) break;
-      const consumed = Math.min(batch.quantity, remaining);
-      db.prepare("UPDATE inventory_batches SET quantity = quantity - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(
-        consumed,
-        batch.id
-      );
-      remaining -= consumed;
-    }
-
-    db.prepare(
-      `INSERT INTO inventory_movements
-        (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-       VALUES (?, NULL, 'quick_consume', ?, ?, ?, ?)`
-    ).run(variant.id, delta, before, after, reason);
-  })();
+    throw error;
+  }
 
   revalidatePath("/");
   revalidatePath("/inventory");
@@ -240,27 +200,24 @@ export async function addPurchaseAction(formData: FormData) {
     redirect("/inventory/add?mode=purchase&error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
   }
 
-  const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/inventory/add?mode=purchase&error=Add%20this%20item%20again%20before%20adding%20a%20purchase.");
-
-  const before = getInventoryItem(itemTypeId)?.currentQuantity ?? 0;
-  const after = before + quantity;
-
-  db.transaction(() => {
-    const batch = db
-      .prepare(
-        `INSERT INTO inventory_batches
-          (product_variant_id, location_id, quantity, purchase_date, expiration_date, unit_price, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(variant.id, locationId, quantity, purchaseDate, expirationDate, unitPrice, note);
-
-    db.prepare(
-      `INSERT INTO inventory_movements
-        (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-       VALUES (?, ?, 'purchase', ?, ?, ?, ?)`
-    ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after, note ?? "Purchase");
-  })();
+  try {
+    addItemStock(db, {
+      itemTypeId,
+      quantity,
+      locationId,
+      purchaseDate,
+      expirationDate,
+      unitPrice,
+      notes: note,
+      movementType: "purchase",
+      reason: note ?? "Purchase"
+    });
+  } catch (error) {
+    if (error instanceof InventoryMutationError) {
+      redirect(`/inventory/add?mode=purchase&error=${encodeURIComponent(error.message)}`);
+    }
+    throw error;
+  }
 
   revalidateInventorySurfaces();
   redirect("/inventory");
@@ -290,31 +247,21 @@ export async function confirmShoppingItemAction(formData: FormData) {
 
   if (!itemTypeId || quantity <= 0) redirect("/shopping-list");
 
-  const variant = firstVariantForItem(itemTypeId);
-  if (!variant) redirect("/shopping-list?error=Add%20this%20item%20again%20before%20marking%20it%20purchased.");
-
-  const before = getInventoryItem(itemTypeId)?.currentQuantity ?? 0;
-  const after = before + quantity;
-
-  db.transaction(() => {
-    const batch = db
-      .prepare(
-        `INSERT INTO inventory_batches
-          (product_variant_id, quantity, notes)
-         VALUES (?, ?, 'Marked as bought')`
-      )
-      .run(variant.id, quantity);
-
-    db.prepare(
-      `INSERT INTO inventory_movements
-        (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-       VALUES (?, ?, 'purchase', ?, ?, ?, 'Marked as bought')`
-    ).run(variant.id, Number(batch.lastInsertRowid), quantity, before, after);
-
-    if (listId > 0) {
-      db.prepare("UPDATE shopping_list_items SET status = 'purchased', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(listId);
+  try {
+    addItemStock(db, {
+      itemTypeId,
+      quantity,
+      movementType: "shopping_confirmed",
+      reason: "Marked as bought",
+      notes: "Marked as bought",
+      shoppingListItemId: listId
+    });
+  } catch (error) {
+    if (error instanceof InventoryMutationError) {
+      redirect(`/shopping-list?error=${encodeURIComponent(error.message)}`);
     }
-  })();
+    throw error;
+  }
 
   revalidatePath("/");
   revalidatePath("/shopping-list");
