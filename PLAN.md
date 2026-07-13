@@ -6,9 +6,9 @@ Build a local self-hosted `Next.js + SQLite` app for one user, using simple user
 
 ## Key Changes
 
-- Scaffold a TypeScript Next.js App Router app with Tailwind, Prisma, SQLite, server actions/API routes, and cookie-based sessions.
+- Use a TypeScript Next.js App Router app with global CSS, `better-sqlite3`, server actions/API routes, and cookie-based sessions.
 - Store the SQLite database locally, e.g. `data/homestock.db`; store uploaded/compressed images under `public/uploads` or `data/uploads`.
-- Implement single-user auth: setup/register first user, login, logout, password hash with Argon2id or bcrypt.
+- Implement single-user auth: setup/register first user, login, logout, and password hashing with `scrypt`.
 - Use the Stitch design tokens: teal/sage primary, amber pantry accent, cyan cleaning accent, rounded cards, soft shadows, mobile bottom nav, desktop sidebar.
 
 ## Core Data Model
@@ -25,14 +25,14 @@ Build a local self-hosted `Next.js + SQLite` app for one user, using simple user
 ## Implementation Plan
 
 - Build auth and app shell first: setup screen, login screen, protected layout, responsive navigation.
-- Seed default categories for `Food` and `Cleaning`, with editable subcategories and locations.
-- Build inventory pages: dashboard, all items, food, cleaning, low stock, item details modal/page.
+- Seed default categories for `Food` and `Cleaning`, with editable categories, subcategories, custom categories, and locations.
+- Build inventory pages: dashboard, all items, category and low-stock filtering, followed by an item details modal/page.
 - Implement item/product creation with minimal required fields: item name, category, product name/brand optional, quantity.
 - Implement stock calculations from active batches/variants and show status: adequate, below target, low, out of stock.
-- Implement quick `+` and `-`, consume one, add purchase, mark finished, and correction actions; every change writes an immutable movement.
+- Implement quick `+` and `-`, consume one, and add-purchase actions with immutable movement records; add mark-finished and explicit correction workflows next.
 - Implement image upload from camera/file, validate type/size, compress, strip metadata where supported, and save locally.
-- Implement shopping list: auto-suggest `max(target - current stock, 0)`, manual items, mark purchased, copy as text, confirm purchase to update inventory.
-- Implement history page with filters by item, category, movement type, and date range.
+- Implement the shopping-list core: auto-suggest `max(target - current stock, 0)`, manual items, mark tracked items purchased, copy as text, and confirm purchases into inventory; follow with manual-item editing, removal, free-form completion, and restoring hidden suggestions.
+- Implement the movement history list, followed by filters for item, category, movement type, and date range.
 - Implement export for basic inventory CSV.
 
 ## Test Plan

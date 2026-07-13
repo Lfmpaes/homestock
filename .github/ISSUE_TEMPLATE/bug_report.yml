@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem in HomeStock.
+title: "bug: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please avoid including real household data or secrets.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Describe the behavior you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest set of steps that reproduces the issue.
+      placeholder: |
+        1. Go to...
+        2. Enter...
+        3. Click...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HomeStock version or commit
+      placeholder: v0.1.0 or commit SHA
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: OS, browser, Bun version

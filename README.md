@@ -58,7 +58,7 @@ TBA
 
 HomeStock is currently in **MVP development**.
 
-Implemented today:
+Currently implemented:
 
 - ✅ Local SQLite persistence
 - ✅ First-user setup
@@ -71,10 +71,10 @@ Implemented today:
 - ✅ Movement history
 - ✅ CSV export
 - ✅ Local image uploads
+- ✅ Editable categories, subcategories, and storage locations
 
 Planned next:
 
-- 🧩 Editable categories and storage locations
 - 📄 Richer item detail pages
 - ⏰ Expiration-date views and alerts
 - 📷 Barcode scanning
@@ -86,6 +86,7 @@ Planned next:
 ### Requirements
 
 - Bun `1.3` or newer
+- Node.js `22.6` or newer (Node.js 24 is used in CI)
 
 ### Install
 
@@ -110,13 +111,19 @@ bun run build
 bun run start
 ```
 
-### Lint
+### Typecheck
 
 ```bash
-bun run lint
+bun run typecheck
 ```
 
-`bun run lint` currently calls `next lint`; depending on the installed Next.js version and local configuration, lint setup may still need adjustment.
+### Tests
+
+```bash
+bun run test
+```
+
+The test suite currently covers the core stock-status and restock-quantity calculations. More workflow and integration coverage is planned as the MVP stabilizes.
 
 ## ⚙️ Configuration
 
@@ -133,6 +140,8 @@ HomeStock works without environment variables.
 - [`PLAN.md`](PLAN.md) - MVP implementation plan
 - [`CHECKLIST.md`](CHECKLIST.md) - Execution checklist
 - [`ROADMAP.md`](ROADMAP.md) - Planned releases, priorities, and long-term direction
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) - Development setup and contribution guidelines
+- [`SECURITY.md`](SECURITY.md) - Security reporting and self-hosting precautions
 - [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction
 
 ## 🗺️ Roadmap
@@ -150,6 +159,8 @@ Good contribution areas:
 - Accessibility fixes
 - Responsive UI polish
 - Documentation updates that clarify current behavior
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, checks, and pull request expectations.
 
 ## 📄 License
 

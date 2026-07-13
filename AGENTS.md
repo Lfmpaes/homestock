@@ -54,11 +54,11 @@ Read only the guides relevant to the task:
 
 ## Commands
 
-Use Bun: `bun install`, `bun run dev`, `bun run build`.
+Use Bun: `bun install`, `bun run dev`, `bun run typecheck`, `bun run test`, and `bun run build`.
 
 `bun run dev` uses `scripts/dev-server.cjs` instead of plain `next dev`.
 
-`bun run lint` currently calls `next lint`; if lint fails because the command is unavailable or unconfigured, report that separately from code failures.
+No lint command is currently configured. Do not report lint as passing or required until the project adopts a supported lint setup.
 
 ## Verification
 

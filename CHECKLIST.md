@@ -147,14 +147,12 @@ This checklist reflects the current repository implementation, not only the broa
 
 ## Partially Implemented
 
-- [~] Categories support parent/child records in the schema and default subcategories are seeded, but item creation only exposes top-level Food and Cleaning categories.
 - [~] Product variants exist in the schema and one variant is created per item, but there is no UI to add, edit, archive, or choose among multiple variants after item creation.
 - [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
 - [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
 - [~] Barcode is present in the product variant schema, but there is no barcode entry UI, lookup, or scanner workflow.
-- [~] Locations exist and can be selected on item creation and purchase entry, but users cannot create, edit, archive, or manage locations from the UI.
-- [~] Archived flags exist for categories, item types, product variants, and locations, but archive/restore flows are not implemented.
+- [~] Archived flags exist for item types and product variants, but their archive/restore flows are not implemented. Category and location archive/restore workflows are available in settings.
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
 - [~] Settings page exists with appearance, account, and inventory export access, but it does not yet include account management, household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
 - [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
@@ -263,16 +261,16 @@ This checklist reflects the current repository implementation, not only the broa
 ### Quality, Testing, and Operations
 
 - [ ] Automated tests for first-user setup, login, logout, and protected routes.
-- [ ] Automated tests for inventory creation and stock aggregation.
-- [ ] Automated tests for quick adjustments and negative-stock prevention.
-- [ ] Automated tests for movement history creation.
-- [ ] Automated tests for shopping-list suggestions, hide behavior, manual items, and purchase confirmation.
+- [~] Database-backed tests cover stock aggregation across variants, but not the full item-creation action.
+- [x] Automated tests for transactional quick adjustments across variants and negative-stock prevention.
+- [~] Automated tests cover quick-adjustment, purchase, and shopping-confirmation movement creation, but not every movement-producing workflow.
+- [~] Automated tests cover tracked manual-item quantities, purchase confirmation, and automatic-suggestion replay prevention; suggestion generation, hide/restore, editing, removal, and free-form completion remain uncovered.
 - [ ] Automated tests for image upload validation and processing.
 - [ ] Automated tests for CSV export.
 - [ ] Responsive UI verification for dashboard, inventory, shopping list, history, settings, setup, and login.
 - [ ] Accessibility review for forms, navigation, contrast, keyboard usage, and screen-reader labels.
-- [ ] Replace deprecated or unsupported lint script if needed for the installed Next.js version.
-- [ ] Add a reliable CI check for typecheck, build, lint, and tests.
+- [~] A GitHub Actions workflow is present for frozen install, typecheck, tests, and build, but a successful remote run and branch protection have not been verified.
+- [ ] Choose and configure a supported lint tool before adding lint to local or CI acceptance checks.
 
 ## Long-Term Deferred
 

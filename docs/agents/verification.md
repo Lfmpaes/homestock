@@ -4,13 +4,20 @@ Read this before browser checks or when touching UI workflows, auth, uploads, st
 
 ## Default Commands
 
-- Run `bun run build` for application/type integration checks.
+- Run `bun run test` for the current automated stock-calculation coverage.
+- Run `bun run typecheck` for standalone TypeScript checks.
+- Run `bun run build` for the production application/type integration check.
 - Use focused manual browser checks for UI workflows.
-- Run `bun run lint` only if the local lint setup is known to work.
+
+There is currently no `lint` script. Do not report lint as passing or required until a supported lint tool and script are added.
+
+The repository contains a GitHub Actions workflow using the package-pinned Bun version and Node.js 24 for frozen install, typecheck, tests, and build. Its presence does not prove that a remote run has passed or that branch protection requires it; verify those separately before making either claim.
 
 If `bun run build` runs while a dev server is active, restart `bun run dev` before final browser checks. The production build rewrites `.next`, which can leave the running dev server serving stale chunks.
 
 If browser verification shows missing page files, empty pages, or unexpected 404/500 errors after a build, check for stale `next-serv` or `homestock` processes and restart the dev server before judging the UI.
+
+If a build fails because a generated `.next` manifest is temporarily missing, check for concurrent builds or stale build state and rerun only after those conditions are understood. A later passing rerun does not by itself explain the earlier failure; report both results when the cause remains unknown.
 
 Prefer navigating to `http://localhost:3000` instead of `http://127.0.0.1:3000` when testing.
 
