@@ -18,7 +18,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 **Goal:** Make the current MVP dependable for daily household use.
 
 - [x] Add item detail and edit workflows.
-- [ ] Complete product-variant management, including preferred variants.
+- [x] Complete product-variant management, including preferred variants.
 - [ ] Add batch detail and correction workflows with audit-safe movements.
 - [ ] Improve shopping-list editing, removal, and completion for manual items.
 - [ ] Add history filters and richer export options.

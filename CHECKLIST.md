@@ -149,12 +149,12 @@ This checklist reflects the current repository implementation, not only the broa
 
 ## Partially Implemented
 
-- [~] Product variants exist in the schema and one variant is created per item, but there is no UI to add, edit, archive, or choose among multiple variants after item creation.
+- [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Choosing a variant when confirming a shopping-list purchase is WP5.
 - [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
 - [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
-- [~] Barcode is present in the product variant schema, but there is no barcode entry UI, lookup, or scanner workflow.
-- [~] Item type, category, and location archive/restore workflows are available. Product variant archive/restore is not implemented.
+- [~] Barcode is a manual text field on each variant; lookup/search arrives in WP6 and scanning is post-v1.0.
+- [x] Item type, category, location, and product variant archive/restore workflows are available (variants can be archived only when out of stock, and an item keeps one active variant).
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
 - [~] Settings page exists with appearance, language, account, and inventory export access, but it does not yet include account management, household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
 - [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
@@ -190,14 +190,15 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Edit item type details.
 - [~] Archive/restore item types is implemented; permanent deletion remains unavailable to preserve related records.
 - [x] Replace or remove item images.
-- [ ] Add product variants to existing items.
-- [ ] Edit product variants.
-- [ ] Archive/delete product variants.
-- [ ] Mark preferred variant.
-- [ ] Variant-level image management.
-- [ ] Variant-level barcode entry.
+- [x] Add product variants to existing items.
+- [x] Edit product variants.
+- [x] Archive/restore product variants (permanent deletion stays unavailable to preserve history).
+- [x] Mark preferred variant (exactly one per item, shown on shopping suggestions and used as the default).
+- [x] Variant-level image management.
+- [x] Variant-level barcode entry (manual text).
 - [x] Show active variant quantities under an item.
-- [ ] Choose a specific variant when registering purchases or confirming shopping-list purchases.
+- [x] Choose a specific variant when registering purchases, with an inline option to create a new one.
+- [ ] Choose a specific variant when confirming shopping-list purchases (WP5).
 
 ### Stock and Batch Management
 
@@ -271,7 +272,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Changelog, versioning policy, and `1.0.0` release.
 
 - [ ] Automated tests for first-user setup, login, logout, and protected routes.
-- [~] Database-backed tests cover stock aggregation across variants, but not the full item-creation action.
+- [~] Database-backed tests cover stock aggregation across variants, variant archive/restore, preferred-variant uniqueness, and purchases into a chosen variant, but not the full item-creation action.
 - [x] Database-backed tests cover item detail updates, archive/restore behavior, and stock/history preservation.
 - [x] Automated tests for transactional quick adjustments across variants and negative-stock prevention.
 - [~] Automated tests cover quick-adjustment, purchase, and shopping-confirmation movement creation, but not every movement-producing workflow.

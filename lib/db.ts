@@ -4,6 +4,7 @@ import path from "path";
 import { getOpenShoppingListRows } from "./inventory";
 import { runMigrations } from "./migrations";
 import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
+import { variantLabel } from "./variants";
 
 const dbPath = process.env.DATABASE_PATH ?? "./data/homestock.db";
 const resolvedDbPath = path.resolve(process.cwd(), dbPath);
@@ -65,11 +66,13 @@ export type ProductVariant = {
   itemTypeId: number;
   brand: string | null;
   commercialName: string;
+  variantName: string | null;
   packageSize: string | null;
   packageUnit: string | null;
   barcode: string | null;
   imagePath: string | null;
   preferred: boolean;
+  isArchived: boolean;
   notes: string | null;
   quantity: number;
   locationNames: string | null;
@@ -101,6 +104,14 @@ export type ShoppingListItem = {
   targetQuantity: number | null;
   status: string;
   notes: string | null;
+  // Preferred brand or version of the item, shown so the shopper knows what to look for.
+  preferredProduct: string | null;
+};
+
+export type PurchaseItemOption = {
+  id: number;
+  name: string;
+  variants: Array<{ id: number; label: string; preferred: boolean }>;
 };
 
 export type ManagedCategory = {
@@ -362,11 +373,13 @@ export function getProductVariants(itemTypeId: number) {
         pv.item_type_id as itemTypeId,
         pv.brand,
         pv.commercial_name as commercialName,
+        pv.variant_name as variantName,
         pv.package_size as packageSize,
         pv.package_unit as packageUnit,
         pv.barcode,
         pv.image_path as imagePath,
         pv.preferred,
+        pv.is_archived as isArchived,
         pv.notes,
         COALESCE(SUM(ib.quantity), 0) as quantity,
         GROUP_CONCAT(DISTINCT CASE WHEN ib.quantity > 0 THEN sl.name END) as locationNames,
@@ -374,13 +387,68 @@ export function getProductVariants(itemTypeId: number) {
       FROM product_variants pv
       LEFT JOIN inventory_batches ib ON ib.product_variant_id = pv.id
       LEFT JOIN storage_locations sl ON sl.id = ib.location_id
-      WHERE pv.item_type_id = ? AND pv.is_archived = 0
+      WHERE pv.item_type_id = ?
       GROUP BY pv.id
-      ORDER BY pv.preferred DESC, pv.commercial_name ASC`
+      ORDER BY pv.is_archived ASC, pv.preferred DESC, pv.commercial_name ASC, pv.id ASC`
     )
-    .all(itemTypeId) as Array<Omit<ProductVariant, "preferred"> & { preferred: number }>;
+    .all(itemTypeId) as Array<Omit<ProductVariant, "preferred" | "isArchived"> & { preferred: number; isArchived: number }>;
 
-  return rows.map((row) => ({ ...row, preferred: row.preferred === 1 }));
+  return rows.map((row) => ({ ...row, preferred: row.preferred === 1, isArchived: row.isArchived === 1 }));
+}
+
+// Active items with their active brands and versions, preferred first, for choosing what was bought.
+export function getPurchaseItemOptions() {
+  const items = getInventoryItems().map((item) => ({ id: item.id, name: item.name, variants: [] as PurchaseItemOption["variants"] }));
+  const variantRows = db
+    .prepare(
+      `SELECT pv.id, pv.item_type_id as itemTypeId, pv.brand, pv.commercial_name as commercialName,
+              pv.variant_name as variantName, pv.package_size as packageSize, pv.package_unit as packageUnit, pv.preferred
+       FROM product_variants pv
+       JOIN item_types it ON it.id = pv.item_type_id
+       WHERE pv.is_archived = 0 AND it.is_archived = 0
+       ORDER BY pv.preferred DESC, pv.commercial_name ASC, pv.id ASC`
+    )
+    .all() as Array<{
+    id: number;
+    itemTypeId: number;
+    brand: string | null;
+    commercialName: string;
+    variantName: string | null;
+    packageSize: string | null;
+    packageUnit: string | null;
+    preferred: number;
+  }>;
+
+  const byItem = new Map(items.map((item) => [item.id, item]));
+  for (const row of variantRows) {
+    byItem.get(row.itemTypeId)?.variants.push({
+      id: row.id,
+      label: variantLabel(row),
+      preferred: row.preferred === 1
+    });
+  }
+
+  return items as PurchaseItemOption[];
+}
+
+function getPreferredProductLabels() {
+  const rows = db
+    .prepare(
+      `SELECT item_type_id as itemTypeId, brand, commercial_name as commercialName, variant_name as variantName,
+              package_size as packageSize, package_unit as packageUnit
+       FROM product_variants
+       WHERE preferred = 1 AND is_archived = 0`
+    )
+    .all() as Array<{
+    itemTypeId: number;
+    brand: string | null;
+    commercialName: string;
+    variantName: string | null;
+    packageSize: string | null;
+    packageUnit: string | null;
+  }>;
+
+  return new Map(rows.map((row) => [row.itemTypeId, variantLabel(row)]));
 }
 
 export function getDashboardStats(): DashboardStats {
@@ -401,7 +469,7 @@ export function getMovements(limit = 50) {
       `SELECT
         im.id,
         it.name as itemName,
-        COALESCE(pv.brand || ' ', '') || pv.commercial_name as productName,
+        TRIM(COALESCE(pv.brand || ' ', '') || pv.commercial_name || COALESCE(' ' || pv.variant_name, '')) as productName,
         im.movement_type as movementType,
         im.quantity_delta as quantityDelta,
         im.quantity_before as quantityBefore,
@@ -430,7 +498,11 @@ export function getShoppingListItems() {
       .filter((item) => item.itemTypeId)
       .map((item) => item.itemTypeId)
   );
-  const manual = getOpenShoppingListRows(db) as ShoppingListItem[];
+  const preferredProducts = getPreferredProductLabels();
+  const manual = (getOpenShoppingListRows(db) as Array<Omit<ShoppingListItem, "preferredProduct">>).map((item) => ({
+    ...item,
+    preferredProduct: item.itemTypeId ? (preferredProducts.get(item.itemTypeId) ?? null) : null
+  }));
 
   const manualAutoIds = new Set([...hiddenAutoIds, ...manual.filter((item) => item.itemTypeId).map((item) => item.itemTypeId)]);
   const suggestions = getInventoryItems()
@@ -445,8 +517,9 @@ export function getShoppingListItems() {
       currentQuantity: item.currentQuantity,
       targetQuantity: item.targetQuantity,
       status: "open",
-      notes: "Added because stock is low"
+      notes: "Added because stock is low",
+      preferredProduct: preferredProducts.get(item.id) ?? null
     }));
 
-  return [...suggestions, ...manual];
+  return [...suggestions, ...manual] as ShoppingListItem[];
 }

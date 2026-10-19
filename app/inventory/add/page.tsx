@@ -13,7 +13,7 @@ type AddMode = "item" | "purchase";
 export default async function AddInventoryPage({
   searchParams
 }: {
-  searchParams: Promise<{ mode?: string; error?: string }>;
+  searchParams: Promise<{ mode?: string; error?: string; item?: string }>;
 }) {
   await requireUser();
   const params = await searchParams;
@@ -21,6 +21,7 @@ export default async function AddInventoryPage({
   const requestedMode = params.mode === "item" || params.mode === "purchase" ? params.mode : undefined;
   const mode: AddMode = requestedMode ?? (items.length ? "purchase" : "item");
   const { t, text } = await getTranslator();
+  const selectedItemId = Number(params.item) || undefined;
   const subtitle = mode === "purchase" ? t.addPage.purchaseSubtitle : t.addPage.itemSubtitle;
 
   return (
@@ -56,7 +57,7 @@ export default async function AddInventoryPage({
             </Link>
           </div>
         ) : mode === "purchase" ? (
-          <PurchaseForm />
+          <PurchaseForm selectedItemId={selectedItemId} />
         ) : (
           <ItemForm />
         )}

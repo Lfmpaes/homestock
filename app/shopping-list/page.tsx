@@ -47,6 +47,7 @@ export default async function ShoppingListPage({
                       {item.categoryName ? text(item.categoryName) : t.shopping.addedByYou} • {t.shopping.youHave(item.currentQuantity)}
                       {item.targetQuantity !== null ? t.shopping.keep(item.targetQuantity) : ""}
                     </div>
+                    {item.preferredProduct ? <div className="muted">{t.shopping.usuallyBuy(item.preferredProduct)}</div> : null}
                     {item.notes ? <div className="eyebrow">{item.notes}</div> : null}
                   </div>
                   <div className="toolbar">

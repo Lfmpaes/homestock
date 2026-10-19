@@ -137,6 +137,32 @@ export const migrations: Migration[] = [
     up(database) {
       database.exec("ALTER TABLE inventory_movements ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL");
     }
+  },
+  {
+    // Product variants: a column for the flavor, scent, or version (PRD FR-05) and exactly one preferred
+    // active variant per item. Existing databases may have 0 or several preferred rows, so normalize first:
+    // keep the lowest-id preferred active variant, or the lowest-id active variant when none is preferred
+    // (the same variant the old fallback chose), and clear the flag on archived variants. Then a partial
+    // unique index makes a second preferred variant impossible.
+    version: 3,
+    name: "product variant version and single preferred variant",
+    up(database) {
+      database.exec("ALTER TABLE product_variants ADD COLUMN variant_name TEXT");
+
+      const itemTypeIds = database.prepare("SELECT DISTINCT item_type_id as id FROM product_variants").all() as Array<{ id: number }>;
+      const pickPreferred = database.prepare(
+        "SELECT id FROM product_variants WHERE item_type_id = ? AND is_archived = 0 ORDER BY preferred DESC, id ASC LIMIT 1"
+      );
+      const clearPreferred = database.prepare("UPDATE product_variants SET preferred = 0 WHERE item_type_id = ? AND preferred = 1");
+      const setPreferred = database.prepare("UPDATE product_variants SET preferred = 1 WHERE id = ?");
+      for (const { id: itemTypeId } of itemTypeIds) {
+        const chosen = pickPreferred.get(itemTypeId) as { id: number } | undefined;
+        clearPreferred.run(itemTypeId);
+        if (chosen) setPreferred.run(chosen.id);
+      }
+
+      database.exec("CREATE UNIQUE INDEX idx_product_variants_one_preferred ON product_variants(item_type_id) WHERE preferred = 1");
+    }
   }
 ];
 

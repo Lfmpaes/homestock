@@ -13,7 +13,7 @@ export default async function InventoryItemPage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; restored?: string; updated?: string }>;
+  searchParams: Promise<{ error?: string; restored?: string; updated?: string; variantError?: string; variantNotice?: string }>;
 }) {
   await requireUser();
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
@@ -38,7 +38,7 @@ export default async function InventoryItemPage({
         </div>
         <div className="toolbar item-detail-header-actions">
           {!item.isArchived ? (
-            <Link className="btn secondary" href="/inventory/add?mode=purchase">
+            <Link className="btn secondary" href={`/inventory/add?mode=purchase&item=${item.id}`}>
               {t.common.addPurchase}
             </Link>
           ) : null}
@@ -52,7 +52,14 @@ export default async function InventoryItemPage({
       {query.updated === "1" ? <p className="notice">{t.itemDetail.saved}</p> : null}
       {query.restored === "1" ? <p className="notice">{t.itemDetail.restored}</p> : null}
 
-      <ItemDetails categories={categories} item={item} locations={locations} variants={variants} />
+      <ItemDetails
+        categories={categories}
+        item={item}
+        locations={locations}
+        variantError={query.variantError}
+        variantNotice={query.variantNotice}
+        variants={variants}
+      />
     </AppShell>
   );
 }

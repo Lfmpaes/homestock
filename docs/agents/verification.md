@@ -36,6 +36,8 @@ Prefer navigating to `http://localhost:3000` instead of `http://127.0.0.1:3000` 
 
 ## Upload Checks
 
+Under `next start`, files added to `public/uploads` after the server started are not served by `next/image` (the `/_next/image` request returns 400) until the server restarts. This affects item and variant images alike; restart the production server before judging uploaded images in the browser.
+
 - File type and size validation still works.
 - Images are resized/converted as expected.
 - Stored paths remain browser-accessible.

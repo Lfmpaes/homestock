@@ -29,10 +29,10 @@ The current app is a self-hosted, single-user MVP built with Next.js App Router 
 
 | Feature | What it does |
 | --- | --- |
-| 🗂️ Inventory management | Create household item types, variants, quantities, targets, storage locations, notes, and images. |
+| 🗂️ Inventory management | Create household item types with brands and sizes (a usual choice, photos, and barcodes), quantities, targets, storage locations, notes, and images. |
 | 📊 Stock visibility | See low-stock items, below-target quantities, and recent movement from the dashboard. |
 | ➕ Quick adjustments | Add or consume stock with movement history recorded automatically. |
-| 🧾 Purchase tracking | Log purchases, create inventory batches, and keep a clean audit trail. |
+| 🧾 Purchase tracking | Log purchases into a chosen brand or size (or add a new one on the spot), create inventory batches, and keep a clean audit trail. |
 | 🛒 Shopping list | Combine automatic target-based suggestions with manual shopping items. |
 | 🖼️ Local image uploads | Validate, resize, convert to WebP, and store product images in `public/uploads`. |
 | 🔐 Local auth | Use a simple local account with username/password login and session cookies. |

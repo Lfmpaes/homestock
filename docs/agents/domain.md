@@ -5,12 +5,16 @@ Read this when touching stock logic, shopping list behavior, purchases, migratio
 ## Data And Domain Rules
 
 - Item types represent the generic household need, such as milk or dishwashing liquid.
-- Product variants represent brand/package details.
+- Product variants represent brand/package details (brand, commercial name, flavor/scent/version in `variant_name`, package size and unit, manual barcode text, image, notes). The UI calls them "brands & sizes"; `lib/variants.ts` holds their mutations.
 - Batches represent purchased stock and optional expiration or price details.
 - Inventory movements are the audit trail. Any stock-changing behavior should write a movement record.
 - Stock-affecting writes should stay inside `db.transaction(...)` blocks so batch updates and movement records remain consistent.
 - Reuse the transaction-scoped mutations in `lib/inventory.ts` for quick adjustments, purchases, and shopping-list confirmations. Server actions should validate form input and delegate instead of editing batches directly.
-- Current stock is derived from batch quantities.
+- Current stock is derived from batch quantities of **active** variants. Archived variants never count toward item totals, consumption, shopping suggestions, or purchases, but their batches and movements stay readable (history joins ignore `is_archived`).
+- Variant archive rule: archiving is refused while the variant holds stock (so item totals never change by archiving; corrections arrive in WP3), and the last active variant of an item cannot be archived (quick +1 needs an active variant). Archived variants cannot be edited or made preferred until restored.
+- Preferred variant rule: each item has exactly one preferred active variant (zero only when it has no active variants). The first variant is preferred automatically, `setPreferredVariant` and `createVariant({ preferred: true })` clear the previous one in the same transaction, and the partial unique index `idx_product_variants_one_preferred` (migration 3) enforces it. Archiving the preferred variant moves the preference to the oldest remaining active variant (lowest id); restoring a variant never takes the preference unless the item has none. Clear the old flag before setting the new one, because the index checks per row.
+- The preferred variant is the default wherever a variant is chosen: quick +1 (`adjustItemStock`), purchases and shopping confirmation (`addItemStock` without `productVariantId`), and the label shown on shopping suggestions. `addItemStock` accepts an optional `productVariantId`, which must belong to the item and be active. It stays the single purchase path, including the inline "new brand or version" purchase, which creates the variant and stock in one outer transaction.
+- Variant images share the image-reference rule with items: the first variant reuses the item's image file, so delete a replaced or removed file only when `countImageReferences` is zero.
 - Target quantity and minimum quantity drive shopping suggestions and low-stock states.
 - Stock should never go below zero.
 - Positive quick adjustments create a new metadata-free batch. Do not merge them into an existing priced or expiring purchase batch.

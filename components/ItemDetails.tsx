@@ -3,6 +3,7 @@ import { archiveItemAction, restoreItemAction, updateItemAction } from "@/lib/ac
 import type { InventoryItemDetail, ProductVariant } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { trackingUnits } from "@/lib/units";
+import { ProductVariants } from "./ProductVariants";
 
 type CategoryOption = {
   id: number;
@@ -19,14 +20,18 @@ export async function ItemDetails({
   item,
   variants,
   categories,
-  locations
+  locations,
+  variantNotice,
+  variantError
 }: {
   item: InventoryItemDetail;
   variants: ProductVariant[];
   categories: CategoryOption[];
   locations: LocationOption[];
+  variantNotice?: string;
+  variantError?: string;
 }) {
-  const { t, text, textList, unitLabel, unitShort, date } = await getTranslator();
+  const { t, text, unitLabel, unitShort } = await getTranslator();
   const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
   const unitValues: string[] = trackingUnits.map((unit) => unit.value);
   const unitOptions = unitValues.includes(item.unit) ? unitValues : [item.unit, ...unitValues];
@@ -63,34 +68,7 @@ export async function ItemDetails({
         </div>
       </section>
 
-      <section className="card card-pad item-products-panel">
-        <div>
-          <h2 style={{ margin: 0 }}>{t.itemDetail.savedProducts}</h2>
-          <p className="subtitle">{t.itemDetail.savedProductsSubtitle}</p>
-        </div>
-        {variants.length ? (
-          <div className="item-product-list">
-            {variants.map((variant) => (
-              <article className="item-product-row" key={variant.id}>
-                <div>
-                  <div className="item-product-heading">
-                    <strong>{variant.brand ? `${variant.brand} ${variant.commercialName}` : variant.commercialName}</strong>
-                    {variant.preferred ? <span className="chip adequate">{t.itemDetail.usuallyBuy}</span> : null}
-                  </div>
-                  <p className="muted">
-                    {[variant.packageSize, variant.packageUnit].filter(Boolean).join(" ") || t.itemDetail.packageNotSet}
-                    {variant.locationNames ? ` • ${textList(variant.locationNames)}` : ""}
-                  </p>
-                  {variant.nearestExpiration ? <p className="eyebrow">{t.itemDetail.nextExpiration(date(variant.nearestExpiration))}</p> : null}
-                </div>
-                <strong>{t.itemDetail.quantityInStock(variant.quantity)}</strong>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="subtitle">{t.itemDetail.noProducts}</p>
-        )}
-      </section>
+      <ProductVariants error={variantError} item={item} notice={variantNotice} variants={variants} />
 
       {item.isArchived ? (
         <section className="card card-pad item-lifecycle-card">

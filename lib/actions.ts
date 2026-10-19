@@ -17,6 +17,15 @@ import {
 import { getTranslator } from "./locale";
 import { isTrackingUnit } from "./units";
 import { removeUploadedImage, saveUploadedImage } from "./uploads";
+import {
+  archiveVariant,
+  createVariant,
+  restoreVariant,
+  setPreferredVariant,
+  updateVariant,
+  VariantMutationError,
+  type VariantFields
+} from "./variants";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -62,6 +71,35 @@ function itemDetailPath(itemTypeId: number, parameter?: { name: string; value: s
 
 function itemActionError(itemTypeId: number, message: string): never {
   redirect(itemDetailPath(itemTypeId, { name: "error", value: message }));
+}
+
+// Brand and version actions return to the item page, where the "Brands & sizes" panel shows their own notice or error.
+function variantDetailPath(itemTypeId: number, parameter: { name: "variantError" | "variantNotice"; value: string }) {
+  return `/inventory/${itemTypeId}?${parameter.name}=${encodeURIComponent(parameter.value)}`;
+}
+
+function variantActionError(itemTypeId: number, message: string): never {
+  redirect(variantDetailPath(itemTypeId, { name: "variantError", value: message }));
+}
+
+// Reads variant fields from a form. The inline purchase form prefixes them (for example `newBrand`).
+function variantFieldsFrom(formData: FormData, prefix = ""): VariantFields {
+  const key = (name: string) => (prefix ? `${prefix}${name[0].toUpperCase()}${name.slice(1)}` : name);
+  return {
+    brand: optionalText(formData, key("brand")),
+    commercialName: optionalText(formData, key("commercialName")),
+    variantName: optionalText(formData, key("variantName")),
+    packageSize: optionalText(formData, key("packageSize")),
+    packageUnit: optionalText(formData, key("packageUnit")),
+    barcode: optionalText(formData, key("barcode")),
+    notes: optionalText(formData, key("notes"))
+  };
+}
+
+async function removeImageIfUnreferenced(imagePath: string | null) {
+  if (imagePath && countImageReferences(db, imagePath) === 0) {
+    await removeUploadedImage(imagePath).catch(() => undefined);
+  }
 }
 
 function revalidateManagementSurfaces() {
@@ -343,33 +381,165 @@ export async function addPurchaseAction(formData: FormData) {
   const unitPrice = text(formData, "unitPrice") ? numberValue(formData, "unitPrice") : null;
   const locationId = numberValue(formData, "locationId") || null;
   const note = optionalText(formData, "notes");
+  // "new" creates a brand or version together with the purchase; empty keeps the item's preferred one.
+  const variantChoice = text(formData, "productVariantId");
+  const productVariantId = variantChoice && variantChoice !== "new" ? numberValue(formData, "productVariantId") : null;
 
   if (!itemTypeId || quantity <= 0) {
     redirect("/inventory/add?mode=purchase&error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
   }
 
   try {
-    addItemStock(db, {
-      itemTypeId,
-      quantity,
-      locationId,
-      purchaseDate,
-      expirationDate,
-      unitPrice,
-      notes: note,
-      movementType: "purchase",
-      reason: note ?? "Purchase",
-      userId: user.id
-    });
+    db.transaction(() => {
+      const chosenVariantId =
+        variantChoice === "new"
+          ? createVariant(db, {
+              itemTypeId,
+              ...variantFieldsFrom(formData, "new"),
+              preferred: text(formData, "newPreferred") === "yes"
+            }).id
+          : productVariantId;
+
+      addItemStock(db, {
+        itemTypeId,
+        productVariantId: chosenVariantId,
+        quantity,
+        locationId,
+        purchaseDate,
+        expirationDate,
+        unitPrice,
+        notes: note,
+        movementType: "purchase",
+        reason: note ?? "Purchase",
+        userId: user.id
+      });
+    })();
   } catch (error) {
-    if (error instanceof InventoryMutationError) {
-      redirect(`/inventory/add?mode=purchase&error=${encodeURIComponent(error.message)}`);
+    if (error instanceof InventoryMutationError || error instanceof VariantMutationError) {
+      redirect(`/inventory/add?mode=purchase&item=${itemTypeId}&error=${encodeURIComponent(error.message)}`);
     }
     throw error;
   }
 
-  revalidateInventorySurfaces();
+  revalidateInventorySurfaces(itemTypeId);
   redirect("/inventory");
+}
+
+export async function createVariantAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  let imagePath: string | null;
+  try {
+    imagePath = await saveUploadedImage(fileValue(formData, "image"));
+  } catch (error) {
+    variantActionError(itemTypeId, error instanceof Error ? error.message : "The image could not be saved.");
+  }
+
+  try {
+    createVariant(db, {
+      itemTypeId,
+      ...variantFieldsFrom(formData),
+      imagePath,
+      preferred: text(formData, "preferred") === "yes"
+    });
+  } catch (error) {
+    if (imagePath) await removeUploadedImage(imagePath).catch(() => undefined);
+    if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "added" }));
+}
+
+export async function updateVariantAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const variantId = numberValue(formData, "variantId");
+  if (!itemTypeId) redirect("/inventory");
+  const removeImage = text(formData, "removeImage") === "yes";
+
+  let uploadedImagePath: string | null = null;
+  try {
+    uploadedImagePath = await saveUploadedImage(fileValue(formData, "image"));
+  } catch (error) {
+    variantActionError(itemTypeId, error instanceof Error ? error.message : "The image could not be saved.");
+  }
+
+  let result: ReturnType<typeof updateVariant>;
+  try {
+    result = updateVariant(db, {
+      itemTypeId,
+      variantId,
+      ...variantFieldsFrom(formData),
+      imagePath: uploadedImagePath ?? (removeImage ? null : undefined)
+    });
+  } catch (error) {
+    if (uploadedImagePath) await removeUploadedImage(uploadedImagePath).catch(() => undefined);
+    if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  // The first variant of an item shares its image file with the item, so only delete unreferenced files.
+  if (result.previousImagePath && result.previousImagePath !== result.imagePath) {
+    await removeImageIfUnreferenced(result.previousImagePath);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "updated" }));
+}
+
+export async function setPreferredVariantAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const variantId = numberValue(formData, "variantId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    setPreferredVariant(db, itemTypeId, variantId);
+  } catch (error) {
+    if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "preferred" }));
+}
+
+export async function archiveVariantAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const variantId = numberValue(formData, "variantId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    archiveVariant(db, itemTypeId, variantId);
+  } catch (error) {
+    if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "archived" }));
+}
+
+export async function restoreVariantAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const variantId = numberValue(formData, "variantId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    restoreVariant(db, itemTypeId, variantId);
+  } catch (error) {
+    if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "restored" }));
 }
 
 export async function addManualShoppingItemAction(formData: FormData) {

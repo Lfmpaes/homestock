@@ -4,7 +4,7 @@
   const assert = require("node:assert/strict") as typeof import("node:assert/strict");
   const { describe, test } = require("node:test") as typeof import("node:test");
   const Database = require("better-sqlite3") as typeof import("better-sqlite3");
-  const { getSchemaVersion, LATEST_SCHEMA_VERSION, MigrationError, runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
+  const { getSchemaVersion, LATEST_SCHEMA_VERSION, MigrationError, migrations, runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
 
   function expect<T>(actual: T) {
     return { toBe: (expected: T) => assert.equal(actual, expected) };
@@ -252,6 +252,60 @@
 
       assert.throws(() => runMigrations(database), MigrationError);
       expect(getSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION + 1);
+      database.close();
+    });
+
+    test("version 3 adds the version column and normalizes preferred variants before enforcing one per item", () => {
+      const database = createPreVersioningDatabase();
+      runMigrations(database, migrations.slice(0, 2));
+      expect(getSchemaVersion(database)).toBe(2);
+      expect(columnNames(database, "product_variants").includes("variant_name")).toBe(false);
+
+      // Item 1 (Milk) already has variant 1 preferred. Item 2 (Rice, variants 3-5): all preferred.
+      // Item 3 (Soap, variants 6-7): none preferred. Item 4 (Beans): only the archived variant 8 is preferred.
+      // Item 5 (Salt) has no variants at all.
+      database.exec(`
+        INSERT INTO item_types (category_id, name) VALUES (1, 'Rice'), (1, 'Soap'), (1, 'Beans'), (1, 'Salt');
+        INSERT INTO product_variants (item_type_id, brand, commercial_name, preferred, is_archived) VALUES
+          (1, 'Other milk', 'Skim', 0, 0),
+          (2, 'A', 'Rice A', 1, 0),
+          (2, 'B', 'Rice B', 1, 0),
+          (2, 'C', 'Rice C', 1, 0),
+          (3, 'D', 'Soap D', 0, 0),
+          (3, 'E', 'Soap E', 0, 0),
+          (4, 'F', 'Beans F', 1, 1),
+          (4, 'G', 'Beans G', 0, 0);
+        INSERT INTO inventory_batches (product_variant_id, location_id, quantity) VALUES (8, 1, 5);
+        INSERT INTO inventory_movements (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
+          VALUES (8, 2, 'purchase', 5, 0, 5, 'Purchase');
+      `);
+
+      runMigrations(database);
+
+      expect(getSchemaVersion(database)).toBe(LATEST_SCHEMA_VERSION);
+      expect(columnNames(database, "product_variants").includes("variant_name")).toBe(true);
+      const preferred = database
+        .prepare("SELECT item_type_id as itemTypeId, GROUP_CONCAT(id) as ids FROM product_variants WHERE preferred = 1 GROUP BY item_type_id ORDER BY item_type_id")
+        .all() as Array<{ itemTypeId: number; ids: string }>;
+      // Milk keeps variant 1; Rice keeps its first preferred (3); Soap promotes its first active variant (6);
+      // Beans drops the archived preferred flag and promotes its active variant (9).
+      expect(preferred.map((row) => `${row.itemTypeId}:${row.ids}`).join()).toBe("1:1,2:3,3:6,4:9");
+      expect(
+        (database.prepare("SELECT preferred FROM product_variants WHERE is_archived = 1").get() as { preferred: number }).preferred
+      ).toBe(0);
+
+      // Data is preserved and the existing variant's new column starts empty.
+      expect(count(database, "product_variants")).toBe(9);
+      expect(count(database, "inventory_batches")).toBe(2);
+      expect(count(database, "inventory_movements")).toBe(2);
+      expect((database.prepare("SELECT variant_name as name FROM product_variants WHERE id = 1").get() as { name: string | null }).name).toBe(null);
+      expect((database.prepare("SELECT barcode FROM product_variants WHERE id = 1").get() as { barcode: string }).barcode).toBe("7890000000001");
+
+      // The partial unique index now rejects a second preferred variant but allows other items to differ.
+      assert.throws(() => database.prepare("UPDATE product_variants SET preferred = 1 WHERE id = 4").run(), /UNIQUE/);
+      database.prepare("UPDATE product_variants SET preferred = 0 WHERE id = 3").run();
+      database.prepare("UPDATE product_variants SET preferred = 1 WHERE id = 4").run();
+      expect((database.prepare("PRAGMA foreign_key_check").all() as unknown[]).length).toBe(0);
       database.close();
     });
   });

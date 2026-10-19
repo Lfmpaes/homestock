@@ -34,6 +34,7 @@ HomeStock follows the "Organized Living" / "Mindful Utility" direction from `des
 - Preserve the product tone: calm, practical, direct.
 - Settings should feel like everyday product preferences, not an admin console, unless the task specifically asks for an admin surface.
 - Translate stored technical values at the display boundary instead of showing raw internal strings to users.
+- Product variants are "Brands & sizes" (section and stat), and one entry is a "brand or version" (`pt-BR`: "Marcas e tamanhos" and "marca ou versão"). The version field is "Flavor, scent, or version"; the preferred one is "Usually buy" / "Set as usual" (`pt-BR`: "Compra habitual"). Use these terms consistently; do not show "variant" to users.
 
 ## Languages
 

@@ -799,22 +799,6 @@ function backdate(fromMovementId: number, daysAgo: number) {
   sampleDb.prepare("UPDATE inventory_movements SET created_at = ? WHERE id > ?").run(timestamp, fromMovementId);
 }
 
-// addItemStock always stocks the preferred variant; temporarily prefer another one for alternate-brand purchases.
-function withPreferredVariant<T>(itemTypeId: number, variantId: number, run: () => T) {
-  const preferred = sampleDb.prepare("SELECT id FROM product_variants WHERE item_type_id = ? AND preferred = 1").get(itemTypeId) as
-    | { id: number }
-    | undefined;
-  const setPreferred = (id: number) => {
-    sampleDb.prepare("UPDATE product_variants SET preferred = CASE WHEN id = ? THEN 1 ELSE 0 END WHERE item_type_id = ?").run(id, itemTypeId);
-  };
-  setPreferred(variantId);
-  try {
-    return run();
-  } finally {
-    if (preferred) setPreferred(preferred.id);
-  }
-}
-
 function seedItem(item: SampleItem) {
   const existing = sampleDb.prepare("SELECT id FROM item_types WHERE name = ?").get(item.name);
   if (existing) return false;
@@ -861,19 +845,18 @@ function seedItem(item: SampleItem) {
   for (const event of events) {
     const before = maxMovementId();
     if ("buy" in event) {
-      const purchase = () =>
-        inventory.addItemStock(sampleDb, {
-          itemTypeId,
-          quantity: event.buy,
-          locationId: event.location ? lookupId("storage_locations", event.location) : null,
-          purchaseDate: dateOffset(-event.daysAgo),
-          expirationDate: event.expiresIn === undefined ? null : dateOffset(event.expiresIn),
-          unitPrice: event.price ?? null,
-          movementType: "purchase",
-          reason: "Purchase recorded",
-          userId: null
-        });
-      const result = event.variant ? withPreferredVariant(itemTypeId, variantIds[event.variant], purchase) : purchase();
+      const result = inventory.addItemStock(sampleDb, {
+        itemTypeId,
+        productVariantId: variantIds[event.variant ?? 0],
+        quantity: event.buy,
+        locationId: event.location ? lookupId("storage_locations", event.location) : null,
+        purchaseDate: dateOffset(-event.daysAgo),
+        expirationDate: event.expiresIn === undefined ? null : dateOffset(event.expiresIn),
+        unitPrice: event.price ?? null,
+        movementType: "purchase",
+        reason: "Purchase recorded",
+        userId: null
+      });
       sampleDb.prepare("UPDATE inventory_batches SET created_at = ?, updated_at = ? WHERE id = ?").run(
         timestampDaysAgo(event.daysAgo),
         timestampDaysAgo(event.daysAgo),

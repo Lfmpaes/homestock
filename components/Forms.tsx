@@ -1,8 +1,10 @@
 import type { SVGProps } from "react";
 import { addManualShoppingItemAction, addPurchaseAction, createItemAction } from "@/lib/actions";
-import { getCategories, getInventoryItems, getLocations } from "@/lib/db";
+import { getCategories, getInventoryItems, getLocations, getPurchaseItemOptions } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { trackingUnits } from "@/lib/units";
+import { PurchaseProductFields } from "./PurchaseProductFields";
+import { VariantFormFields } from "./VariantFormFields";
 
 export async function ItemForm() {
   const { t, text, unitLabel } = await getTranslator();
@@ -141,9 +143,15 @@ function UploadIcon(props: IconProps) {
   );
 }
 
-export async function PurchaseForm() {
+export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number }) {
   const { t, text } = await getTranslator();
-  const items = getInventoryItems();
+  const items = getPurchaseItemOptions().map((item) => ({
+    ...item,
+    variants: item.variants.map((variant) => ({
+      ...variant,
+      label: variant.preferred ? t.purchaseForm.usualOption(variant.label) : variant.label
+    }))
+  }));
   const locations = getLocations();
 
   return (
@@ -152,16 +160,16 @@ export async function PurchaseForm() {
         <h2 style={{ margin: 0 }}>{t.common.addPurchase}</h2>
         <p className="subtitle">{t.purchaseForm.subtitle}</p>
       </div>
-      <label className="field">
-        <span className="label">{t.common.item}</span>
-        <select className="select" name="itemTypeId" required>
-          {items.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <PurchaseProductFields
+        initialItemId={selectedItemId}
+        itemLabel={t.common.item}
+        items={items}
+        makeUsualLabel={t.purchaseForm.makeUsual}
+        newVariantFields={<VariantFormFields prefix="new" showNotes={false} />}
+        newVariantHint={t.purchaseForm.newHint}
+        newVariantLabel={t.purchaseForm.newBrandOrVersion}
+        variantLabel={t.purchaseForm.brandOrVersion}
+      />
       <div className="form-row">
         <label className="field">
           <span className="label">{t.common.quantity}</span>

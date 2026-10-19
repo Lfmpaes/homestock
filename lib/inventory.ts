@@ -12,6 +12,8 @@ type StockAdjustment = {
 
 type PurchaseStock = {
   itemTypeId: number;
+  // Variant that receives the stock; defaults to the item's preferred active variant.
+  productVariantId?: number | null;
   quantity: number;
   locationId?: number | null;
   purchaseDate?: string | null;
@@ -66,6 +68,15 @@ function preferredVariantId(database: Database.Database, itemTypeId: number) {
   return row?.id ?? null;
 }
 
+function activeVariantId(database: Database.Database, itemTypeId: number, productVariantId: number) {
+  const row = database
+    .prepare("SELECT id FROM product_variants WHERE id = ? AND item_type_id = ? AND is_archived = 0")
+    .get(productVariantId, itemTypeId) as { id: number } | undefined;
+  if (!row) throw new InventoryMutationError("Choose an active brand or version for this item.");
+
+  return row.id;
+}
+
 export function adjustItemStock(database: Database.Database, adjustment: StockAdjustment) {
   if (!Number.isFinite(adjustment.delta) || adjustment.delta === 0) {
     throw new InventoryMutationError("Stock adjustment must be a non-zero number.");
@@ -79,7 +90,7 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
 
     if (adjustment.delta > 0) {
       const productVariantId = preferredVariantId(database, adjustment.itemTypeId);
-      if (!productVariantId) throw new InventoryMutationError("Item has no active product variant.");
+      if (!productVariantId) throw new InventoryMutationError("Item has no active brand or version.");
 
       const batch = database
         .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity, notes) VALUES (?, ?, ?, ?)")
@@ -151,8 +162,10 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
   return database.transaction(() => {
     const item = itemStock(database, purchase.itemTypeId);
     if (!item) throw new InventoryMutationError("Item not found.");
-    const productVariantId = preferredVariantId(database, purchase.itemTypeId);
-    if (!productVariantId) throw new InventoryMutationError("Item has no active product variant.");
+    const productVariantId = purchase.productVariantId
+      ? activeVariantId(database, purchase.itemTypeId, purchase.productVariantId)
+      : preferredVariantId(database, purchase.itemTypeId);
+    if (!productVariantId) throw new InventoryMutationError("Item has no active brand or version.");
 
     if (purchase.shoppingListItemId && purchase.shoppingListItemId > 0) {
       const openListItem = database
