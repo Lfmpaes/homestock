@@ -65,6 +65,7 @@ Currently implemented:
 - ✅ Username/password login
 - ✅ Dashboard overview
 - ✅ Inventory management
+- ✅ Item detail, editing, and archive/restore workflows
 - ✅ Quantity adjustments
 - ✅ Purchase entries
 - ✅ Shopping list workflow
@@ -75,7 +76,7 @@ Currently implemented:
 
 Planned next:
 
-- 📄 Richer item detail pages
+- 🏷️ Complete product and brand management
 - ⏰ Expiration-date views and alerts
 - 📷 Barcode scanning
 - 👥 Household sharing
@@ -125,6 +126,14 @@ bun run test
 
 The test suite currently covers the core stock-status and restock-quantity calculations. More workflow and integration coverage is planned as the MVP stabilizes.
 
+### Sample data
+
+```bash
+bun run seed:sample
+```
+
+Adds around 50 sample household items across food, cleaning, personal care, paper goods, pets, and medicine, with purchase and consumption history, expiring batches, and manual shopping list entries. Run it after the app has created the database. Rerunning skips items that already exist by name. Respects `DATABASE_PATH`.
+
 ## ⚙️ Configuration
 
 HomeStock works without environment variables.
@@ -146,7 +155,7 @@ HomeStock works without environment variables.
 
 ## 🗺️ Roadmap
 
-See the full [HomeStock roadmap](ROADMAP.md) for planned releases and development priorities.
+See the full [HomeStock roadmap](ROADMAP.md) for planned releases and development priorities. The work toward the first stable release is broken down in [docs/agents/v1.md](docs/agents/v1.md).
 
 ## 🤝 Contributing
 

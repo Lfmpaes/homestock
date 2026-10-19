@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AppShell } from "@/components/AppShell";
+import { ItemDetails } from "@/components/ItemDetails";
+import { requireUser } from "@/lib/auth";
+import { getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
+
+export const dynamic = "force-dynamic";
+
+export default async function InventoryItemPage({
+  params,
+  searchParams
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string; restored?: string; updated?: string }>;
+}) {
+  await requireUser();
+  const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
+  const itemTypeId = Number(rawId);
+  if (!Number.isInteger(itemTypeId) || itemTypeId <= 0) notFound();
+
+  const item = getInventoryItemDetail(itemTypeId);
+  if (!item) notFound();
+
+  const variants = getProductVariants(itemTypeId);
+  const categories = getCategories();
+  const locations = getLocations();
+  const { t, text } = await getTranslator();
+  const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
+
+  return (
+    <AppShell active="inventory" title={item.name}>
+      <section className="page-header add-page-header">
+        <div>
+          <h1 className="title">{item.name}</h1>
+          <p className="subtitle">{t.itemDetail.subtitle}</p>
+        </div>
+        <div className="toolbar item-detail-header-actions">
+          {!item.isArchived ? (
+            <Link className="btn secondary" href="/inventory/add?mode=purchase">
+              {t.common.addPurchase}
+            </Link>
+          ) : null}
+          <Link className="add-page-back" href={backHref}>
+            {t.common.back}
+          </Link>
+        </div>
+      </section>
+
+      {query.error ? <p className="error">{text(query.error)}</p> : null}
+      {query.updated === "1" ? <p className="notice">{t.itemDetail.saved}</p> : null}
+      {query.restored === "1" ? <p className="notice">{t.itemDetail.restored}</p> : null}
+
+      <ItemDetails categories={categories} item={item} locations={locations} variants={variants} />
+    </AppShell>
+  );
+}

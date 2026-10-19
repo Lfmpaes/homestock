@@ -1,15 +1,11 @@
+import Image from "next/image";
+import Link from "next/link";
 import { adjustItemAction } from "@/lib/actions";
 import type { InventoryItem } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
 
-const statusLabel: Record<InventoryItem["status"], string> = {
-  adequate: "Enough",
-  below_target: "Restock Soon",
-  low: "Low Stock",
-  out_of_stock: "Out of Stock",
-  not_configured: "No Reminder"
-};
-
-export function InventoryCard({ item }: { item: InventoryItem }) {
+export async function InventoryCard({ item }: { item: InventoryItem }) {
+  const { t, text, unitShort } = await getTranslator();
   const progress = item.targetQuantity ? Math.min((item.currentQuantity / item.targetQuantity) * 100, 100) : 100;
   const accent = item.categoryKey === "food" ? "var(--food)" : item.categoryKey === "cleaning" ? "var(--cleaning)" : "var(--primary)";
 
@@ -17,26 +13,29 @@ export function InventoryCard({ item }: { item: InventoryItem }) {
     <article className="card card-pad item-card">
       <div className="item-head">
         {item.imagePath ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img alt="" className="item-image" src={item.imagePath} />
+          <Image alt="" className="item-image" height={64} src={item.imagePath} width={64} />
         ) : (
           <div className="item-image placeholder-image" style={{ color: accent }}>
             {item.categoryKey === "cleaning" ? "✦" : "◌"}
           </div>
         )}
-        <span className={`chip ${item.status}`}>{statusLabel[item.status]}</span>
+        <span className={item.isArchived ? "chip not_configured" : `chip ${item.status}`}>
+          {item.isArchived ? t.common.archived : t.status[item.status]}
+        </span>
       </div>
 
       <div>
         <span className="eyebrow">
-          {item.categoryName}
-          {item.locationName ? ` • ${item.locationName}` : ""}
+          {text(item.categoryName)}
+          {item.locationName ? ` • ${text(item.locationName)}` : ""}
         </span>
-        <h3 className="item-title">{item.name}</h3>
+        <h3 className="item-title">
+          <Link href={`/inventory/${item.id}`}>{item.name}</Link>
+        </h3>
         <div className="item-stock-row">
-          <span className="muted">Current stock</span>
+          <span className="muted">{t.inventory.currentStock}</span>
           <strong>
-            {item.currentQuantity} / {item.targetQuantity ?? "not set"} {item.unit}
+            {item.currentQuantity} / {item.targetQuantity ?? t.inventory.notSet} {unitShort(item.unit)}
           </strong>
         </div>
         <div className="progress">
@@ -51,24 +50,33 @@ export function InventoryCard({ item }: { item: InventoryItem }) {
       </div>
 
       <div className="item-actions">
-        <div className="stepper">
-          <form action={adjustItemAction}>
-            <input name="itemTypeId" type="hidden" value={item.id} />
-            <input name="delta" type="hidden" value="-1" />
-            <button aria-label={`Decrease ${item.name}`} type="submit">
-              −
-            </button>
-          </form>
-          <span>{item.currentQuantity}</span>
-          <form action={adjustItemAction}>
-            <input name="itemTypeId" type="hidden" value={item.id} />
-            <input name="delta" type="hidden" value="1" />
-            <button aria-label={`Increase ${item.name}`} type="submit">
-              +
-            </button>
-          </form>
+        {item.isArchived ? null : (
+          <div className="stepper">
+            <form action={adjustItemAction}>
+              <input name="itemTypeId" type="hidden" value={item.id} />
+              <input name="delta" type="hidden" value="-1" />
+              <button aria-label={t.inventory.decrease(item.name)} type="submit">
+                −
+              </button>
+            </form>
+            <span>{item.currentQuantity}</span>
+            <form action={adjustItemAction}>
+              <input name="itemTypeId" type="hidden" value={item.id} />
+              <input name="delta" type="hidden" value="1" />
+              <button aria-label={t.inventory.increase(item.name)} type="submit">
+                +
+              </button>
+            </form>
+          </div>
+        )}
+        <div className="toolbar item-card-links">
+          {!item.isArchived && item.suggestedQuantity > 0 ? (
+            <span className="chip below_target">{t.common.buy(item.suggestedQuantity)}</span>
+          ) : null}
+          <Link className="btn secondary item-details-link" href={`/inventory/${item.id}`}>
+            {t.inventory.details}
+          </Link>
         </div>
-        {item.suggestedQuantity > 0 ? <span className="chip below_target">Buy {item.suggestedQuantity}</span> : null}
       </div>
     </article>
   );

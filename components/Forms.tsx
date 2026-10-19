@@ -1,10 +1,11 @@
 import type { SVGProps } from "react";
 import { addManualShoppingItemAction, addPurchaseAction, createItemAction } from "@/lib/actions";
 import { getCategories, getInventoryItems, getLocations } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
+import { trackingUnits } from "@/lib/units";
 
-const units = ["unit", "package", "box", "bottle", "container", "can", "kg", "g", "l", "ml", "roll", "pair"];
-
-export function ItemForm() {
+export async function ItemForm() {
+  const { t, text, unitLabel } = await getTranslator();
   const categories = getCategories();
   const locations = getLocations();
   const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
@@ -12,27 +13,27 @@ export function ItemForm() {
   return (
     <form action={createItemAction} className="card card-pad form-grid">
       <div>
-        <h2 style={{ margin: 0 }}>Add item</h2>
-        <p className="subtitle">Start with the basics. You can add more details later.</p>
+        <h2 style={{ margin: 0 }}>{t.common.addItem}</h2>
+        <p className="subtitle">{t.itemForm.subtitle}</p>
       </div>
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Item</span>
-          <input className="input" name="name" placeholder="Milk, rice, dishwashing liquid" required />
+          <span className="label">{t.common.item}</span>
+          <input className="input" name="name" placeholder={t.itemForm.namePlaceholder} required />
         </label>
         <label className="field">
-          <span className="label">Category</span>
+          <span className="label">{t.common.category}</span>
           <select className="select" name="categoryId" required defaultValue={topLevelCategories[0]?.id ?? ""}>
             {topLevelCategories.map((category) => {
               const children = categories.filter((child) => child.parentCategoryId === category.id);
 
               return (
-                <optgroup key={category.id} label={category.name}>
-                  <option value={category.id}>{category.name}</option>
+                <optgroup key={category.id} label={text(category.name)}>
+                  <option value={category.id}>{text(category.name)}</option>
                   {children.map((child) => (
                     <option key={child.id} value={child.id}>
-                      {child.name}
+                      {text(child.name)}
                     </option>
                   ))}
                 </optgroup>
@@ -44,26 +45,26 @@ export function ItemForm() {
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Brand</span>
-          <input className="input" name="brand" placeholder="Optional" />
+          <span className="label">{t.itemForm.brand}</span>
+          <input className="input" name="brand" placeholder={t.common.optional} />
         </label>
         <label className="field">
-          <span className="label">Name on package</span>
-          <input className="input" name="commercialName" placeholder="Same as item name" />
+          <span className="label">{t.itemForm.nameOnPackage}</span>
+          <input className="input" name="commercialName" placeholder={t.itemForm.nameOnPackagePlaceholder} />
         </label>
       </div>
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Initial quantity</span>
+          <span className="label">{t.itemForm.initialQuantity}</span>
           <input className="input" min="0" name="quantity" step="1" type="number" defaultValue="1" />
         </label>
         <label className="field">
-          <span className="label">Unit</span>
+          <span className="label">{t.common.unit}</span>
           <select className="select" name="unit">
-            {units.map((unit) => (
-              <option key={unit} value={unit}>
-                {unit}
+            {trackingUnits.map((unit) => (
+              <option key={unit.value} value={unit.value}>
+                {unitLabel(unit.value)}
               </option>
             ))}
           </select>
@@ -72,34 +73,34 @@ export function ItemForm() {
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Keep on hand</span>
+          <span className="label">{t.common.keepOnHand}</span>
           <input className="input" min="0" name="targetQuantity" step="1" type="number" />
         </label>
         <label className="field">
-          <span className="label">Restock at</span>
+          <span className="label">{t.common.restockAt}</span>
           <input className="input" min="0" name="minimumQuantity" step="1" type="number" />
         </label>
       </div>
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Location</span>
+          <span className="label">{t.common.location}</span>
           <select className="select" name="locationId">
-            <option value="">No usual spot</option>
+            <option value="">{t.common.noUsualSpot}</option>
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
-                {location.name}
+                {text(location.name)}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span className="label">Image</span>
+          <span className="label">{t.itemForm.image}</span>
           <span className="file-upload">
             <input accept="image/*" capture="environment" className="file-input" name="image" type="file" />
             <span className="file-upload-button">
               <UploadIcon className="action-icon" aria-hidden="true" />
-              <span>Choose photo</span>
+              <span>{t.itemForm.choosePhoto}</span>
             </span>
           </span>
         </label>
@@ -107,22 +108,22 @@ export function ItemForm() {
 
       <div className="form-row">
         <label className="field">
-          <span className="label">Package size</span>
-          <input className="input" name="packageSize" placeholder="1, 500, 3" />
+          <span className="label">{t.itemForm.packageSize}</span>
+          <input className="input" name="packageSize" placeholder={t.itemForm.packageSizePlaceholder} />
         </label>
         <label className="field">
-          <span className="label">Package unit</span>
-          <input className="input" name="packageUnit" placeholder="L, ml, kg" />
+          <span className="label">{t.itemForm.packageUnit}</span>
+          <input className="input" name="packageUnit" placeholder={t.itemForm.packageUnitPlaceholder} />
         </label>
       </div>
 
       <label className="field">
-        <span className="label">Notes</span>
+        <span className="label">{t.common.notes}</span>
         <textarea className="textarea" name="notes" rows={3} />
       </label>
 
       <button className="btn" type="submit">
-        Save item
+        {t.itemForm.saveItem}
       </button>
     </form>
   );
@@ -140,18 +141,19 @@ function UploadIcon(props: IconProps) {
   );
 }
 
-export function PurchaseForm() {
+export async function PurchaseForm() {
+  const { t, text } = await getTranslator();
   const items = getInventoryItems();
   const locations = getLocations();
 
   return (
     <form action={addPurchaseAction} className="card card-pad form-grid">
       <div>
-        <h2 style={{ margin: 0 }}>Add purchase</h2>
-        <p className="subtitle">Add what you bought to your stock.</p>
+        <h2 style={{ margin: 0 }}>{t.common.addPurchase}</h2>
+        <p className="subtitle">{t.purchaseForm.subtitle}</p>
       </div>
       <label className="field">
-        <span className="label">Item</span>
+        <span className="label">{t.common.item}</span>
         <select className="select" name="itemTypeId" required>
           {items.map((item) => (
             <option key={item.id} value={item.id}>
@@ -162,16 +164,16 @@ export function PurchaseForm() {
       </label>
       <div className="form-row">
         <label className="field">
-          <span className="label">Quantity</span>
+          <span className="label">{t.common.quantity}</span>
           <input className="input" min="1" name="quantity" step="1" type="number" defaultValue="1" required />
         </label>
         <label className="field">
-          <span className="label">Location</span>
+          <span className="label">{t.common.location}</span>
           <select className="select" name="locationId">
-            <option value="">Usual spot</option>
+            <option value="">{t.purchaseForm.usualSpot}</option>
             {locations.map((location) => (
               <option key={location.id} value={location.id}>
-                {location.name}
+                {text(location.name)}
               </option>
             ))}
           </select>
@@ -179,44 +181,45 @@ export function PurchaseForm() {
       </div>
       <div className="form-row">
         <label className="field">
-          <span className="label">Purchase date</span>
+          <span className="label">{t.purchaseForm.purchaseDate}</span>
           <input className="input" name="purchaseDate" type="date" />
         </label>
         <label className="field">
-          <span className="label">Expiration date</span>
+          <span className="label">{t.purchaseForm.expirationDate}</span>
           <input className="input" name="expirationDate" type="date" />
         </label>
       </div>
       <div className="form-row">
         <label className="field">
-          <span className="label">Unit price</span>
+          <span className="label">{t.purchaseForm.unitPrice}</span>
           <input className="input" min="0" name="unitPrice" step="0.01" type="number" />
         </label>
         <label className="field">
-          <span className="label">Notes</span>
-          <input className="input" name="notes" placeholder="Optional" />
+          <span className="label">{t.common.notes}</span>
+          <input className="input" name="notes" placeholder={t.common.optional} />
         </label>
       </div>
       <button className="btn" type="submit">
-        Add purchase
+        {t.common.addPurchase}
       </button>
     </form>
   );
 }
 
-export function ManualShoppingForm() {
+export async function ManualShoppingForm() {
+  const { t } = await getTranslator();
   const items = getInventoryItems();
 
   return (
     <form action={addManualShoppingItemAction} className="card card-pad form-grid">
       <div>
-        <h2 style={{ margin: 0 }}>Add to list</h2>
-        <p className="subtitle">Add a saved item or a quick note.</p>
+        <h2 style={{ margin: 0 }}>{t.shoppingForm.title}</h2>
+        <p className="subtitle">{t.shoppingForm.subtitle}</p>
       </div>
       <label className="field">
-        <span className="label">Saved item</span>
+        <span className="label">{t.shoppingForm.savedItem}</span>
         <select className="select" name="itemTypeId">
-          <option value="">No saved item</option>
+          <option value="">{t.shoppingForm.noSavedItem}</option>
           {items.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -226,16 +229,16 @@ export function ManualShoppingForm() {
       </label>
       <div className="form-row">
         <label className="field">
-          <span className="label">Quantity</span>
+          <span className="label">{t.common.quantity}</span>
           <input className="input" min="1" name="quantity" step="1" type="number" defaultValue="1" />
         </label>
         <label className="field">
-          <span className="label">Note</span>
-          <input className="input" name="notes" placeholder="e.g. vinegar for cleaning" />
+          <span className="label">{t.common.note}</span>
+          <input className="input" name="notes" placeholder={t.shoppingForm.notePlaceholder} />
         </label>
       </div>
       <button className="btn" type="submit">
-        Add to list
+        {t.shoppingForm.submit}
       </button>
     </form>
   );

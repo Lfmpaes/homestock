@@ -15,6 +15,7 @@ Core product docs:
 - Current feature status and setup: `README.md`
 - Product requirements and domain language: `PRD.md`
 - Implementation direction: `PLAN.md` and `CHECKLIST.md`
+- Release direction: `ROADMAP.md`; the v1.0 work plan and progress live in `docs/agents/v1.md`
 - Design system and generated reference screens: `design/DESIGN.md`, `design/*/code.html`
 
 ## On-Demand Guides
@@ -26,6 +27,7 @@ Read only the guides relevant to the task:
 - Browser checks, auth checks, upload checks, or stock verification: `docs/agents/verification.md`
 - Logo, icon, README branding, or SVG work: `docs/agents/branding.md`
 - Settled and unsettled implementation choices: `docs/agents/decisions.md`
+- Starting, continuing, or reporting on v1.0 work ("start/continue v1.0"): `docs/agents/v1.md`
 
 ## Working Preferences
 

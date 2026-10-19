@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SVGProps } from "react";
 import { logoutAction } from "@/lib/actions";
+import { getTranslator } from "@/lib/locale";
 
 type AppShellProps = {
   active: "dashboard" | "inventory" | "shopping-list" | "history" | "settings";
@@ -62,14 +63,16 @@ function SettingsIcon(props: IconProps) {
 }
 
 const navItems = [
-  { href: "/dashboard", key: "dashboard", label: "Home", Icon: HomeIcon },
-  { href: "/inventory", key: "inventory", label: "Inventory", Icon: InventoryIcon },
-  { href: "/shopping-list", key: "shopping-list", label: "List", Icon: ShoppingListIcon },
-  { href: "/history", key: "history", label: "History", Icon: HistoryIcon },
-  { href: "/settings", key: "settings", label: "Settings", Icon: SettingsIcon }
+  { href: "/dashboard", key: "dashboard", labelKey: "home", Icon: HomeIcon },
+  { href: "/inventory", key: "inventory", labelKey: "inventory", Icon: InventoryIcon },
+  { href: "/shopping-list", key: "shopping-list", labelKey: "list", Icon: ShoppingListIcon },
+  { href: "/history", key: "history", labelKey: "history", Icon: HistoryIcon },
+  { href: "/settings", key: "settings", labelKey: "settings", Icon: SettingsIcon }
 ] as const;
 
-export function AppShell({ active, title = "HomeStock", children }: AppShellProps) {
+export async function AppShell({ active, children }: AppShellProps) {
+  const { t } = await getTranslator();
+
   return (
     <div className="shell">
       <aside className="sidebar">
@@ -79,7 +82,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
           </span>
           <span>
             <span style={{ display: "block", fontSize: "1.15rem" }}>HomeStock</span>
-            <span className="eyebrow">Home supplies</span>
+            <span className="eyebrow">{t.nav.homeSupplies}</span>
           </span>
         </Link>
 
@@ -87,7 +90,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
           {navItems.map((item) => (
             <Link className={`nav-link ${active === item.key ? "active" : ""}`} href={item.href} key={item.key}>
               <item.Icon className="nav-icon" aria-hidden="true" />
-              {item.label}
+              {t.nav[item.labelKey]}
             </Link>
           ))}
         </nav>
@@ -95,7 +98,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
         <div style={{ marginTop: "auto", display: "grid", gap: "0.75rem" }}>
           <form action={logoutAction}>
             <button className="btn secondary" style={{ width: "100%" }} type="submit">
-              Sign out
+              {t.nav.signOut}
             </button>
           </form>
         </div>
@@ -118,7 +121,7 @@ export function AppShell({ active, title = "HomeStock", children }: AppShellProp
         {navItems.map((item) => (
           <Link className={active === item.key ? "active" : ""} href={item.href} key={item.key}>
             <item.Icon className="nav-icon" aria-hidden="true" />
-            {item.label}
+            {t.nav[item.labelKey]}
           </Link>
         ))}
       </nav>

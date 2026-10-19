@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "fs/promises";
+import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
 import { randomUUID } from "crypto";
 import sharp from "sharp";
@@ -29,4 +29,17 @@ export async function saveUploadedImage(file: File | null) {
 
   await writeFile(diskPath, compressed);
   return `/uploads/${fileName}`;
+}
+
+export async function removeUploadedImage(imagePath: string | null) {
+  if (!imagePath || !/^\/uploads\/[0-9a-f-]+\.webp$/i.test(imagePath)) return;
+
+  const uploadDir = path.join(process.cwd(), "public", "uploads");
+  const diskPath = path.join(uploadDir, path.basename(imagePath));
+
+  try {
+    await unlink(diskPath);
+  } catch (error) {
+    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+  }
 }

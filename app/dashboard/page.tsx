@@ -4,6 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { requireUser } from "@/lib/auth";
 import { getDashboardStats, getInventoryItems, getMovements } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
@@ -12,38 +13,39 @@ export default async function DashboardPage() {
   const stats = getDashboardStats();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
   const movements = getMovements(5);
+  const { t, movementLabel } = await getTranslator();
 
   return (
-    <AppShell active="dashboard" title="Home">
+    <AppShell active="dashboard" title={t.dashboard.title}>
       <section className="page-header dashboard-header">
         <div>
-          <h1 className="title">Home</h1>
+          <h1 className="title">{t.dashboard.title}</h1>
         </div>
         <div className="toolbar header-actions">
-          <Link className="btn icon-responsive" href="/inventory/add?mode=item" aria-label="Add item">
+          <Link className="btn icon-responsive" href="/inventory/add?mode=item" aria-label={t.common.addItem}>
             <PlusIcon className="action-icon" aria-hidden="true" />
-            <span>Add item</span>
+            <span>{t.common.addItem}</span>
           </Link>
-          <Link className="btn secondary icon-responsive" href="/shopping-list" aria-label="Shopping list">
+          <Link className="btn secondary icon-responsive" href="/shopping-list" aria-label={t.dashboard.shoppingList}>
             <ShoppingListIcon className="action-icon" aria-hidden="true" />
-            <span>Shopping list</span>
+            <span>{t.dashboard.shoppingList}</span>
           </Link>
         </div>
       </section>
 
       <section className="grid summary-grid" style={{ marginBottom: "1.5rem" }}>
-        <Stat label="Items" value={stats.itemTypes} />
-        <Stat label="In stock" value={stats.totalUnits} />
-        <Stat label="Restock soon" value={stats.belowTarget} />
-        <Stat label="Out of stock" value={stats.outOfStock} />
+        <Stat label={t.dashboard.statItems} value={stats.itemTypes} />
+        <Stat label={t.dashboard.statInStock} value={stats.totalUnits} />
+        <Stat label={t.dashboard.statRestockSoon} value={stats.belowTarget} />
+        <Stat label={t.dashboard.statOutOfStock} value={stats.outOfStock} />
       </section>
 
       <section className="grid two-col">
         <div>
           <div className="page-header" style={{ marginBottom: "1rem" }}>
             <div>
-              <h2 style={{ margin: 0 }}>Restock soon</h2>
-              <p className="subtitle">Items that are running low.</p>
+              <h2 style={{ margin: 0 }}>{t.dashboard.restockSoon}</h2>
+              <p className="subtitle">{t.dashboard.restockSoonSubtitle}</p>
             </div>
           </div>
           {attention.length ? (
@@ -53,12 +55,12 @@ export default async function DashboardPage() {
               ))}
             </div>
           ) : (
-            <div className="card card-pad">No low-stock items yet.</div>
+            <div className="card card-pad">{t.dashboard.noLowStock}</div>
           )}
         </div>
 
         <aside className="card card-pad">
-          <h2 style={{ marginTop: 0 }}>Recent changes</h2>
+          <h2 style={{ marginTop: 0 }}>{t.dashboard.recentChanges}</h2>
           <div className="list">
             {movements.length ? (
               movements.map((movement) => (
@@ -74,7 +76,7 @@ export default async function DashboardPage() {
                 </div>
               ))
             ) : (
-              <p className="subtitle">Changes appear here after you update stock.</p>
+              <p className="subtitle">{t.dashboard.noRecentChanges}</p>
             )}
           </div>
         </aside>
@@ -103,18 +105,6 @@ function ShoppingListIcon(props: IconProps) {
       <path d="m9.3 16.3 1.3 1.2 3-3.1" />
     </svg>
   );
-}
-
-function movementLabel(type: string) {
-  const labels: Record<string, string> = {
-    initial_stock: "Added item",
-    quick_add: "Added stock",
-    quick_consume: "Used item",
-    purchase: "Added purchase",
-    shopping_confirmed: "Bought from list"
-  };
-
-  return labels[type] ?? "Updated stock";
 }
 
 function Stat({ label, value }: { label: string; value: number }) {

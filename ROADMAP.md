@@ -17,7 +17,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 
 **Goal:** Make the current MVP dependable for daily household use.
 
-- [ ] Add item detail and edit workflows.
+- [x] Add item detail and edit workflows.
 - [ ] Complete product-variant management, including preferred variants.
 - [ ] Add batch detail and correction workflows with audit-safe movements.
 - [ ] Improve shopping-list editing, removal, and completion for manual items.
@@ -28,47 +28,65 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [ ] Document backup, restore, migrations, and production deployment.
 - [ ] Add screenshots and a first versioned release.
 
-## v0.2 — Household workflows
+## v1.0 — First stable release
+
+**Goal:** A stable, self-hostable single-user release that meets the PRD MVP acceptance criteria and can be upgraded in place without data loss. Includes everything in v0.1, plus:
+
+- [ ] Versioned database migrations and responsible-user tracking on movements.
+- [ ] Batch-level expiration states, a dashboard expiration section, and a configurable alert window.
+- [ ] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
+- [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
+- [ ] Session revocation and failed-login protection.
+- [ ] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.
+- [ ] Currency, time zone, and alert preferences, plus in-app low-stock and expiration indicators.
+- [ ] Installable PWA with offline reading.
+- [x] English and Brazilian Portuguese interface.
+- [ ] Accessibility review (WCAG 2.2 AA), responsive verification, and broad automated coverage.
+- [ ] Docker/compose deployment, operator docs, changelog, and a `1.0.0` release.
+
+The detailed work packages, order, and progress live in [docs/agents/v1.md](docs/agents/v1.md).
+
+## After v1.0
+
+These milestones keep their original intent but are scheduled after the first stable release.
+
+### Household workflows
 
 **Goal:** Support shared inventory while preserving local ownership.
 
-- [ ] Introduce household membership and invitations.
+- [ ] Introduce household membership and local user authorization.
 - [ ] Add roles and permissions appropriate for a household.
 - [ ] Share inventory and shopping lists between members.
 - [ ] Add activity visibility and shopping-task assignment.
-- [ ] Improve location organization for pantry, fridge, freezer, and utility spaces.
 
-## v0.3 — Faster product entry
+### Faster product entry
 
 **Goal:** Reduce repetitive manual entry.
 
-- [ ] Add barcode entry and camera-based scanning.
+- [ ] Add camera-based barcode scanning.
 - [ ] Add reusable product and package templates.
-- [ ] Support variant-aware purchases and stock adjustments.
-- [ ] Add recent and frequently used item suggestions.
+- [ ] Add recent and frequently used item suggestions, and repeat previous purchases.
 - [ ] Evaluate an opt-in public product database integration.
 
-## v0.4 — Expiration and waste reduction
+### Waste reduction and insights
 
-**Goal:** Help households use products before they expire and understand waste.
+**Goal:** Help households use products before they expire and understand consumption.
 
-- [ ] Add approaching-expiration dashboard views and alerts.
-- [ ] Improve batch-aware consumption and FIFO controls.
-- [ ] Add waste and consumption records.
+- [ ] Add waste and consumption reports.
 - [ ] Add restocking recommendations based on targets and usage history.
+- [ ] Support fractional quantities for opened packages, if needed.
 
-## v0.5 — Mobile and offline experience
+### Offline and mobile depth
 
-**Goal:** Make HomeStock practical during shopping and while moving around the home.
+**Goal:** Make HomeStock practical while shopping and moving around the home.
 
-- [ ] Add an installable PWA experience.
-- [ ] Support offline browsing and a carefully scoped offline write queue.
-- [ ] Add focused shopping mode and quick quantity controls.
-- [ ] Polish camera and mobile upload workflows.
+- [ ] Support a carefully scoped offline write queue with conflict handling.
+- [ ] Add a focused shopping mode.
+- [ ] Polish camera and mobile upload workflows, including crop and rotate.
 
 ## Long-term direction
 
-Future releases may explore configurable automations, notifications, documented APIs, webhooks, consumption analytics, import/restore packs, internationalization, and contributor-facing extension points. These remain exploratory until the earlier milestones are stable.
+Future releases may explore configurable automations, local notifications, documented APIs, webhooks, consumption analytics, import/restore packs, additional languages, and contributor-facing extension points. These remain exploratory until the earlier milestones are stable.
 
 ## Contributing
 

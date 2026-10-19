@@ -47,8 +47,16 @@ export type InventoryItem = {
   locationName: string | null;
   currentQuantity: number;
   variantsCount: number;
+  isArchived: boolean;
   status: StockStatus;
   suggestedQuantity: number;
+};
+
+export type InventoryItemDetail = InventoryItem & {
+  defaultLocationId: number | null;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type ProductVariant = {
@@ -58,8 +66,13 @@ export type ProductVariant = {
   commercialName: string;
   packageSize: string | null;
   packageUnit: string | null;
+  barcode: string | null;
   imagePath: string | null;
+  preferred: boolean;
+  notes: string | null;
   quantity: number;
+  locationNames: string | null;
+  nearestExpiration: string | null;
 };
 
 export type Movement = {
@@ -338,6 +351,7 @@ function mapInventoryItem(row: {
   locationName: string | null;
   currentQuantity: number | null;
   variantsCount: number;
+  isArchived: number;
 }): InventoryItem {
   const currentQuantity = row.currentQuantity ?? 0;
   const quantityToAdd = suggestedQuantity(currentQuantity, row.targetQuantity);
@@ -345,12 +359,18 @@ function mapInventoryItem(row: {
   return {
     ...row,
     currentQuantity,
+    isArchived: row.isArchived === 1,
     status: statusFor(currentQuantity, row.targetQuantity, row.minimumQuantity),
     suggestedQuantity: quantityToAdd
   };
 }
 
-export function getInventoryItems(filter?: { categoryKey?: CategoryKey; attentionOnly?: boolean; query?: string }) {
+export function getInventoryItems(filter?: {
+  categoryKey?: CategoryKey;
+  attentionOnly?: boolean;
+  query?: string;
+  archived?: boolean;
+}) {
   const rows = db
     .prepare(
       `SELECT
@@ -365,19 +385,21 @@ export function getInventoryItems(filter?: { categoryKey?: CategoryKey; attentio
         it.image_path as imagePath,
         sl.name as locationName,
         COALESCE(SUM(ib.quantity), 0) as currentQuantity,
-        COUNT(DISTINCT pv.id) as variantsCount
+        COUNT(DISTINCT pv.id) as variantsCount,
+        it.is_archived as isArchived
       FROM item_types it
       JOIN categories c ON c.id = it.category_id
       LEFT JOIN storage_locations sl ON sl.id = it.default_location_id
       LEFT JOIN product_variants pv ON pv.item_type_id = it.id AND pv.is_archived = 0
       LEFT JOIN inventory_batches ib ON ib.product_variant_id = pv.id
-      WHERE it.is_archived = 0
+      WHERE it.is_archived = ?
         AND (? IS NULL OR c.category_key = ?)
         AND (? IS NULL OR it.name LIKE ? OR pv.brand LIKE ? OR pv.commercial_name LIKE ?)
       GROUP BY it.id
       ORDER BY it.updated_at DESC, it.name ASC`
     )
     .all(
+      filter?.archived ? 1 : 0,
       filter?.categoryKey ?? null,
       filter?.categoryKey ?? null,
       filter?.query ? `%${filter.query}%` : null,
@@ -392,12 +414,50 @@ export function getInventoryItems(filter?: { categoryKey?: CategoryKey; attentio
     : items;
 }
 
-export function getInventoryItem(id: number) {
-  return getInventoryItems().find((item) => item.id === id) ?? null;
+export function getInventoryItemDetail(id: number) {
+  const row = db
+    .prepare(
+      `SELECT
+        it.id,
+        it.name,
+        c.id as categoryId,
+        c.name as categoryName,
+        c.category_key as categoryKey,
+        it.control_unit as unit,
+        it.target_quantity as targetQuantity,
+        it.minimum_quantity as minimumQuantity,
+        it.image_path as imagePath,
+        it.default_location_id as defaultLocationId,
+        sl.name as locationName,
+        it.notes,
+        it.created_at as createdAt,
+        it.updated_at as updatedAt,
+        it.is_archived as isArchived,
+        COALESCE(SUM(CASE WHEN pv.is_archived = 0 THEN ib.quantity ELSE 0 END), 0) as currentQuantity,
+        COUNT(DISTINCT CASE WHEN pv.is_archived = 0 THEN pv.id END) as variantsCount
+      FROM item_types it
+      JOIN categories c ON c.id = it.category_id
+      LEFT JOIN storage_locations sl ON sl.id = it.default_location_id
+      LEFT JOIN product_variants pv ON pv.item_type_id = it.id
+      LEFT JOIN inventory_batches ib ON ib.product_variant_id = pv.id
+      WHERE it.id = ?
+      GROUP BY it.id`
+    )
+    .get(id) as
+    | (Parameters<typeof mapInventoryItem>[0] & {
+        defaultLocationId: number | null;
+        notes: string | null;
+        createdAt: string;
+        updatedAt: string;
+      })
+    | undefined;
+
+  if (!row) return null;
+  return mapInventoryItem(row) as InventoryItemDetail;
 }
 
 export function getProductVariants(itemTypeId: number) {
-  return db
+  const rows = db
     .prepare(
       `SELECT
         pv.id,
@@ -406,15 +466,23 @@ export function getProductVariants(itemTypeId: number) {
         pv.commercial_name as commercialName,
         pv.package_size as packageSize,
         pv.package_unit as packageUnit,
+        pv.barcode,
         pv.image_path as imagePath,
-        COALESCE(SUM(ib.quantity), 0) as quantity
+        pv.preferred,
+        pv.notes,
+        COALESCE(SUM(ib.quantity), 0) as quantity,
+        GROUP_CONCAT(DISTINCT CASE WHEN ib.quantity > 0 THEN sl.name END) as locationNames,
+        MIN(CASE WHEN ib.quantity > 0 THEN ib.expiration_date END) as nearestExpiration
       FROM product_variants pv
       LEFT JOIN inventory_batches ib ON ib.product_variant_id = pv.id
+      LEFT JOIN storage_locations sl ON sl.id = ib.location_id
       WHERE pv.item_type_id = ? AND pv.is_archived = 0
       GROUP BY pv.id
       ORDER BY pv.preferred DESC, pv.commercial_name ASC`
     )
-    .all(itemTypeId) as ProductVariant[];
+    .all(itemTypeId) as Array<Omit<ProductVariant, "preferred"> & { preferred: number }>;
+
+  return rows.map((row) => ({ ...row, preferred: row.preferred === 1 }));
 }
 
 export function getDashboardStats(): DashboardStats {

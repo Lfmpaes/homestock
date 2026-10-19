@@ -1,11 +1,13 @@
 import { exportInventoryCsv } from "@/lib/actions";
+import { getTranslator } from "@/lib/locale";
 
 export async function GET() {
   const csv = await exportInventoryCsv();
+  const { t } = await getTranslator();
   return new Response(csv, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": "attachment; filename=homestock-inventory.csv"
+      "content-disposition": `attachment; filename=${t.csv.filename}`
     }
   });
 }

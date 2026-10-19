@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslator } from "@/lib/locale";
 import "./globals.css";
 
 const themeScript = `
@@ -19,18 +20,22 @@ const themeScript = `
 })();
 `;
 
-export const metadata: Metadata = {
-  applicationName: "homestock",
-  title: "HomeStock",
-  description: "Home supplies inventory",
-  icons: {
-    icon: "/homestock-icon.svg"
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getTranslator();
+  return {
+    applicationName: "homestock",
+    title: "HomeStock",
+    description: t.meta.description,
+    icons: {
+      icon: "/homestock-icon.svg"
+    }
+  };
+}
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {children}

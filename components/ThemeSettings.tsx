@@ -6,12 +6,15 @@ import type { SVGProps } from "react";
 type ThemePreference = "system" | "light" | "dark";
 type IconProps = SVGProps<SVGSVGElement>;
 
+type ThemeSettingsLabels = {
+  title: string;
+  subtitle: string;
+  groupLabel: string;
+  options: Record<ThemePreference, string>;
+};
+
 const storageKey = "homestock-theme";
-const preferences: Array<{ value: ThemePreference; label: string }> = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" }
-];
+const preferences: ThemePreference[] = ["system", "light", "dark"];
 
 function SystemIcon(props: IconProps) {
   return (
@@ -82,7 +85,7 @@ function savePreference(preference: ThemePreference) {
   }
 }
 
-export function ThemeSettings() {
+export function ThemeSettings({ labels }: { labels: ThemeSettingsLabels }) {
   const [preference, setPreference] = useState<ThemePreference>("system");
 
   useEffect(() => {
@@ -118,24 +121,24 @@ export function ThemeSettings() {
   return (
     <div className="theme-settings-row">
       <div>
-        <h2 className="settings-section-title">Appearance</h2>
-        <p className="subtitle">Choose the look you prefer.</p>
+        <h2 className="settings-section-title">{labels.title}</h2>
+        <p className="subtitle">{labels.subtitle}</p>
       </div>
-      <div className="segmented-control theme-segment" role="radiogroup" aria-label="Theme preference">
-        {preferences.map((item) => {
-          const Icon = icons[item.value];
+      <div className="segmented-control theme-segment" role="radiogroup" aria-label={labels.groupLabel}>
+        {preferences.map((value) => {
+          const Icon = icons[value];
           return (
-            <label className="segment-option theme-option" key={item.value}>
+            <label className="segment-option theme-option" key={value}>
               <input
-                checked={preference === item.value}
+                checked={preference === value}
                 name="theme"
-                onChange={() => updatePreference(item.value)}
+                onChange={() => updatePreference(value)}
                 type="radio"
-                value={item.value}
+                value={value}
               />
               <span>
                 <Icon className="theme-option-icon" aria-hidden="true" />
-                {item.label}
+                {labels.options[value]}
               </span>
             </label>
           );

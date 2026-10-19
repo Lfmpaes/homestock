@@ -1,18 +1,20 @@
 import { AppShell } from "@/components/AppShell";
 import { requireUser } from "@/lib/auth";
 import { getMovements } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
 export default async function HistoryPage() {
   await requireUser();
   const movements = getMovements(100);
+  const { t, text, movementLabel, dateTime } = await getTranslator();
 
   return (
-    <AppShell active="history" title="History">
+    <AppShell active="history" title={t.history.title}>
       <section className="page-header">
         <div>
-          <h1 className="title">History</h1>
+          <h1 className="title">{t.history.title}</h1>
         </div>
       </section>
 
@@ -25,9 +27,9 @@ export default async function HistoryPage() {
                   <strong>{movement.itemName}</strong>
                   <div className="muted">{movement.productName}</div>
                   <div className="eyebrow">
-                    {movementLabel(movement.movementType)} • {new Date(movement.createdAt).toLocaleString()}
+                    {movementLabel(movement.movementType)} • {dateTime(movement.createdAt)}
                   </div>
-                  {movement.reason ? <div className="muted">{reasonLabel(movement.reason)}</div> : null}
+                  {movement.reason ? <div className="muted">{text(reasonLabel(movement.reason))}</div> : null}
                 </div>
                 <div style={{ textAlign: "right" }}>
                   <span className={movement.quantityDelta < 0 ? "chip out_of_stock" : "chip adequate"}>
@@ -36,14 +38,14 @@ export default async function HistoryPage() {
                   </span>
                   <div className="eyebrow" style={{ marginTop: "0.4rem" }}>
                     {movement.quantityBefore}
-                    {" to "}
+                    {` ${t.history.to} `}
                     {movement.quantityAfter}
                   </div>
                 </div>
               </article>
             ))
           ) : (
-            <p className="subtitle">No activity yet.</p>
+            <p className="subtitle">{t.history.empty}</p>
           )}
         </div>
       </section>
@@ -51,18 +53,7 @@ export default async function HistoryPage() {
   );
 }
 
-function movementLabel(type: string) {
-  const labels: Record<string, string> = {
-    initial_stock: "Added item",
-    quick_add: "Added stock",
-    quick_consume: "Used item",
-    purchase: "Added purchase",
-    shopping_confirmed: "Bought from list"
-  };
-
-  return labels[type] ?? "Updated stock";
-}
-
+// Maps older stored reasons to current wording; the result is translated at render time.
 function reasonLabel(reason: string) {
   const labels: Record<string, string> = {
     "Initial item registration": "Starting amount",

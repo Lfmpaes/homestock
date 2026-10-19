@@ -34,3 +34,11 @@ HomeStock follows the "Organized Living" / "Mindful Utility" direction from `des
 - Preserve the product tone: calm, practical, direct.
 - Settings should feel like everyday product preferences, not an admin console, unless the task specifically asks for an admin surface.
 - Translate stored technical values at the display boundary instead of showing raw internal strings to users.
+
+## Languages
+
+- The UI supports English (`en`) and Brazilian Portuguese (`pt-BR`). All user-facing copy lives in `lib/i18n.ts`; do not hard-code UI text in pages or components.
+- When adding copy, add the key to both dictionaries. The `pt-BR` dictionary is typed against `en`, so a missing key fails `bun run typecheck`.
+- Server components get strings with `const { t, text } = await getTranslator()` from `lib/locale.ts`. Client components receive already-translated labels as props.
+- Language is a per-device preference stored in the `homestock_locale` cookie (set from Settings via `setLocaleAction`). Without a cookie, the browser's `Accept-Language` decides.
+- Action errors, stored movement reasons, and default seeded groups/storage spots stay in English in code and the database; translate them at display time with `text(...)`, and add new English messages to the `text` map in the `pt-BR` dictionary.

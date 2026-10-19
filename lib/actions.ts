@@ -1,11 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearSession, createSession, hashPassword, requireUser, verifyPassword } from "./auth";
 import { db, getInventoryItems, type CategoryKey } from "./db";
+import { isLocale, localeCookieName } from "./i18n";
 import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
-import { saveUploadedImage } from "./uploads";
+import {
+  archiveItemType,
+  countImageReferences,
+  ItemMutationError,
+  restoreItemType,
+  updateItemType
+} from "./items";
+import { getTranslator } from "./locale";
+import { isTrackingUnit } from "./units";
+import { removeUploadedImage, saveUploadedImage } from "./uploads";
 
 function text(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -22,18 +33,35 @@ function numberValue(formData: FormData, key: string, fallback = 0) {
   return Number.isFinite(value) ? value : fallback;
 }
 
+function optionalNumberValue(formData: FormData, key: string) {
+  const rawValue = text(formData, key);
+  if (!rawValue) return null;
+  const value = Number(rawValue);
+  return Number.isFinite(value) ? value : Number.NaN;
+}
+
 function fileValue(formData: FormData, key: string) {
   const value = formData.get(key);
   return value instanceof File ? value : null;
 }
 
-function revalidateInventorySurfaces() {
+function revalidateInventorySurfaces(itemTypeId?: number) {
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/inventory");
   revalidatePath("/inventory/add");
   revalidatePath("/shopping-list");
   revalidatePath("/history");
+  if (itemTypeId) revalidatePath(`/inventory/${itemTypeId}`);
+}
+
+function itemDetailPath(itemTypeId: number, parameter?: { name: string; value: string }) {
+  const basePath = `/inventory/${itemTypeId}`;
+  return parameter ? `${basePath}?${parameter.name}=${encodeURIComponent(parameter.value)}` : basePath;
+}
+
+function itemActionError(itemTypeId: number, message: string): never {
+  redirect(itemDetailPath(itemTypeId, { name: "error", value: message }));
 }
 
 function revalidateManagementSurfaces() {
@@ -109,6 +137,23 @@ export async function logoutAction() {
   redirect("/login");
 }
 
+export async function setLocaleAction(formData: FormData) {
+  await requireUser();
+  const locale = text(formData, "locale");
+  if (isLocale(locale)) {
+    const cookieStore = await cookies();
+    cookieStore.set(localeCookieName, locale, {
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365
+    });
+  }
+
+  revalidatePath("/", "layout");
+  redirect("/settings");
+}
+
 export async function createItemAction(formData: FormData) {
   await requireUser();
 
@@ -124,9 +169,16 @@ export async function createItemAction(formData: FormData) {
   const packageSize = optionalText(formData, "packageSize");
   const packageUnit = optionalText(formData, "packageUnit");
   const notes = optionalText(formData, "notes");
-  const imagePath = await saveUploadedImage(fileValue(formData, "image"));
 
   if (!name || !categoryId) redirect("/inventory/add?mode=item&error=Add%20an%20item%20name%20and%20category.");
+
+  let imagePath: string | null;
+  try {
+    imagePath = await saveUploadedImage(fileValue(formData, "image"));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    redirect(`/inventory/add?mode=item&error=${encodeURIComponent(message)}`);
+  }
 
   db.transaction(() => {
     const itemResult = db
@@ -164,6 +216,104 @@ export async function createItemAction(formData: FormData) {
   redirect("/inventory");
 }
 
+export async function updateItemAction(formData: FormData) {
+  await requireUser();
+
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  const name = text(formData, "name");
+  const categoryId = numberValue(formData, "categoryId");
+  const unit = text(formData, "unit");
+  const targetQuantity = optionalNumberValue(formData, "targetQuantity");
+  const minimumQuantity = optionalNumberValue(formData, "minimumQuantity");
+  const defaultLocationId = numberValue(formData, "locationId") || null;
+  const notes = optionalText(formData, "notes");
+  const removeImage = text(formData, "removeImage") === "yes";
+
+  if (!name) itemActionError(itemTypeId, "Add an item name.");
+  if (!categoryId) itemActionError(itemTypeId, "Choose a household group.");
+  if (!isTrackingUnit(unit)) itemActionError(itemTypeId, "Choose a valid unit.");
+  if (Number.isNaN(targetQuantity) || (targetQuantity !== null && targetQuantity < 0)) {
+    itemActionError(itemTypeId, "Keep on hand must be zero or more.");
+  }
+  if (Number.isNaN(minimumQuantity) || (minimumQuantity !== null && minimumQuantity < 0)) {
+    itemActionError(itemTypeId, "Restock at must be zero or more.");
+  }
+
+  let uploadedImagePath: string | null = null;
+  try {
+    uploadedImagePath = await saveUploadedImage(fileValue(formData, "image"));
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "The image could not be saved.";
+    itemActionError(itemTypeId, message);
+  }
+
+  const imagePath = uploadedImagePath ?? (removeImage ? null : undefined);
+  let result: ReturnType<typeof updateItemType>;
+
+  try {
+    result = updateItemType(db, {
+      itemTypeId,
+      name,
+      categoryId,
+      unit,
+      targetQuantity,
+      minimumQuantity,
+      defaultLocationId,
+      notes,
+      imagePath
+    });
+  } catch (error) {
+    if (uploadedImagePath) await removeUploadedImage(uploadedImagePath).catch(() => undefined);
+    if (error instanceof ItemMutationError) itemActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  if (
+    result.previousImagePath &&
+    result.previousImagePath !== result.imagePath &&
+    countImageReferences(db, result.previousImagePath) === 0
+  ) {
+    await removeUploadedImage(result.previousImagePath).catch(() => undefined);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(itemDetailPath(itemTypeId, { name: "updated", value: "1" }));
+}
+
+export async function archiveItemAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    archiveItemType(db, itemTypeId);
+  } catch (error) {
+    if (error instanceof ItemMutationError) itemActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect("/inventory?archived=1");
+}
+
+export async function restoreItemAction(formData: FormData) {
+  await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory?archived=1");
+
+  try {
+    restoreItemType(db, itemTypeId);
+  } catch (error) {
+    if (error instanceof ItemMutationError) itemActionError(itemTypeId, error.message);
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(itemDetailPath(itemTypeId, { name: "restored", value: "1" }));
+}
+
 export async function adjustItemAction(formData: FormData) {
   await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
@@ -181,9 +331,7 @@ export async function adjustItemAction(formData: FormData) {
     throw error;
   }
 
-  revalidatePath("/");
-  revalidatePath("/inventory");
-  revalidatePath("/shopping-list");
+  revalidateInventorySurfaces(itemTypeId);
 }
 
 export async function addPurchaseAction(formData: FormData) {
@@ -466,16 +614,17 @@ export async function restoreLocationAction(formData: FormData) {
 
 export async function exportInventoryCsv() {
   await requireUser();
+  const { t, text: translate, unitLabel } = await getTranslator();
   const rows = getInventoryItems();
-  const header = ["Item", "Category", "Current stock", "Keep on hand", "Restock at", "Unit", "Status"];
+  const header = t.csv.header;
   const body = rows.map((row) => [
     row.name,
-    row.categoryName,
+    translate(row.categoryName),
     String(row.currentQuantity),
     String(row.targetQuantity ?? ""),
     String(row.minimumQuantity ?? ""),
-    row.unit,
-    row.status
+    unitLabel(row.unit),
+    t.status[row.status]
   ]);
 
   return [header, ...body]

@@ -5,6 +5,7 @@ const path = require("path") as typeof import("path");
 const { describe, test } = require("node:test") as typeof import("node:test");
 const Database = require("better-sqlite3") as typeof import("better-sqlite3");
 const { addItemStock, adjustItemStock, getOpenShoppingListRows, InventoryMutationError } = require("../lib/inventory.ts") as typeof import("../lib/inventory");
+const { archiveItemType, countImageReferences, ItemMutationError, restoreItemType, updateItemType } = require("../lib/items.ts") as typeof import("../lib/items");
 
 function expect<T>(actual: T) {
   return { toBe: (expected: T) => assert.equal(actual, expected) };
@@ -31,14 +32,21 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     category_id INTEGER NOT NULL REFERENCES categories(id),
     name TEXT NOT NULL,
+    control_unit TEXT NOT NULL DEFAULT 'unit',
     target_quantity REAL,
+    minimum_quantity REAL,
     default_location_id INTEGER REFERENCES storage_locations(id),
-    is_archived INTEGER NOT NULL DEFAULT 0
+    image_path TEXT,
+    notes TEXT,
+    is_archived INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE product_variants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     item_type_id INTEGER NOT NULL REFERENCES item_types(id),
     commercial_name TEXT NOT NULL,
+    image_path TEXT,
     preferred INTEGER NOT NULL DEFAULT 0,
     is_archived INTEGER NOT NULL DEFAULT 0
   );
@@ -96,6 +104,8 @@ function resetInventory() {
     DELETE FROM inventory_batches;
     DELETE FROM product_variants;
     DELETE FROM item_types;
+    UPDATE categories SET is_archived = 0;
+    UPDATE storage_locations SET is_archived = 0;
   `);
 }
 
@@ -377,5 +387,93 @@ describe("shopping and purchase stock integrity", () => {
     expect(message).toBe("Shopping suggestion is no longer current.");
     expect(totalStock(itemTypeId)).toBe(2);
     expect((db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as { count: number }).count).toBe(1);
+  });
+});
+
+describe("item detail mutations", () => {
+  test("updates item details without changing stock or history", () => {
+    resetInventory();
+    const { itemTypeId, defaultLocationId } = createItem({ targetQuantity: 4 });
+    const variantId = createVariant(itemTypeId, true);
+    createBatch(variantId, 2, { location: defaultLocationId });
+    db.prepare("UPDATE item_types SET image_path = '/uploads/old.webp' WHERE id = ?").run(itemTypeId);
+    db.prepare("UPDATE product_variants SET image_path = '/uploads/old.webp' WHERE id = ?").run(variantId);
+
+    const categoryId = (db.prepare("SELECT id FROM categories ORDER BY id LIMIT 1").get() as { id: number }).id;
+    const result = updateItemType(db, {
+      itemTypeId,
+      name: "Whole milk",
+      categoryId,
+      unit: "package",
+      targetQuantity: 6,
+      minimumQuantity: 2,
+      defaultLocationId,
+      notes: "Buy weekly",
+      imagePath: "/uploads/new.webp"
+    });
+    const item = db
+      .prepare(
+        `SELECT name, control_unit as unit, target_quantity as targetQuantity,
+                minimum_quantity as minimumQuantity, image_path as imagePath, notes
+         FROM item_types WHERE id = ?`
+      )
+      .get(itemTypeId) as {
+      name: string;
+      unit: string;
+      targetQuantity: number;
+      minimumQuantity: number;
+      imagePath: string;
+      notes: string;
+    };
+
+    expect(result.previousImagePath).toBe("/uploads/old.webp");
+    expect(result.imagePath).toBe("/uploads/new.webp");
+    expect(item.name).toBe("Whole milk");
+    expect(item.unit).toBe("package");
+    expect(item.targetQuantity).toBe(6);
+    expect(item.minimumQuantity).toBe(2);
+    expect(item.imagePath).toBe("/uploads/new.webp");
+    expect(item.notes).toBe("Buy weekly");
+    expect(totalStock(itemTypeId)).toBe(2);
+    expect((db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as { count: number }).count).toBe(0);
+    expect(countImageReferences(db, "/uploads/old.webp")).toBe(1);
+  });
+
+  test("archives and restores an item without deleting stock", () => {
+    resetInventory();
+    const { itemTypeId } = createItem();
+    const variantId = createVariant(itemTypeId, true);
+    const batchId = createBatch(variantId, 3);
+    db.prepare(
+      `INSERT INTO inventory_movements
+        (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
+       VALUES (?, ?, 'initial_stock', 3, 0, 3, 'Starting amount')`
+    ).run(variantId, batchId);
+
+    archiveItemType(db, itemTypeId);
+    expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(1);
+    expect(totalStock(itemTypeId)).toBe(3);
+    expect((db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as { count: number }).count).toBe(1);
+
+    restoreItemType(db, itemTypeId);
+    expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(0);
+    expect(totalStock(itemTypeId)).toBe(3);
+  });
+
+  test("prevents restoring an item into an archived category", () => {
+    resetInventory();
+    const { itemTypeId } = createItem();
+    archiveItemType(db, itemTypeId);
+    db.prepare("UPDATE categories SET is_archived = 1").run();
+    let message = "";
+
+    try {
+      restoreItemType(db, itemTypeId);
+    } catch (error) {
+      if (error instanceof ItemMutationError) message = error.message;
+    }
+
+    expect(message).toBe("Choose an active household group.");
+    expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(1);
   });
 });

@@ -9,8 +9,10 @@ import {
   updateLocationAction
 } from "@/lib/actions";
 import type { ManagedCategory, ManagedLocation } from "@/lib/db";
+import { getTranslator } from "@/lib/locale";
 
-export function CategoryManagement({ categories, returnTo }: { categories: ManagedCategory[]; returnTo: string }) {
+export async function CategoryManagement({ categories, returnTo }: { categories: ManagedCategory[]; returnTo: string }) {
+  const { t, text } = await getTranslator();
   const activeCategories = categories.filter((category) => !category.isArchived);
   const archivedCategories = categories.filter((category) => category.isArchived);
   const topLevelCategories = activeCategories.filter((category) => !category.parentCategoryId);
@@ -19,41 +21,41 @@ export function CategoryManagement({ categories, returnTo }: { categories: Manag
     <section className="settings-detail-layout">
       <article className="card card-pad settings-panel">
         <div>
-          <h2 style={{ margin: 0 }}>Add groups</h2>
-          <p className="subtitle">Create broad groups, then smaller groups inside them.</p>
+          <h2 style={{ margin: 0 }}>{t.groups.addTitle}</h2>
+          <p className="subtitle">{t.groups.addSubtitle}</p>
         </div>
 
         <div className="management-forms">
           <form action={createCategoryAction} className="inline-form">
             <input name="returnTo" type="hidden" value={returnTo} />
             <label className="field">
-              <span className="label">New group</span>
-              <input className="input" name="name" placeholder="Pets, baby, garden" required />
+              <span className="label">{t.groups.newGroup}</span>
+              <input className="input" name="name" placeholder={t.groups.newGroupPlaceholder} required />
             </label>
             <input name="parentCategoryId" type="hidden" value="" />
             <button className="btn" type="submit">
-              Add group
+              {t.groups.addGroup}
             </button>
           </form>
 
           <form action={createCategoryAction} className="inline-form">
             <input name="returnTo" type="hidden" value={returnTo} />
             <label className="field">
-              <span className="label">New smaller group</span>
-              <input className="input" name="name" placeholder="Snacks, floor care" required />
+              <span className="label">{t.groups.newSmallerGroup}</span>
+              <input className="input" name="name" placeholder={t.groups.newSmallerGroupPlaceholder} required />
             </label>
             <label className="field">
-              <span className="label">Inside</span>
+              <span className="label">{t.groups.inside}</span>
               <select className="select" name="parentCategoryId" required>
                 {topLevelCategories.map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {text(category.name)}
                   </option>
                 ))}
               </select>
             </label>
             <button className="btn" type="submit">
-              Add smaller group
+              {t.groups.addSmallerGroup}
             </button>
           </form>
         </div>
@@ -61,8 +63,8 @@ export function CategoryManagement({ categories, returnTo }: { categories: Manag
 
       <article className="card card-pad settings-panel">
         <div>
-          <h2 style={{ margin: 0 }}>Current groups</h2>
-          <p className="subtitle">Rename groups or move smaller groups between top-level groups.</p>
+          <h2 style={{ margin: 0 }}>{t.groups.currentTitle}</h2>
+          <p className="subtitle">{t.groups.currentSubtitle}</p>
         </div>
 
         <div className="managed-list">
@@ -72,31 +74,31 @@ export function CategoryManagement({ categories, returnTo }: { categories: Manag
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="categoryId" type="hidden" value={category.id} />
                 <label className="field">
-                  <span className="label">{category.parentCategoryId ? "Smaller group" : "Group"}</span>
-                  <input className="input" name="name" defaultValue={category.name} required />
+                  <span className="label">{category.parentCategoryId ? t.groups.smallerGroup : t.groups.group}</span>
+                  <input className="input" name="name" defaultValue={text(category.name)} required />
                 </label>
                 <label className="field">
-                  <span className="label">Inside</span>
+                  <span className="label">{t.groups.inside}</span>
                   <select className="select" name="parentCategoryId" defaultValue={category.parentCategoryId ?? ""}>
-                    <option value="">Top level</option>
+                    <option value="">{t.groups.topLevel}</option>
                     {topLevelCategories
                       .filter((parent) => parent.id !== category.id)
                       .map((parent) => (
                         <option key={parent.id} value={parent.id}>
-                          {parent.name}
+                          {text(parent.name)}
                         </option>
                       ))}
                   </select>
                 </label>
                 <button className="btn secondary" type="submit">
-                  Save
+                  {t.common.save}
                 </button>
               </form>
               <form action={archiveCategoryAction}>
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="categoryId" type="hidden" value={category.id} />
                 <button className="btn ghost" type="submit">
-                  Archive
+                  {t.common.archive}
                 </button>
               </form>
             </div>
@@ -105,19 +107,19 @@ export function CategoryManagement({ categories, returnTo }: { categories: Manag
 
         {archivedCategories.length > 0 ? (
           <div className="managed-archive">
-            <h3>Put away</h3>
+            <h3>{t.groups.putAway}</h3>
             <div className="managed-list compact">
               {archivedCategories.map((category) => (
                 <div className="managed-row archived" key={category.id}>
                   <div>
-                    <strong>{category.name}</strong>
-                    <p className="muted">{category.parentCategoryId ? "Smaller group" : "Group"}</p>
+                    <strong>{text(category.name)}</strong>
+                    <p className="muted">{category.parentCategoryId ? t.groups.smallerGroup : t.groups.group}</p>
                   </div>
                   <form action={restoreCategoryAction}>
                     <input name="returnTo" type="hidden" value={returnTo} />
                     <input name="categoryId" type="hidden" value={category.id} />
                     <button className="btn secondary" type="submit">
-                      Restore
+                      {t.common.restore}
                     </button>
                   </form>
                 </div>
@@ -130,7 +132,8 @@ export function CategoryManagement({ categories, returnTo }: { categories: Manag
   );
 }
 
-export function LocationManagement({ locations, returnTo }: { locations: ManagedLocation[]; returnTo: string }) {
+export async function LocationManagement({ locations, returnTo }: { locations: ManagedLocation[]; returnTo: string }) {
+  const { t, text, optionalText } = await getTranslator();
   const activeLocations = locations.filter((location) => !location.isArchived);
   const archivedLocations = locations.filter((location) => location.isArchived);
 
@@ -138,30 +141,30 @@ export function LocationManagement({ locations, returnTo }: { locations: Managed
     <section className="settings-detail-layout">
       <article className="card card-pad settings-panel">
         <div>
-          <h2 style={{ margin: 0 }}>Add storage spots</h2>
-          <p className="subtitle">Keep the usual places easy to choose when adding purchases.</p>
+          <h2 style={{ margin: 0 }}>{t.spots.addTitle}</h2>
+          <p className="subtitle">{t.spots.addSubtitle}</p>
         </div>
 
         <form action={createLocationAction} className="inline-form">
           <input name="returnTo" type="hidden" value={returnTo} />
           <label className="field">
-            <span className="label">New spot</span>
-            <input className="input" name="name" placeholder="Freezer, garage shelf" required />
+            <span className="label">{t.spots.newSpot}</span>
+            <input className="input" name="name" placeholder={t.spots.newSpotPlaceholder} required />
           </label>
           <label className="field">
-            <span className="label">Note</span>
-            <input className="input" name="description" placeholder="Optional" />
+            <span className="label">{t.common.note}</span>
+            <input className="input" name="description" placeholder={t.common.optional} />
           </label>
           <button className="btn" type="submit">
-            Add spot
+            {t.spots.addSpot}
           </button>
         </form>
       </article>
 
       <article className="card card-pad settings-panel">
         <div>
-          <h2 style={{ margin: 0 }}>Current spots</h2>
-          <p className="subtitle">Rename places or put away ones you no longer use.</p>
+          <h2 style={{ margin: 0 }}>{t.spots.currentTitle}</h2>
+          <p className="subtitle">{t.spots.currentSubtitle}</p>
         </div>
 
         <div className="managed-list">
@@ -171,22 +174,22 @@ export function LocationManagement({ locations, returnTo }: { locations: Managed
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="locationId" type="hidden" value={location.id} />
                 <label className="field">
-                  <span className="label">Spot</span>
-                  <input className="input" name="name" defaultValue={location.name} required />
+                  <span className="label">{t.spots.spot}</span>
+                  <input className="input" name="name" defaultValue={text(location.name)} required />
                 </label>
                 <label className="field">
-                  <span className="label">Note</span>
-                  <input className="input" name="description" defaultValue={location.description ?? ""} />
+                  <span className="label">{t.common.note}</span>
+                  <input className="input" name="description" defaultValue={optionalText(location.description) ?? ""} />
                 </label>
                 <button className="btn secondary" type="submit">
-                  Save
+                  {t.common.save}
                 </button>
               </form>
               <form action={archiveLocationAction}>
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="locationId" type="hidden" value={location.id} />
                 <button className="btn ghost" type="submit">
-                  Archive
+                  {t.common.archive}
                 </button>
               </form>
             </div>
@@ -195,19 +198,19 @@ export function LocationManagement({ locations, returnTo }: { locations: Managed
 
         {archivedLocations.length > 0 ? (
           <div className="managed-archive">
-            <h3>Put away</h3>
+            <h3>{t.spots.putAway}</h3>
             <div className="managed-list compact">
               {archivedLocations.map((location) => (
                 <div className="managed-row archived" key={location.id}>
                   <div>
-                    <strong>{location.name}</strong>
-                    {location.description ? <p className="muted">{location.description}</p> : null}
+                    <strong>{text(location.name)}</strong>
+                    {location.description ? <p className="muted">{text(location.description)}</p> : null}
                   </div>
                   <form action={restoreLocationAction}>
                     <input name="returnTo" type="hidden" value={returnTo} />
                     <input name="locationId" type="hidden" value={location.id} />
                     <button className="btn secondary" type="submit">
-                      Restore
+                      {t.common.restore}
                     </button>
                   </form>
                 </div>
