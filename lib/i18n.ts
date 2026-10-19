@@ -35,6 +35,14 @@ const en = {
   meta: {
     description: "Home supplies inventory"
   },
+  offline: {
+    title: "You're offline",
+    banner: "Showing saved pages. Changes are disabled until you reconnect.",
+    pageTitle: "This page isn't saved yet",
+    pageMessage: "You're offline and this page hasn't been opened on this device before. Reconnect to open it, or go back to a page you've already seen.",
+    retry: "Try again",
+    openHome: "Open Home"
+  },
   nav: {
     home: "Home",
     inventory: "Inventory",
@@ -299,6 +307,14 @@ export type Dictionary = typeof en;
 const ptBR: Dictionary = {
   meta: {
     description: "Controle de estoque da casa"
+  },
+  offline: {
+    title: "Você está offline",
+    banner: "Mostrando páginas salvas. As alterações ficam desativadas até você se reconectar.",
+    pageTitle: "Esta página ainda não foi salva",
+    pageMessage: "Você está offline e esta página ainda não foi aberta neste aparelho. Reconecte para abri-la ou volte para uma página que você já viu.",
+    retry: "Tentar de novo",
+    openHome: "Abrir Início"
   },
   nav: {
     home: "Início",

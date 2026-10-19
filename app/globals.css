@@ -145,6 +145,29 @@ textarea {
   display: none;
 }
 
+.offline-status {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 9;
+}
+
+.offline-banner {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.85rem;
+  border: 1px solid var(--warning);
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* While offline, mark buttons that would change data (POST forms) as unavailable. */
+:root[data-offline="true"] form:not([method="get" i]) :is(button:not([type="button"]), input[type="submit"]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .mobile-topbar-title {
   min-width: 0;
   display: flex;
@@ -1196,6 +1219,10 @@ textarea {
   .content {
     margin-left: 0;
     padding: 5.75rem 1rem 6.5rem;
+  }
+
+  .offline-status {
+    top: 4.75rem;
   }
 
   .mobile-topbar {

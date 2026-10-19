@@ -73,6 +73,7 @@ Currently implemented:
 - ✅ CSV export
 - ✅ Local image uploads
 - ✅ Editable categories, subcategories, and storage locations
+- ✅ Installable PWA with offline reading of recently viewed pages
 
 Planned next:
 
@@ -80,7 +81,7 @@ Planned next:
 - ⏰ Expiration-date views and alerts
 - 📷 Barcode scanning
 - 👥 Household sharing
-- 📱 PWA and offline polish
+- 📲 Offline writes (the minimal PWA is already available)
 
 ## 🛠️ Local Setup
 
@@ -111,6 +112,10 @@ On first launch, HomeStock redirects to `/setup` so you can create the first loc
 bun run build
 bun run start
 ```
+
+### Install on a phone or desktop
+
+HomeStock is an installable web app. Browsers only offer installation and service workers on HTTPS (or `localhost`), so serve a production build (`bun run build` and `bun run start`) behind HTTPS, then use "Install app" or "Add to Home Screen" (Share menu on iOS Safari). Recently viewed pages stay readable offline, and an offline banner explains that changes are unavailable until you reconnect. Signing out removes the saved pages from the device. Changes made while offline are not queued. The service worker is only registered in production builds, not in `bun run dev`.
 
 ### Typecheck
 

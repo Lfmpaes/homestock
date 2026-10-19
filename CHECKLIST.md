@@ -158,7 +158,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
 - [~] Settings page exists with appearance, language, account, and inventory export access, but it does not yet include account management, household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
 - [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
-- [~] Responsive layout is implemented, but PWA/offline behavior is not.
+- [x] Responsive layout is implemented, and the minimal PWA (installability and offline reading) is in place. The offline write queue is intentionally out of scope for v1.0.
 
 ## Still Needed
 
@@ -256,11 +256,11 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [ ] Barcode scanning.
 - [ ] Barcode lookup or product autofill.
-- [ ] PWA manifest.
-- [ ] Service worker.
-- [ ] Offline read behavior.
+- [x] PWA manifest and icons (`app/manifest.ts`, `public/icons/`).
+- [x] Service worker (`public/sw.js`): app shell and recently viewed pages, network-first, cleared on sign-out.
+- [x] Offline read behavior: saved pages open offline with an offline indicator; unsaved pages show a localized offline page.
 - [ ] Offline write queue/sync behavior.
-- [ ] Installable mobile experience polish.
+- [x] Installable mobile experience polish (Android and iOS home screen metadata, theme color, maskable and Apple touch icons).
 - [ ] Push or local notifications for low stock and expiration alerts.
 
 ### Quality, Testing, and Operations

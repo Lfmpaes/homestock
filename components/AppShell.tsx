@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SVGProps } from "react";
-import { logoutAction } from "@/lib/actions";
+import { OfflineStatus } from "@/components/OfflineStatus";
+import { SignOutForm } from "@/components/SignOutForm";
 import { getTranslator } from "@/lib/locale";
 
 type AppShellProps = {
@@ -96,11 +97,7 @@ export async function AppShell({ active, children }: AppShellProps) {
         </nav>
 
         <div style={{ marginTop: "auto", display: "grid", gap: "0.75rem" }}>
-          <form action={logoutAction}>
-            <button className="btn secondary" style={{ width: "100%" }} type="submit">
-              {t.nav.signOut}
-            </button>
-          </form>
+          <SignOutForm label={t.nav.signOut} />
         </div>
       </aside>
 
@@ -115,7 +112,10 @@ export async function AppShell({ active, children }: AppShellProps) {
         </div>
       </header>
 
-      <main className="content">{children}</main>
+      <main className="content">
+        <OfflineStatus title={t.offline.title} message={t.offline.banner} />
+        {children}
+      </main>
 
       <nav className="bottom-nav">
         {navItems.map((item) => (
