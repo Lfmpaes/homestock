@@ -214,12 +214,13 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
   );
 }
 
-export async function ManualShoppingForm() {
+export async function ManualShoppingForm({ view = "" }: { view?: string }) {
   const { t } = await getTranslator();
   const items = getInventoryItems();
 
   return (
     <form action={addManualShoppingItemAction} className="card card-pad form-grid">
+      <input name="view" type="hidden" value={view} />
       <div>
         <h2 style={{ margin: 0 }}>{t.shoppingForm.title}</h2>
         <p className="subtitle">{t.shoppingForm.subtitle}</p>
@@ -238,7 +239,7 @@ export async function ManualShoppingForm() {
       <div className="form-row">
         <label className="field">
           <span className="label">{t.common.quantity}</span>
-          <input className="input" min="1" name="quantity" step="1" type="number" defaultValue="1" />
+          <input className="input" min="0.01" name="quantity" step="any" type="number" defaultValue="1" />
         </label>
         <label className="field">
           <span className="label">{t.common.note}</span>

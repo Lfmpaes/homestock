@@ -11,6 +11,8 @@ export type PurchaseFieldsItem = {
 type PurchaseProductFieldsProps = {
   items: PurchaseFieldsItem[];
   initialItemId?: number;
+  // The item is already known (for example a shopping list row): send it as a hidden field and only show the brand choice.
+  fixedItem?: boolean;
   itemLabel: string;
   variantLabel: string;
   newVariantLabel: string;
@@ -30,6 +32,7 @@ function defaultChoice(item: PurchaseFieldsItem | undefined) {
 export function PurchaseProductFields({
   items,
   initialItemId,
+  fixedItem = false,
   itemLabel,
   variantLabel,
   newVariantLabel,
@@ -44,27 +47,30 @@ export function PurchaseProductFields({
 
   return (
     <>
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{itemLabel}</span>
-          <select
-            className="select"
-            name="itemTypeId"
-            onChange={(event) => {
-              const nextId = Number(event.target.value);
-              setItemId(nextId);
-              setChoice(defaultChoice(items.find((candidate) => candidate.id === nextId)));
-            }}
-            required
-            value={itemId}
-          >
-            {items.map((candidate) => (
-              <option key={candidate.id} value={candidate.id}>
-                {candidate.name}
-              </option>
-            ))}
-          </select>
-        </label>
+      {fixedItem ? <input name="itemTypeId" type="hidden" value={itemId} /> : null}
+      <div className={fixedItem ? undefined : "form-row"}>
+        {fixedItem ? null : (
+          <label className="field">
+            <span className="label">{itemLabel}</span>
+            <select
+              className="select"
+              name="itemTypeId"
+              onChange={(event) => {
+                const nextId = Number(event.target.value);
+                setItemId(nextId);
+                setChoice(defaultChoice(items.find((candidate) => candidate.id === nextId)));
+              }}
+              required
+              value={itemId}
+            >
+              {items.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {candidate.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="field">
           <span className="label">{variantLabel}</span>
           <select className="select" name="productVariantId" onChange={(event) => setChoice(event.target.value)} value={choice}>

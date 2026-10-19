@@ -33,6 +33,8 @@ type PurchaseStock = {
   movementType: "purchase" | "shopping_confirmed";
   reason: string;
   shoppingListItemId?: number | null;
+  // Set by lib/shopping.ts after it checked that the suggestion (including a changed quantity) is still current.
+  suggestionVerified?: boolean;
   userId: number | null;
 };
 
@@ -188,7 +190,7 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
 
     if (purchase.shoppingListItemId && purchase.shoppingListItemId < 0) {
       const liveGap = Math.max((item.targetQuantity ?? 0) - item.quantity, 0);
-      if (-purchase.shoppingListItemId !== purchase.itemTypeId || liveGap <= 0 || purchase.quantity !== liveGap) {
+      if (-purchase.shoppingListItemId !== purchase.itemTypeId || liveGap <= 0 || (!purchase.suggestionVerified && purchase.quantity !== liveGap)) {
         throw new InventoryMutationError("Shopping suggestion is no longer current.");
       }
     }

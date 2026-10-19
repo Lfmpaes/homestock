@@ -20,7 +20,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [x] Add item detail and edit workflows.
 - [x] Complete product-variant management, including preferred variants.
 - [x] Add batch detail and correction workflows with audit-safe movements.
-- [ ] Improve shopping-list editing, removal, and completion for manual items.
+- [x] Improve shopping-list editing, removal, and completion for manual items.
 - [ ] Add history filters and richer export options.
 - [ ] Complete expiration views, filters, and expired-item states.
 - [x] Add password change, account deletion, and session-management flows.
@@ -34,7 +34,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 
 - [x] Versioned database migrations and responsible-user tracking on movements.
 - [ ] Batch-level expiration states, a dashboard expiration section, and a configurable alert window.
-- [ ] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
+- [x] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
 - [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
 - [x] Session revocation and failed-login protection (password change, session list, lockout, account deletion, CSV formula protection).
 - [ ] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.

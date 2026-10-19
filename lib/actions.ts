@@ -34,6 +34,21 @@ import {
   updateItemType
 } from "./items";
 import { getTranslator } from "./locale";
+import {
+  addManualItem,
+  completeFreeFormItem,
+  confirmShoppingItem,
+  hideSuggestion,
+  parseShoppingView,
+  pruneSuggestionState,
+  removeManualItem,
+  restoreSuggestion,
+  setSuggestionQuantity,
+  ShoppingMutationError,
+  shoppingViewQuery,
+  unmarkPurchasedItem,
+  updateManualItem
+} from "./shopping";
 import { isTrackingUnit } from "./units";
 import { removeAllUploadedImages, removeUploadedImage, saveUploadedImage } from "./uploads";
 import {
@@ -74,11 +89,14 @@ function fileValue(formData: FormData, key: string) {
 }
 
 function revalidateInventorySurfaces(itemTypeId?: number) {
+  // Stock changes can end a shopping need; drop hidden/quantity state that belonged to it (WP5).
+  pruneSuggestionState(db);
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/inventory");
   revalidatePath("/inventory/add");
   revalidatePath("/shopping-list");
+  revalidatePath("/shopping-list/print");
   revalidatePath("/history");
   if (itemTypeId) revalidatePath(`/inventory/${itemTypeId}`);
 }
@@ -701,20 +719,80 @@ export async function reverseHistoryEntryAction(formData: FormData) {
   redirect(back("notice", "undone"));
 }
 
+// ---------------------------------------------------------------------------------------------------------
+// Shopping list (WP5). Domain rules live in lib/shopping.ts; these actions read the form, call them, and
+// revalidate. Forms carry a hidden `view` field (the category filter and grouping in the query string) so an
+// error redirect returns to the same view of the list.
+
+function shoppingView(formData: FormData) {
+  const query = new URLSearchParams(text(formData, "view"));
+  return parseShoppingView({ category: query.get("category"), group: query.get("group") });
+}
+
+function shoppingError(formData: FormData, message: string): never {
+  const query = new URLSearchParams(shoppingViewQuery(shoppingView(formData)));
+  query.set("error", message);
+  redirect(`/shopping-list?${query}`);
+}
+
+function revalidateShoppingSurfaces() {
+  revalidatePath("/dashboard");
+  revalidatePath("/shopping-list");
+  revalidatePath("/shopping-list/print");
+}
+
+function runShoppingMutation<T>(formData: FormData, mutation: () => T): T {
+  try {
+    return mutation();
+  } catch (error) {
+    if (error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
+      shoppingError(formData, error.message);
+    }
+    throw error;
+  }
+}
+
 export async function addManualShoppingItemAction(formData: FormData) {
   await requireUser();
-  const itemTypeId = numberValue(formData, "itemTypeId") || null;
-  const quantity = Math.max(numberValue(formData, "quantity", 1), 1);
-  const notes = optionalText(formData, "notes");
+  runShoppingMutation(formData, () =>
+    addManualItem(db, {
+      itemTypeId: numberValue(formData, "itemTypeId") || null,
+      quantity: numberValue(formData, "quantity", 1),
+      notes: optionalText(formData, "notes")
+    })
+  );
+  revalidateShoppingSurfaces();
+}
 
-  if (!itemTypeId && !notes) redirect("/shopping-list?error=Choose%20an%20item%20or%20write%20a%20note.");
+export async function updateShoppingItemAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () =>
+    updateManualItem(db, {
+      id: numberValue(formData, "listId"),
+      itemTypeId: numberValue(formData, "itemTypeId") || null,
+      quantity: numberValue(formData, "quantity", 1),
+      notes: optionalText(formData, "notes")
+    })
+  );
+  revalidateShoppingSurfaces();
+}
 
-  db.prepare(
-    `INSERT INTO shopping_list_items (item_type_id, source, requested_quantity, notes)
-     VALUES (?, 'manual', ?, ?)`
-  ).run(itemTypeId, quantity, notes);
+export async function removeShoppingItemAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () => removeManualItem(db, numberValue(formData, "listId")));
+  revalidateShoppingSurfaces();
+}
 
-  revalidatePath("/shopping-list");
+export async function completeShoppingItemAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () => completeFreeFormItem(db, numberValue(formData, "listId")));
+  revalidateShoppingSurfaces();
+}
+
+export async function unmarkShoppingItemAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () => unmarkPurchasedItem(db, numberValue(formData, "listId")));
+  revalidateShoppingSurfaces();
 }
 
 export async function confirmShoppingItemAction(formData: FormData) {
@@ -722,40 +800,57 @@ export async function confirmShoppingItemAction(formData: FormData) {
   const listId = numberValue(formData, "listId");
   const itemTypeId = numberValue(formData, "itemTypeId");
   const quantity = Math.max(numberValue(formData, "quantity"), 0);
+  // "new" creates a brand or version together with the purchase; empty keeps the item's preferred one.
+  const variantChoice = text(formData, "productVariantId");
+  const productVariantId = variantChoice && variantChoice !== "new" ? numberValue(formData, "productVariantId") : null;
 
-  if (!itemTypeId || quantity <= 0) redirect("/shopping-list");
+  if (!itemTypeId || quantity <= 0) shoppingError(formData, "Choose an item and enter how many you bought.");
 
-  try {
-    addItemStock(db, {
-      itemTypeId,
-      quantity,
-      movementType: "shopping_confirmed",
-      reason: "Marked as bought",
-      notes: "Marked as bought",
-      shoppingListItemId: listId,
-      userId: user.id
-    });
-  } catch (error) {
-    if (error instanceof InventoryMutationError) {
-      redirect(`/shopping-list?error=${encodeURIComponent(error.message)}`);
-    }
-    throw error;
-  }
+  runShoppingMutation(formData, () =>
+    db.transaction(() =>
+      confirmShoppingItem(db, {
+        listId,
+        itemTypeId,
+        quantity,
+        expectedQuantity: optionalNumberValue(formData, "expectedQuantity"),
+        productVariantId:
+          variantChoice === "new"
+            ? createVariant(db, {
+                itemTypeId,
+                ...variantFieldsFrom(formData, "new"),
+                preferred: text(formData, "newPreferred") === "yes",
+                userId: user.id
+              }).id
+            : productVariantId,
+        locationId: numberValue(formData, "locationId") || null,
+        purchaseDate: optionalText(formData, "purchaseDate"),
+        expirationDate: optionalText(formData, "expirationDate"),
+        unitPrice: optionalNumberValue(formData, "unitPrice"),
+        notes: optionalText(formData, "notes"),
+        userId: user.id
+      })
+    )()
+  );
 
-  revalidatePath("/");
-  revalidatePath("/shopping-list");
-  revalidatePath("/inventory");
+  revalidateInventorySurfaces(itemTypeId);
 }
 
 export async function hideShoppingSuggestionAction(formData: FormData) {
   await requireUser();
-  const itemTypeId = numberValue(formData, "itemTypeId");
-  if (!itemTypeId) redirect("/shopping-list");
-  db.prepare(
-    `INSERT INTO shopping_list_items (item_type_id, source, requested_quantity, status, notes)
-     VALUES (?, 'auto', 0, 'hidden', 'Suggestion hidden')`
-  ).run(itemTypeId);
-  revalidatePath("/shopping-list");
+  runShoppingMutation(formData, () => hideSuggestion(db, numberValue(formData, "itemTypeId")));
+  revalidateShoppingSurfaces();
+}
+
+export async function restoreShoppingSuggestionAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () => restoreSuggestion(db, numberValue(formData, "itemTypeId")));
+  revalidateShoppingSurfaces();
+}
+
+export async function setShoppingSuggestionQuantityAction(formData: FormData) {
+  await requireUser();
+  runShoppingMutation(formData, () => setSuggestionQuantity(db, numberValue(formData, "itemTypeId"), numberValue(formData, "quantity")));
+  revalidateShoppingSurfaces();
 }
 
 export async function createCategoryAction(formData: FormData) {
