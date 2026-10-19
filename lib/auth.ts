@@ -1,46 +1,30 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import {
+  createSessionRecord,
+  deleteSessionRecord,
+  getSessionUser,
+  hashPassword,
+  verifyPassword,
+  type SessionUser
+} from "./account";
 import { db, hasUsers } from "./db";
 
+// Password hashing, sessions, and throttling rules live in lib/account.ts (pure, tested). This module binds
+// them to the request: cookies, headers, and redirects.
+export { hashPassword, verifyPassword };
+
 const SESSION_COOKIE = "homestock_session";
-const SESSION_DAYS = 30;
 
-type UserRow = {
-  id: number;
-  username: string;
-  displayName: string;
-};
-
-export function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(password, salt, 64).toString("hex");
-  return `scrypt:${salt}:${hash}`;
-}
-
-export function verifyPassword(password: string, storedHash: string) {
-  const [scheme, salt, hash] = storedHash.split(":");
-  if (scheme !== "scrypt" || !salt || !hash) return false;
-  const candidate = scryptSync(password, salt, 64);
-  const expected = Buffer.from(hash, "hex");
-  return expected.length === candidate.length && timingSafeEqual(expected, candidate);
-}
-
-export async function getCurrentUser() {
+export async function getSessionToken() {
   const cookieStore = await cookies();
-  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!sessionId) return null;
+  return cookieStore.get(SESSION_COOKIE)?.value ?? null;
+}
 
-  const row = db
-    .prepare(
-      `SELECT u.id, u.username, u.display_name as displayName
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.id = ? AND s.expires_at > CURRENT_TIMESTAMP`
-    )
-    .get(sessionId) as UserRow | undefined;
-
-  return row ?? null;
+export async function getCurrentUser(): Promise<SessionUser | null> {
+  const token = await getSessionToken();
+  if (!token) return null;
+  return getSessionUser(db, token);
 }
 
 export async function requireUser() {
@@ -51,32 +35,37 @@ export async function requireUser() {
 }
 
 export async function createSession(userId: number) {
-  const sessionId = randomBytes(32).toString("hex");
-  const expires = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-
-  db.prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)").run(
-    sessionId,
-    userId,
-    expires.toISOString()
-  );
+  const headerStore = await headers();
+  const { token, expiresAt } = createSessionRecord(db, userId, { userAgent: headerStore.get("user-agent") });
 
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE, sessionId, {
+  cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    expires
+    expires: expiresAt
   });
 }
 
 export async function clearSession() {
   const cookieStore = await cookies();
-  const sessionId = cookieStore.get(SESSION_COOKIE)?.value;
-  if (sessionId) {
-    db.prepare("DELETE FROM sessions WHERE id = ?").run(sessionId);
-  }
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  if (token) deleteSessionRecord(db, token);
   cookieStore.delete(SESSION_COOKIE);
+}
+
+/**
+ * Identifies the caller for per-client login throttling. HomeStock cannot see the TCP address from a server
+ * action, and `X-Forwarded-For` is trivially forged by anyone who reaches the app directly, so by default all
+ * callers share one bucket ("direct"). Set HOMESTOCK_TRUST_PROXY=1 only when a reverse proxy that appends the real
+ * client address (nginx, Caddy, Traefik) is the sole way to reach the app; the last forwarded address is then used.
+ */
+export async function getClientKey() {
+  if (process.env.HOMESTOCK_TRUST_PROXY !== "1") return "direct";
+  const headerStore = await headers();
+  const forwarded = headerStore.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+  return (forwarded || headerStore.get("x-real-ip")?.trim() || "direct").slice(0, 64);
 }
 
 export async function redirectIfAuthenticated() {

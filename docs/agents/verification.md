@@ -32,7 +32,8 @@ Prefer navigating to `http://localhost:3000` instead of `http://127.0.0.1:3000` 
 
 - First-user setup still works.
 - Login and logout still work.
-- Protected routes still call `requireUser`.
+- Protected routes still call `requireUser` (`tests/account.test.ts` scans pages, routes, and actions).
+- Password change signs out other devices, session revoke works, repeated failures lock the username, and account deletion returns to `/setup`. Run `HOMESTOCK_TRUST_PROXY` unset for browser checks; all clients then share one throttle bucket, so clear `login_throttle` or use a fresh database between lockout checks.
 
 ## Upload Checks
 

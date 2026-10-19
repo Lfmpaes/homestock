@@ -156,7 +156,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [~] Barcode is present in the product variant schema, but there is no barcode entry UI, lookup, or scanner workflow.
 - [~] Item type, category, and location archive/restore workflows are available. Product variant archive/restore is not implemented.
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
-- [~] Settings page exists with appearance, language, account, and inventory export access, but it does not yet include account management, household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
+- [~] Settings page exists with appearance, language, account and security management, and inventory export access, but it does not yet include household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
 - [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
 - [~] Responsive layout is implemented, but PWA/offline behavior is not.
 
@@ -164,14 +164,14 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Account and Security
 
-- [ ] Password change flow.
-- [ ] Account deletion flow.
-- [ ] Export-before-deletion workflow.
-- [ ] Session management UI for viewing/revoking active sessions.
-- [ ] Rate limiting or lockout for repeated failed login attempts.
-- [ ] CSRF hardening review for server-action forms.
-- [ ] CSV formula-injection protection in exports.
-- [ ] Automated check that uploads strip EXIF/GPS metadata.
+- [x] Password change flow (requires the current password and signs out other devices).
+- [x] Account deletion flow (current password plus typed username; erases all data and returns to first-run setup).
+- [~] Export-before-deletion workflow: the CSV export is offered; the full backup download arrives with WP9.
+- [x] Session management UI for viewing/revoking active sessions, with a sign-out-other-devices action.
+- [x] Lockout for repeated failed login attempts, stored in SQLite (per username and per client).
+- [x] CSRF/XSS/redirect review of server actions and routes (`docs/security.md`).
+- [x] CSV formula-injection protection in exports (`lib/csv.ts`).
+- [x] Automated check that uploads strip EXIF/GPS metadata.
 - [x] Record the responsible user on inventory movements. (WP1: `inventory_movements.user_id`, history display comes in WP7.)
 
 ### Categories, Subcategories, and Locations
@@ -270,14 +270,14 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Backup/restore operator documentation.
 - [ ] Changelog, versioning policy, and `1.0.0` release.
 
-- [ ] Automated tests for first-user setup, login, logout, and protected routes.
+- [x] Automated tests for first-user setup, login, logout, protected routes, password change, lockout, session revocation, and account deletion.
 - [~] Database-backed tests cover stock aggregation across variants, but not the full item-creation action.
 - [x] Database-backed tests cover item detail updates, archive/restore behavior, and stock/history preservation.
 - [x] Automated tests for transactional quick adjustments across variants and negative-stock prevention.
 - [~] Automated tests cover quick-adjustment, purchase, and shopping-confirmation movement creation, but not every movement-producing workflow.
 - [~] Automated tests cover tracked manual-item quantities, purchase confirmation, and automatic-suggestion replay prevention; suggestion generation, hide/restore, editing, removal, and free-form completion remain uncovered.
-- [ ] Automated tests for image upload validation and processing.
-- [ ] Automated tests for CSV export.
+- [~] Automated tests cover image processing (resize, orientation, metadata stripping); file type and size validation remain uncovered.
+- [x] Automated tests for CSV escaping and formula neutralization; the export route itself is checked in the browser.
 - [ ] Responsive UI verification for dashboard, inventory, shopping list, history, settings, setup, and login.
 - [ ] Accessibility review for forms, navigation, contrast, keyboard usage, and screen-reader labels.
 - [~] A GitHub Actions workflow is present for frozen install, typecheck, tests, and build, but a successful remote run and branch protection have not been verified.

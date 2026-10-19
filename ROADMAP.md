@@ -23,7 +23,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [ ] Improve shopping-list editing, removal, and completion for manual items.
 - [ ] Add history filters and richer export options.
 - [ ] Complete expiration views, filters, and expired-item states.
-- [ ] Add password change, account deletion, and session-management flows.
+- [x] Add password change, account deletion, and session-management flows.
 - [ ] Add focused automated coverage for authentication, inventory math, shopping lists, uploads, and exports.
 - [ ] Document backup, restore, migrations, and production deployment.
 - [ ] Add screenshots and a first versioned release.
@@ -36,7 +36,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [ ] Batch-level expiration states, a dashboard expiration section, and a configurable alert window.
 - [ ] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
 - [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
-- [ ] Session revocation and failed-login protection.
+- [x] Session revocation and failed-login protection (password change, session list, lockout, account deletion, CSV formula protection).
 - [ ] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.
 - [ ] Currency, time zone, and alert preferences, plus in-app low-stock and expiration indicators.
 - [ ] Installable PWA with offline reading.

@@ -1158,6 +1158,86 @@ textarea {
   margin-bottom: 1rem;
 }
 
+.btn-secondary {
+  background: var(--surface-low);
+  color: var(--primary);
+  border: 1px solid var(--outline-glass-strong);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: var(--background);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
+.account-layout {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.account-form {
+  max-width: 28rem;
+}
+
+.account-session-list {
+  display: grid;
+}
+
+.account-session-list > * + * {
+  border-top: 1px solid var(--outline-glass);
+}
+
+.account-session {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 0;
+}
+
+.account-session h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.account-session p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.account-danger {
+  border: 1px solid var(--danger);
+}
+
+.account-danger summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.account-danger-body {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--on-surface-muted);
+  font-size: 0.82rem;
+}
+
 @media (max-width: 1080px) {
   .summary-grid,
   .two-col {
@@ -1272,6 +1352,10 @@ textarea {
   .bottom-nav a.active {
     color: var(--primary);
     background: var(--surface-low);
+  }
+
+  .account-session {
+    grid-template-columns: 1fr;
   }
 
   .summary-grid,

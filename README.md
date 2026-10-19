@@ -62,7 +62,8 @@ Currently implemented:
 
 - ✅ Local SQLite persistence
 - ✅ First-user setup
-- ✅ Username/password login
+- ✅ Username/password login with failed-login lockout
+- ✅ Account and security settings: change password, signed-in devices, delete account
 - ✅ Dashboard overview
 - ✅ Inventory management
 - ✅ Item detail, editing, and archive/restore workflows
@@ -151,6 +152,7 @@ HomeStock works without environment variables.
 - [`ROADMAP.md`](ROADMAP.md) - Planned releases, priorities, and long-term direction
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) - Development setup and contribution guidelines
 - [`SECURITY.md`](SECURITY.md) - Security reporting and self-hosting precautions
+- [`docs/security.md`](docs/security.md) - Authentication, session, and export security notes
 - [`design/DESIGN.md`](design/DESIGN.md) - Design system and visual direction
 
 ## 🗺️ Roadmap

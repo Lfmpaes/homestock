@@ -282,6 +282,57 @@ const en = {
     spot: "Spot",
     putAway: "Put away"
   },
+  account: {
+    title: "Account & security",
+    pageSubtitle: "Your password, signed-in devices, and account.",
+    cardSubtitle: "Password, signed-in devices, and deleting your account.",
+    errors: {
+      usernameTooShort: "Use at least 3 characters for the username.",
+      passwordTooShort: "Use at least 8 characters for the password.",
+      passwordTooLong: "That password is too long. Use 200 characters or fewer.",
+      passwordMismatch: "The new password and its confirmation do not match.",
+      invalidCredentials: "Invalid username or password.",
+      currentPasswordWrong: "Your current password is not correct.",
+      tooManyAttempts: "Too many attempts. Wait about 15 minutes and try again.",
+      confirmationMismatch: "The confirmation does not match your username.",
+      sessionNotFound: "That device is no longer signed in.",
+      accountExists: "An account already exists. Sign in instead."
+    } as Record<string, string>,
+    saved: {
+      password: "Password changed. Your other devices were signed out.",
+      sessionRevoked: "Device signed out.",
+      otherSessionsRevoked: "Other devices signed out."
+    } as Record<string, string>,
+    passwordTitle: "Change password",
+    passwordSubtitle: "Pick a new password. Other devices will be signed out.",
+    currentPassword: "Current password",
+    newPassword: "New password",
+    newPasswordHint: "At least 8 characters.",
+    confirmPassword: "Repeat new password",
+    savePassword: "Change password",
+    devicesTitle: "Signed-in devices",
+    devicesSubtitle: "Devices that are currently signed in to your account.",
+    thisDevice: "This device",
+    unknownDevice: "Unknown device",
+    deviceName: (browser: string | null, os: string | null) =>
+      browser && os ? `${browser} on ${os}` : browser ?? os ?? "Unknown device",
+    signedInOn: (date: string) => `Signed in ${date}`,
+    lastActive: (date: string) => `Last active ${date}`,
+    signOutDevice: "Sign out",
+    signOutOthers: "Sign out other devices",
+    noOtherDevices: "No other devices are signed in.",
+    deleteTitle: "Delete account",
+    deleteSubtitle: "Erase your account and everything stored in HomeStock.",
+    deleteWarningTitle: "This cannot be undone",
+    deleteWarning:
+      "Your account, items, purchases, history, shopping list, and photos will be permanently erased, and HomeStock will go back to its first-time setup.",
+    exportFirst: "Want to keep a copy? Download your items first.",
+    downloadList: "Download list",
+    deleteOpen: "Delete my account",
+    deleteConfirmLabel: (username: string) => `Type ${username} to confirm`,
+    deletePassword: "Your password",
+    deleteButton: "Delete everything"
+  },
   csv: {
     filename: "homestock-inventory.csv",
     header: ["Item", "Category", "Current stock", "Keep on hand", "Restock at", "Unit", "Status"]
@@ -556,6 +607,57 @@ const ptBR: Dictionary = {
     currentSubtitle: "Renomeie lugares ou guarde os que você não usa mais.",
     spot: "Local",
     putAway: "Guardados"
+  },
+  account: {
+    title: "Conta e segurança",
+    pageSubtitle: "Sua senha, os dispositivos conectados e a conta.",
+    cardSubtitle: "Senha, dispositivos conectados e exclusão da conta.",
+    errors: {
+      usernameTooShort: "Use pelo menos 3 caracteres no usuário.",
+      passwordTooShort: "Use pelo menos 8 caracteres na senha.",
+      passwordTooLong: "A senha é muito longa. Use 200 caracteres ou menos.",
+      passwordMismatch: "A nova senha e a confirmação não são iguais.",
+      invalidCredentials: "Usuário ou senha inválidos.",
+      currentPasswordWrong: "A senha atual não está correta.",
+      tooManyAttempts: "Muitas tentativas. Aguarde cerca de 15 minutos e tente de novo.",
+      confirmationMismatch: "A confirmação não é igual ao seu usuário.",
+      sessionNotFound: "Este dispositivo já não está conectado.",
+      accountExists: "Já existe uma conta. Entre com ela."
+    } as Record<string, string>,
+    saved: {
+      password: "Senha alterada. Seus outros dispositivos foram desconectados.",
+      sessionRevoked: "Dispositivo desconectado.",
+      otherSessionsRevoked: "Outros dispositivos desconectados."
+    } as Record<string, string>,
+    passwordTitle: "Alterar senha",
+    passwordSubtitle: "Escolha uma nova senha. Os outros dispositivos serão desconectados.",
+    currentPassword: "Senha atual",
+    newPassword: "Nova senha",
+    newPasswordHint: "Pelo menos 8 caracteres.",
+    confirmPassword: "Repita a nova senha",
+    savePassword: "Alterar senha",
+    devicesTitle: "Dispositivos conectados",
+    devicesSubtitle: "Dispositivos que estão conectados à sua conta agora.",
+    thisDevice: "Este dispositivo",
+    unknownDevice: "Dispositivo desconhecido",
+    deviceName: (browser: string | null, os: string | null) =>
+      browser && os ? `${browser} em ${os}` : browser ?? os ?? "Dispositivo desconhecido",
+    signedInOn: (date: string) => `Conectado em ${date}`,
+    lastActive: (date: string) => `Último uso em ${date}`,
+    signOutDevice: "Desconectar",
+    signOutOthers: "Desconectar outros dispositivos",
+    noOtherDevices: "Nenhum outro dispositivo está conectado.",
+    deleteTitle: "Excluir conta",
+    deleteSubtitle: "Apague sua conta e tudo o que está guardado no HomeStock.",
+    deleteWarningTitle: "Isso não pode ser desfeito",
+    deleteWarning:
+      "Sua conta, itens, compras, histórico, lista de compras e fotos serão apagados para sempre, e o HomeStock voltará à configuração inicial.",
+    exportFirst: "Quer guardar uma cópia? Baixe seus itens antes.",
+    downloadList: "Baixar lista",
+    deleteOpen: "Excluir minha conta",
+    deleteConfirmLabel: (username: string) => `Digite ${username} para confirmar`,
+    deletePassword: "Sua senha",
+    deleteButton: "Apagar tudo"
   },
   csv: {
     filename: "homestock-estoque.csv",

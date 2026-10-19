@@ -33,15 +33,18 @@ export default async function SettingsPage({
 
       <section className="settings-overview">
         <article className="card card-pad settings-section-card">
-          <div className="settings-action-row">
-            <h2 className="settings-section-title">{t.settings.account}</h2>
-            <div className="settings-account-summary">
-              <p>
-                <strong>{user.displayName}</strong>
-              </p>
-              <p className="muted">{t.settings.usernameLine(user.username)}</p>
+          <h2 className="settings-section-title">{t.settings.account}</h2>
+          <div className="settings-row-list">
+            <Link className="settings-link-card" href="/settings/account">
+              <div>
+                <h2>{user.displayName}</h2>
+                <p className="subtitle">
+                  {t.settings.usernameLine(user.username)} · {t.account.cardSubtitle}
+                </p>
+              </div>
+              <span className="settings-card-meta">{t.account.title}</span>
               <span className="settings-link-arrow" aria-hidden="true" />
-            </div>
+            </Link>
           </div>
         </article>
 

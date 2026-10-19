@@ -1,4 +1,5 @@
 import { loginAction } from "@/lib/actions";
+import { isAccountErrorCode } from "@/lib/account";
 import { redirectIfAuthenticated } from "@/lib/auth";
 import { getTranslator } from "@/lib/locale";
 
@@ -11,7 +12,8 @@ export default async function LoginPage({
 }) {
   await redirectIfAuthenticated();
   const params = await searchParams;
-  const { t, text } = await getTranslator();
+  const { t } = await getTranslator();
+  const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
     <main className="auth-page">
@@ -21,7 +23,7 @@ export default async function LoginPage({
           <h1 className="title">{t.auth.loginTitle}</h1>
           <p className="subtitle">{t.auth.loginSubtitle}</p>
         </div>
-        {params.error ? <p className="error">{text(params.error)}</p> : null}
+        {error ? <p className="error" role="alert">{error}</p> : null}
         <label className="field">
           <span className="label">{t.auth.username}</span>
           <input autoComplete="username" className="input" name="username" required />

@@ -137,6 +137,26 @@ export const migrations: Migration[] = [
     up(database) {
       database.exec("ALTER TABLE inventory_movements ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL");
     }
+  },
+  {
+    // Account security (WP8). Sessions gain display metadata for the "active sessions" list, and failed
+    // login attempts are throttled with counters stored in SQLite (see lib/account.ts). Existing sessions
+    // keep NULL metadata and are shown as an unknown device.
+    version: 3,
+    name: "account security",
+    up(database) {
+      database.exec(`
+        ALTER TABLE sessions ADD COLUMN user_agent TEXT;
+        ALTER TABLE sessions ADD COLUMN last_seen_at TEXT;
+
+        CREATE TABLE login_throttle (
+          key TEXT PRIMARY KEY,
+          failures INTEGER NOT NULL DEFAULT 0,
+          window_started_at INTEGER NOT NULL,
+          locked_until INTEGER
+        );
+      `);
+    }
   }
 ];
 

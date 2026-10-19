@@ -4,7 +4,7 @@
   const assert = require("node:assert/strict") as typeof import("node:assert/strict");
   const { describe, test } = require("node:test") as typeof import("node:test");
   const Database = require("better-sqlite3") as typeof import("better-sqlite3");
-  const { getSchemaVersion, LATEST_SCHEMA_VERSION, MigrationError, runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
+  const { getSchemaVersion, LATEST_SCHEMA_VERSION, MigrationError, migrations, runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
 
   function expect<T>(actual: T) {
     return { toBe: (expected: T) => assert.equal(actual, expected) };
@@ -231,6 +231,32 @@
       expect(userIds.length).toBe(2);
       expect(userIds[0]).toBe(null);
       expect(userIds[1]).toBe(null);
+      database.close();
+    });
+
+    test("account security migration keeps existing sessions and adds metadata and the login throttle table", () => {
+      const database = createPreVersioningDatabase();
+      runMigrations(database, migrations.filter((migration) => migration.name !== "account security").slice(0, 2));
+      expect(getSchemaVersion(database)).toBe(2);
+      expect(columnNames(database, "sessions").includes("user_agent")).toBe(false);
+
+      runMigrations(database);
+
+      expect(columnNames(database, "sessions").includes("user_agent")).toBe(true);
+      expect(columnNames(database, "sessions").includes("last_seen_at")).toBe(true);
+      const session = database.prepare("SELECT id, user_id as userId, user_agent as userAgent, last_seen_at as lastSeenAt FROM sessions").get() as {
+        id: string;
+        userId: number;
+        userAgent: string | null;
+        lastSeenAt: string | null;
+      };
+      expect(session.id).toBe("session-1");
+      expect(session.userId).toBe(1);
+      expect(session.userAgent).toBe(null);
+      expect(session.lastSeenAt).toBe(null);
+      expect(columnNames(database, "login_throttle").join(",")).toBe("key,failures,window_started_at,locked_until");
+      expect(count(database, "login_throttle")).toBe(0);
+      expect((database.prepare("PRAGMA foreign_key_check").all() as unknown[]).length).toBe(0);
       database.close();
     });
 
