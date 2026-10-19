@@ -32,6 +32,7 @@ The current app is a self-hosted, single-user MVP built with Next.js App Router 
 | 🗂️ Inventory management | Create household item types with brands and sizes (a usual choice, photos, and barcodes), quantities, targets, storage locations, notes, and images. |
 | 📊 Stock visibility | See low-stock items, below-target quantities, and recent movement from the dashboard. |
 | ➕ Quick adjustments | Add or consume stock with movement history recorded automatically. |
+| 🧮 Corrections and undo | See what you have per purchase, set exact amounts with a reason, mark stock finished, record thrown-away or expired stock, move stock between storage spots, and undo any change with a new entry (nothing is ever deleted). Item, brand, and stock detail edits show up in History too. |
 | 🧾 Purchase tracking | Log purchases into a chosen brand or size (or add a new one on the spot), create inventory batches, and keep a clean audit trail. |
 | 🛒 Shopping list | Combine automatic target-based suggestions with manual shopping items. |
 | 🖼️ Local image uploads | Validate, resize, convert to WebP, and store product images in `public/uploads`. |
@@ -71,6 +72,7 @@ Currently implemented:
 - ✅ Purchase entries
 - ✅ Shopping list workflow
 - ✅ Movement history
+- ✅ Stock per purchase ("What you have"), exact-amount corrections, finish/thrown away/expired, moving stock between spots, undo, and item/brand change history
 - ✅ CSV export
 - ✅ Local image uploads
 - ✅ Editable categories, subcategories, and storage locations

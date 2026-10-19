@@ -1,8 +1,11 @@
 import Image from "next/image";
 import { archiveItemAction, restoreItemAction, updateItemAction } from "@/lib/actions";
+import type { ItemBatch } from "@/lib/batches";
 import type { InventoryItemDetail, ProductVariant } from "@/lib/db";
+import type { HistoryEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 import { trackingUnits } from "@/lib/units";
+import { ItemBatches, RecentChanges } from "./ItemBatches";
 import { ProductVariants } from "./ProductVariants";
 
 type CategoryOption = {
@@ -22,7 +25,13 @@ export async function ItemDetails({
   categories,
   locations,
   variantNotice,
-  variantError
+  variantError,
+  batches,
+  finishedBatchCount,
+  showFinishedBatches,
+  batchNotice,
+  batchError,
+  recentChanges
 }: {
   item: InventoryItemDetail;
   variants: ProductVariant[];
@@ -30,6 +39,12 @@ export async function ItemDetails({
   locations: LocationOption[];
   variantNotice?: string;
   variantError?: string;
+  batches: ItemBatch[];
+  finishedBatchCount: number;
+  showFinishedBatches: boolean;
+  batchNotice?: string;
+  batchError?: string;
+  recentChanges: HistoryEntry[];
 }) {
   const { t, text, unitLabel, unitShort } = await getTranslator();
   const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
@@ -68,7 +83,19 @@ export async function ItemDetails({
         </div>
       </section>
 
+      <ItemBatches
+        batches={batches}
+        error={batchError}
+        finishedCount={finishedBatchCount}
+        item={item}
+        locations={locations}
+        notice={batchNotice}
+        showFinished={showFinishedBatches}
+      />
+
       <ProductVariants error={variantError} item={item} notice={variantNotice} variants={variants} />
+
+      <RecentChanges entries={recentChanges} item={item} />
 
       {item.isArchived ? (
         <section className="card card-pad item-lifecycle-card">

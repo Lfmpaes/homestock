@@ -183,6 +183,37 @@ export const migrations: Migration[] = [
         );
       `);
     }
+  },
+  {
+    // Batches and audit-safe corrections (WP3). Movements gain an operation id (rows written together, such as
+    // the two sides of a transfer, so they are shown and reversed as one) and a link to the movement they
+    // reverse; a partial unique index makes a second reversal of the same movement impossible. Non-stock
+    // changes (targets, minimums, product details, batch details) go to the separate `inventory_events`
+    // table, with the changed fields stored as JSON. Existing movements keep NULL operation and reversal links.
+    version: 5,
+    name: "operations, reversals, and audit events",
+    up(database) {
+      database.exec(`
+        ALTER TABLE inventory_movements ADD COLUMN operation_id TEXT;
+        ALTER TABLE inventory_movements ADD COLUMN reverses_movement_id INTEGER REFERENCES inventory_movements(id);
+
+        CREATE INDEX idx_inventory_movements_operation ON inventory_movements(operation_id) WHERE operation_id IS NOT NULL;
+        CREATE INDEX idx_inventory_movements_batch ON inventory_movements(batch_id);
+        CREATE UNIQUE INDEX idx_inventory_movements_reverses ON inventory_movements(reverses_movement_id) WHERE reverses_movement_id IS NOT NULL;
+
+        CREATE TABLE inventory_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+          item_type_id INTEGER NOT NULL REFERENCES item_types(id),
+          product_variant_id INTEGER REFERENCES product_variants(id),
+          batch_id INTEGER REFERENCES inventory_batches(id),
+          event_type TEXT NOT NULL,
+          details TEXT NOT NULL DEFAULT '{}',
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        CREATE INDEX idx_inventory_events_item ON inventory_events(item_type_id, id);
+      `);
+    }
   }
 ];
 

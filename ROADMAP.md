@@ -19,7 +19,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 
 - [x] Add item detail and edit workflows.
 - [x] Complete product-variant management, including preferred variants.
-- [ ] Add batch detail and correction workflows with audit-safe movements.
+- [x] Add batch detail and correction workflows with audit-safe movements.
 - [ ] Improve shopping-list editing, removal, and completion for manual items.
 - [ ] Add history filters and richer export options.
 - [ ] Complete expiration views, filters, and expired-item states.

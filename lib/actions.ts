@@ -16,6 +16,15 @@ import { clearSession, createSession, getClientKey, getSessionToken, requireUser
 import { toCsv } from "./csv";
 import { db, getInventoryItems, seedDefaults, type CategoryKey } from "./db";
 import { isLocale, localeCookieName } from "./i18n";
+import {
+  disposeBatchStock,
+  finishBatch,
+  reverseMovement,
+  reverseOperation,
+  setBatchQuantity,
+  transferBatchStock,
+  updateBatchDetails
+} from "./batches";
 import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
 import {
   archiveItemType,
@@ -104,6 +113,18 @@ function variantFieldsFrom(formData: FormData, prefix = ""): VariantFields {
     barcode: optionalText(formData, key("barcode")),
     notes: optionalText(formData, key("notes"))
   };
+}
+
+// Stock actions on the item page ("What you have") return there with their own notice or error.
+function batchDetailPath(formData: FormData, parameter: { name: "batchError" | "batchNotice"; value: string }) {
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const finished = text(formData, "showFinished") === "1" ? "&finished=1" : "";
+  return `/inventory/${itemTypeId}?${parameter.name}=${encodeURIComponent(parameter.value)}${finished}`;
+}
+
+function batchActionError(formData: FormData, error: unknown): never {
+  if (error instanceof InventoryMutationError) redirect(batchDetailPath(formData, { name: "batchError", value: error.message }));
+  throw error;
 }
 
 async function removeImageIfUnreferenced(imagePath: string | null) {
@@ -266,7 +287,7 @@ export async function createItemAction(formData: FormData) {
 }
 
 export async function updateItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
 
   const itemTypeId = numberValue(formData, "itemTypeId");
   if (!itemTypeId) redirect("/inventory");
@@ -311,7 +332,8 @@ export async function updateItemAction(formData: FormData) {
       minimumQuantity,
       defaultLocationId,
       notes,
-      imagePath
+      imagePath,
+      userId: user.id
     });
   } catch (error) {
     if (uploadedImagePath) await removeUploadedImage(uploadedImagePath).catch(() => undefined);
@@ -332,12 +354,12 @@ export async function updateItemAction(formData: FormData) {
 }
 
 export async function archiveItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   if (!itemTypeId) redirect("/inventory");
 
   try {
-    archiveItemType(db, itemTypeId);
+    archiveItemType(db, itemTypeId, user.id);
   } catch (error) {
     if (error instanceof ItemMutationError) itemActionError(itemTypeId, error.message);
     throw error;
@@ -348,12 +370,12 @@ export async function archiveItemAction(formData: FormData) {
 }
 
 export async function restoreItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   if (!itemTypeId) redirect("/inventory?archived=1");
 
   try {
-    restoreItemType(db, itemTypeId);
+    restoreItemType(db, itemTypeId, user.id);
   } catch (error) {
     if (error instanceof ItemMutationError) itemActionError(itemTypeId, error.message);
     throw error;
@@ -407,7 +429,8 @@ export async function addPurchaseAction(formData: FormData) {
           ? createVariant(db, {
               itemTypeId,
               ...variantFieldsFrom(formData, "new"),
-              preferred: text(formData, "newPreferred") === "yes"
+              preferred: text(formData, "newPreferred") === "yes",
+              userId: user.id
             }).id
           : productVariantId;
 
@@ -437,7 +460,7 @@ export async function addPurchaseAction(formData: FormData) {
 }
 
 export async function createVariantAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   if (!itemTypeId) redirect("/inventory");
 
@@ -453,7 +476,8 @@ export async function createVariantAction(formData: FormData) {
       itemTypeId,
       ...variantFieldsFrom(formData),
       imagePath,
-      preferred: text(formData, "preferred") === "yes"
+      preferred: text(formData, "preferred") === "yes",
+      userId: user.id
     });
   } catch (error) {
     if (imagePath) await removeUploadedImage(imagePath).catch(() => undefined);
@@ -466,7 +490,7 @@ export async function createVariantAction(formData: FormData) {
 }
 
 export async function updateVariantAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const variantId = numberValue(formData, "variantId");
   if (!itemTypeId) redirect("/inventory");
@@ -485,7 +509,8 @@ export async function updateVariantAction(formData: FormData) {
       itemTypeId,
       variantId,
       ...variantFieldsFrom(formData),
-      imagePath: uploadedImagePath ?? (removeImage ? null : undefined)
+      imagePath: uploadedImagePath ?? (removeImage ? null : undefined),
+      userId: user.id
     });
   } catch (error) {
     if (uploadedImagePath) await removeUploadedImage(uploadedImagePath).catch(() => undefined);
@@ -503,13 +528,13 @@ export async function updateVariantAction(formData: FormData) {
 }
 
 export async function setPreferredVariantAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const variantId = numberValue(formData, "variantId");
   if (!itemTypeId) redirect("/inventory");
 
   try {
-    setPreferredVariant(db, itemTypeId, variantId);
+    setPreferredVariant(db, itemTypeId, variantId, user.id);
   } catch (error) {
     if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
     throw error;
@@ -520,13 +545,13 @@ export async function setPreferredVariantAction(formData: FormData) {
 }
 
 export async function archiveVariantAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const variantId = numberValue(formData, "variantId");
   if (!itemTypeId) redirect("/inventory");
 
   try {
-    archiveVariant(db, itemTypeId, variantId);
+    archiveVariant(db, itemTypeId, variantId, user.id);
   } catch (error) {
     if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
     throw error;
@@ -537,13 +562,13 @@ export async function archiveVariantAction(formData: FormData) {
 }
 
 export async function restoreVariantAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const variantId = numberValue(formData, "variantId");
   if (!itemTypeId) redirect("/inventory");
 
   try {
-    restoreVariant(db, itemTypeId, variantId);
+    restoreVariant(db, itemTypeId, variantId, user.id);
   } catch (error) {
     if (error instanceof VariantMutationError) variantActionError(itemTypeId, error.message);
     throw error;
@@ -551,6 +576,129 @@ export async function restoreVariantAction(formData: FormData) {
 
   revalidateInventorySurfaces(itemTypeId);
   redirect(variantDetailPath(itemTypeId, { name: "variantNotice", value: "restored" }));
+}
+
+export async function setBatchQuantityAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    setBatchQuantity(db, {
+      batchId: numberValue(formData, "batchId"),
+      quantity: optionalNumberValue(formData, "quantity") ?? Number.NaN,
+      reason: optionalText(formData, "reason"),
+      userId: user.id
+    });
+  } catch (error) {
+    batchActionError(formData, error);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(batchDetailPath(formData, { name: "batchNotice", value: "amountSet" }));
+}
+
+export async function finishBatchAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    finishBatch(db, { batchId: numberValue(formData, "batchId"), reason: optionalText(formData, "reason"), userId: user.id });
+  } catch (error) {
+    batchActionError(formData, error);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(batchDetailPath(formData, { name: "batchNotice", value: "finished" }));
+}
+
+export async function disposeBatchAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+  const kind = text(formData, "kind") === "expired" ? "expired" : "discarded";
+
+  try {
+    disposeBatchStock(db, {
+      batchId: numberValue(formData, "batchId"),
+      quantity: optionalNumberValue(formData, "quantity") ?? Number.NaN,
+      kind,
+      reason: optionalText(formData, "reason"),
+      userId: user.id
+    });
+  } catch (error) {
+    batchActionError(formData, error);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(batchDetailPath(formData, { name: "batchNotice", value: kind }));
+}
+
+export async function transferBatchAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    transferBatchStock(db, {
+      batchId: numberValue(formData, "batchId"),
+      toLocationId: numberValue(formData, "toLocationId"),
+      quantity: optionalNumberValue(formData, "quantity") ?? Number.NaN,
+      userId: user.id
+    });
+  } catch (error) {
+    batchActionError(formData, error);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(batchDetailPath(formData, { name: "batchNotice", value: "moved" }));
+}
+
+export async function updateBatchDetailsAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  if (!itemTypeId) redirect("/inventory");
+
+  try {
+    updateBatchDetails(db, {
+      batchId: numberValue(formData, "batchId"),
+      purchaseDate: optionalText(formData, "purchaseDate"),
+      expirationDate: optionalText(formData, "expirationDate"),
+      unitPrice: optionalNumberValue(formData, "unitPrice"),
+      notes: optionalText(formData, "notes"),
+      userId: user.id
+    });
+  } catch (error) {
+    batchActionError(formData, error);
+  }
+
+  revalidateInventorySurfaces(itemTypeId);
+  redirect(batchDetailPath(formData, { name: "batchNotice", value: "detailsSaved" }));
+}
+
+// Undo from the history page (no itemTypeId) or the item page (itemTypeId set). Undoes one movement, or the
+// whole operation when the entry has an operation id.
+export async function reverseHistoryEntryAction(formData: FormData) {
+  const user = await requireUser();
+  const itemTypeId = numberValue(formData, "itemTypeId");
+  const operationId = text(formData, "operationId");
+  const movementId = numberValue(formData, "movementId");
+  const back = (name: "error" | "notice", value: string) =>
+    itemTypeId > 0
+      ? `/inventory/${itemTypeId}?${name === "error" ? "batchError" : "batchNotice"}=${encodeURIComponent(value)}`
+      : `/history?${name}=${encodeURIComponent(value)}`;
+
+  try {
+    if (operationId) reverseOperation(db, { operationId, userId: user.id });
+    else reverseMovement(db, { movementId, userId: user.id });
+  } catch (error) {
+    if (error instanceof InventoryMutationError) redirect(back("error", error.message));
+    throw error;
+  }
+
+  revalidateInventorySurfaces(itemTypeId > 0 ? itemTypeId : undefined);
+  redirect(back("notice", "undone"));
 }
 
 export async function addManualShoppingItemAction(formData: FormData) {

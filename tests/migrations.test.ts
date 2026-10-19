@@ -260,6 +260,48 @@
       database.close();
     });
 
+    test("version 5 adds operation and reversal links, one reversal per movement, and the events table", () => {
+      const database = createPreVersioningDatabase();
+      runMigrations(database, migrations.slice(0, 4));
+      expect(getSchemaVersion(database)).toBe(4);
+      expect(columnNames(database, "inventory_movements").includes("operation_id")).toBe(false);
+
+      runMigrations(database);
+
+      expect(columnNames(database, "inventory_movements").includes("operation_id")).toBe(true);
+      expect(columnNames(database, "inventory_movements").includes("reverses_movement_id")).toBe(true);
+      expect(columnNames(database, "inventory_events").join(",")).toBe(
+        "id,user_id,item_type_id,product_variant_id,batch_id,event_type,details,created_at"
+      );
+
+      // Existing movements are kept and have no operation or reversal link.
+      const movement = database
+        .prepare("SELECT movement_type as movementType, quantity_delta as delta, operation_id as operationId, reverses_movement_id as reverses FROM inventory_movements")
+        .get() as { movementType: string; delta: number; operationId: string | null; reverses: number | null };
+      expect(movement.movementType).toBe("purchase");
+      expect(movement.delta).toBe(3);
+      expect(movement.operationId).toBe(null);
+      expect(movement.reverses).toBe(null);
+      expect(count(database, "inventory_batches")).toBe(1);
+
+      // A movement can be reversed only once, and many movements may have no reversal link.
+      const insertReversal = database.prepare(
+        `INSERT INTO inventory_movements (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reverses_movement_id)
+         VALUES (1, 1, 'reversal', -3, 3, 0, 1)`
+      );
+      insertReversal.run();
+      assert.throws(() => insertReversal.run());
+      database.exec(
+        `INSERT INTO inventory_movements (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after)
+         VALUES (1, 1, 'correction', 1, 0, 1), (1, 1, 'correction', 1, 1, 2)`
+      );
+
+      database.exec(`INSERT INTO inventory_events (user_id, item_type_id, event_type, details) VALUES (1, 1, 'item_updated', '{}')`);
+      expect(count(database, "inventory_events")).toBe(1);
+      expect((database.prepare("PRAGMA foreign_key_check").all() as unknown[]).length).toBe(0);
+      database.close();
+    });
+
     test("running migrations again is a no-op", () => {
       const database = createPreVersioningDatabase();
       runMigrations(database);

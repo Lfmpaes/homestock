@@ -1,6 +1,16 @@
+import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
 
 export class InventoryMutationError extends Error {}
+
+// Quantities are REAL columns. Whole packages are exact, but fractional sums drift (0.1 + 0.2), so every
+// quantity that is stored or compared is rounded to this many decimals first (see docs/agents/domain.md).
+export const QUANTITY_DECIMALS = 3;
+
+export function roundQuantity(value: number) {
+  const factor = 10 ** QUANTITY_DECIMALS;
+  return Math.round((value + Number.EPSILON) * factor) / factor;
+}
 
 type StockAdjustment = {
   itemTypeId: number;
@@ -86,7 +96,7 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
     const item = itemStock(database, adjustment.itemTypeId);
     if (!item) throw new InventoryMutationError("Item not found.");
 
-    const before = item.quantity;
+    const before = roundQuantity(item.quantity);
 
     if (adjustment.delta > 0) {
       const productVariantId = preferredVariantId(database, adjustment.itemTypeId);
@@ -96,7 +106,7 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
         .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity, notes) VALUES (?, ?, ?, ?)")
         .run(productVariantId, item.defaultLocationId, adjustment.delta, adjustment.reason);
       const batchId = Number(batch.lastInsertRowid);
-      const after = before + adjustment.delta;
+      const after = roundQuantity(before + adjustment.delta);
 
       database
         .prepare(
@@ -123,6 +133,8 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
       )
       .all(adjustment.itemTypeId) as BatchAllocation[];
 
+    // One operation id ties together the rows of a consumption that spans batches, so they can be undone as one.
+    const operationId = randomUUID();
     let remaining = requested;
     let runningQuantity = before;
     const allocations: BatchAllocation[] = [];
@@ -130,21 +142,21 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
     for (const batch of batches) {
       if (remaining <= 0) break;
       const consumed = Math.min(batch.quantity, remaining);
-      const after = runningQuantity - consumed;
+      const after = roundQuantity(runningQuantity - consumed);
 
       database
-        .prepare("UPDATE inventory_batches SET quantity = quantity - ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-        .run(consumed, batch.batchId);
+        .prepare("UPDATE inventory_batches SET quantity = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+        .run(roundQuantity(batch.quantity - consumed), batch.batchId);
       database
         .prepare(
           `INSERT INTO inventory_movements
-            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
-           VALUES (?, ?, 'quick_consume', ?, ?, ?, ?, ?)`
+            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id, operation_id)
+           VALUES (?, ?, 'quick_consume', ?, ?, ?, ?, ?, ?)`
         )
-        .run(batch.productVariantId, batch.batchId, -consumed, runningQuantity, after, adjustment.reason, adjustment.userId);
+        .run(batch.productVariantId, batch.batchId, -consumed, runningQuantity, after, adjustment.reason, adjustment.userId, operationId);
 
       allocations.push({ ...batch, quantity: consumed });
-      remaining -= consumed;
+      remaining = roundQuantity(remaining - consumed);
       runningQuantity = after;
     }
 
@@ -198,7 +210,7 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
         purchase.notes ?? null
       );
     const batchId = Number(batch.lastInsertRowid);
-    const after = item.quantity + purchase.quantity;
+    const after = roundQuantity(item.quantity + purchase.quantity);
 
     database
       .prepare(
@@ -206,7 +218,7 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
           (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(productVariantId, batchId, purchase.movementType, purchase.quantity, item.quantity, after, purchase.reason, purchase.userId);
+      .run(productVariantId, batchId, purchase.movementType, purchase.quantity, roundQuantity(item.quantity), after, purchase.reason, purchase.userId);
 
     if (purchase.shoppingListItemId && purchase.shoppingListItemId > 0) {
       database
@@ -218,7 +230,7 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
         .run(purchase.shoppingListItemId, purchase.itemTypeId);
     }
 
-    return { before: item.quantity, after, batchId, productVariantId, locationId };
+    return { before: roundQuantity(item.quantity), after, batchId, productVariantId, locationId };
   })();
 }
 

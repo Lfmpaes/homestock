@@ -29,6 +29,7 @@
   function resetInventory() {
     db.exec(`
       DELETE FROM inventory_movements;
+      DELETE FROM inventory_events;
       DELETE FROM shopping_list_items;
       DELETE FROM inventory_batches;
       DELETE FROM product_variants;
@@ -42,7 +43,7 @@
   }
 
   function newVariant(itemTypeId: number, brand: string, extra: Partial<typeof noFields> & { preferred?: boolean; imagePath?: string | null } = {}) {
-    return createVariant(db, { ...noFields, itemTypeId, brand, ...extra }).id;
+    return createVariant(db, { ...noFields, userId: 1, itemTypeId, brand, ...extra }).id;
   }
 
   function buy(itemTypeId: number, quantity: number, productVariantId?: number) {
@@ -100,9 +101,9 @@
       const second = newVariant(itemTypeId, "Italac");
       const otherPreferred = newVariant(otherItemId, "Tio Joao");
 
-      setPreferredVariant(db, itemTypeId, second);
+      setPreferredVariant(db, itemTypeId, second, 1);
       expect(preferredIds(itemTypeId).join()).toBe(String(second));
-      setPreferredVariant(db, itemTypeId, first);
+      setPreferredVariant(db, itemTypeId, first, 1);
       expect(preferredIds(itemTypeId).join()).toBe(String(first));
       // Preferences are per item type.
       expect(preferredIds(otherItemId).join()).toBe(String(otherPreferred));
@@ -153,7 +154,7 @@
       newVariant(itemTypeId, "Piracanjuba");
       const archived = newVariant(itemTypeId, "Italac");
       const foreign = newVariant(otherItemId, "Tio Joao");
-      archiveVariant(db, itemTypeId, archived);
+      archiveVariant(db, itemTypeId, archived, 1);
 
       expect(errorMessage(() => buy(itemTypeId, 1, archived))).toBe("Choose an active brand or version for this item.");
       expect(errorMessage(() => buy(itemTypeId, 1, foreign))).toBe("Choose an active brand or version for this item.");
@@ -167,7 +168,7 @@
 
       const purchaseWithNewVariant = (quantity: number) =>
         db.transaction(() => {
-          const id = createVariant(db, { ...noFields, itemTypeId, brand: "Italac", variantName: "Lactose free", preferred: true }).id;
+          const id = createVariant(db, { ...noFields, userId: 1, itemTypeId, brand: "Italac", variantName: "Lactose free", preferred: true }).id;
           return buy(itemTypeId, quantity, id);
         })();
 
@@ -186,7 +187,7 @@
       const second = newVariant(itemTypeId, "Italac");
       buy(itemTypeId, 3, second);
 
-      expect(errorMessage(() => archiveVariant(db, itemTypeId, second))).toBe("Use up the stock of this brand or version before archiving it.");
+      expect(errorMessage(() => archiveVariant(db, itemTypeId, second, 1))).toBe("Use up the stock of this brand or version before archiving it.");
       expect((db.prepare("SELECT is_archived as archived FROM product_variants WHERE id = ?").get(second) as { archived: number }).archived).toBe(0);
       expect(activeStock(itemTypeId)).toBe(3);
     });
@@ -200,7 +201,7 @@
       adjustItemStock(db, { itemTypeId, delta: -2, reason: "Used at home", userId: 1 });
       expect(activeStock(itemTypeId)).toBe(0);
 
-      archiveVariant(db, itemTypeId, second);
+      archiveVariant(db, itemTypeId, second, 1);
 
       const history = db
         .prepare(
@@ -226,7 +227,7 @@
       const itemTypeId = createItem();
       const only = newVariant(itemTypeId, "Piracanjuba");
 
-      expect(errorMessage(() => archiveVariant(db, itemTypeId, only))).toBe("Keep at least one active brand or version for this item.");
+      expect(errorMessage(() => archiveVariant(db, itemTypeId, only, 1))).toBe("Keep at least one active brand or version for this item.");
       expect(preferredIds(itemTypeId).join()).toBe(String(only));
     });
 
@@ -237,12 +238,12 @@
       const second = newVariant(itemTypeId, "Italac");
       const third = newVariant(itemTypeId, "Parmalat", { preferred: true });
 
-      const result = archiveVariant(db, itemTypeId, third);
+      const result = archiveVariant(db, itemTypeId, third, 1);
 
       expect(result.newPreferredId).toBe(first);
       expect(preferredIds(itemTypeId).join()).toBe(String(first));
       // Archiving a non-preferred variant leaves the preference alone.
-      archiveVariant(db, itemTypeId, second);
+      archiveVariant(db, itemTypeId, second, 1);
       expect(preferredIds(itemTypeId).join()).toBe(String(first));
     });
 
@@ -251,9 +252,9 @@
       const itemTypeId = createItem();
       const first = newVariant(itemTypeId, "Piracanjuba");
       const second = newVariant(itemTypeId, "Italac");
-      archiveVariant(db, itemTypeId, second);
+      archiveVariant(db, itemTypeId, second, 1);
 
-      restoreVariant(db, itemTypeId, second);
+      restoreVariant(db, itemTypeId, second, 1);
 
       expect((db.prepare("SELECT is_archived as archived, preferred FROM product_variants WHERE id = ?").get(second) as { archived: number }).archived).toBe(0);
       expect(preferredIds(itemTypeId).join()).toBe(String(first));
@@ -265,12 +266,12 @@
       const itemTypeId = createItem();
       newVariant(itemTypeId, "Piracanjuba");
       const second = newVariant(itemTypeId, "Italac");
-      archiveVariant(db, itemTypeId, second);
+      archiveVariant(db, itemTypeId, second, 1);
 
-      expect(errorMessage(() => updateVariant(db, { ...noFields, itemTypeId, variantId: second, brand: "Other" }))).toBe(
+      expect(errorMessage(() => updateVariant(db, { ...noFields, userId: 1, itemTypeId, variantId: second, brand: "Other" }))).toBe(
         "Restore this brand or version before editing it."
       );
-      expect(errorMessage(() => setPreferredVariant(db, itemTypeId, second))).toBe(
+      expect(errorMessage(() => setPreferredVariant(db, itemTypeId, second, 1))).toBe(
         "Restore this brand or version before making it the usual choice."
       );
     });
@@ -282,24 +283,25 @@
       newVariant(itemTypeId, "Piracanjuba");
       const foreign = newVariant(otherItemId, "Tio Joao");
 
-      expect(errorMessage(() => archiveVariant(db, itemTypeId, foreign))).toBe("Brand or version not found.");
-      expect(errorMessage(() => setPreferredVariant(db, itemTypeId, foreign))).toBe("Brand or version not found.");
+      expect(errorMessage(() => archiveVariant(db, itemTypeId, foreign, 1))).toBe("Brand or version not found.");
+      expect(errorMessage(() => setPreferredVariant(db, itemTypeId, foreign, 1))).toBe("Brand or version not found.");
     });
 
     test("details are validated and the name falls back to the item name", () => {
       resetInventory();
       const itemTypeId = createItem("Milk");
 
-      expect(errorMessage(() => createVariant(db, { ...noFields, itemTypeId }))).toBe("Add a brand, name, version, or size.");
-      expect(errorMessage(() => createVariant(db, { ...noFields, itemTypeId, brand: "x".repeat(121) }))).toBe(
+      expect(errorMessage(() => createVariant(db, { ...noFields, userId: 1, itemTypeId }))).toBe("Add a brand, name, version, or size.");
+      expect(errorMessage(() => createVariant(db, { ...noFields, userId: 1, itemTypeId, brand: "x".repeat(121) }))).toBe(
         "Names and sizes must be 120 characters or fewer."
       );
-      expect(errorMessage(() => createVariant(db, { ...noFields, itemTypeId, brand: "A", barcode: "1".repeat(65) }))).toBe(
+      expect(errorMessage(() => createVariant(db, { ...noFields, userId: 1, itemTypeId, brand: "A", barcode: "1".repeat(65) }))).toBe(
         "Barcode must be 64 characters or fewer."
       );
 
       const id = createVariant(db, {
         ...noFields,
+        userId: 1,
         itemTypeId,
         variantName: "  Whole  ",
         packageSize: "1",
@@ -326,15 +328,15 @@
       const variantId = newVariant(itemTypeId, "Piracanjuba", { imagePath: "/uploads/shared.webp" });
       buy(itemTypeId, 2, variantId);
 
-      const replaced = updateVariant(db, { ...noFields, itemTypeId, variantId, brand: "Piracanjuba", variantName: "Whole", imagePath: "/uploads/new.webp" });
+      const replaced = updateVariant(db, { ...noFields, userId: 1, itemTypeId, variantId, brand: "Piracanjuba", variantName: "Whole", imagePath: "/uploads/new.webp" });
       expect(replaced.previousImagePath).toBe("/uploads/shared.webp");
       // The item still uses the shared file, so it must not be deleted.
       expect(countImageReferences(db, "/uploads/shared.webp")).toBe(1);
       expect(countImageReferences(db, "/uploads/new.webp")).toBe(1);
 
-      const kept = updateVariant(db, { ...noFields, itemTypeId, variantId, brand: "Piracanjuba" });
+      const kept = updateVariant(db, { ...noFields, userId: 1, itemTypeId, variantId, brand: "Piracanjuba" });
       expect(kept.imagePath).toBe("/uploads/new.webp");
-      const removed = updateVariant(db, { ...noFields, itemTypeId, variantId, brand: "Piracanjuba", imagePath: null });
+      const removed = updateVariant(db, { ...noFields, userId: 1, itemTypeId, variantId, brand: "Piracanjuba", imagePath: null });
       expect(removed.previousImagePath).toBe("/uploads/new.webp");
       expect(countImageReferences(db, "/uploads/new.webp")).toBe(0);
       expect(activeStock(itemTypeId)).toBe(2);

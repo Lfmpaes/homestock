@@ -44,6 +44,7 @@ HomeStock follows the "Organized Living" / "Mindful Utility" direction from `des
 - Settings should feel like everyday product preferences, not an admin console, unless the task specifically asks for an admin surface.
 - Translate stored technical values at the display boundary instead of showing raw internal strings to users.
 - Product variants are "Brands & sizes" (section and stat), and one entry is a "brand or version" (`pt-BR`: "Marcas e tamanhos" and "marca ou versão"). The version field is "Flavor, scent, or version"; the preferred one is "Usually buy" / "Set as usual" (`pt-BR`: "Compra habitual"). Use these terms consistently; do not show "variant" to users.
+- Batches are "What you have" (`pt-BR`: "O que você tem"); a stock change is shown as a household action: "Corrected amount", "Finished", "Thrown away", "Expired", "Moved", and a reversal as "Undone" with an "Undo" button. Do not show "batch", "movement", or "reversal" to users.
 
 ## Languages
 

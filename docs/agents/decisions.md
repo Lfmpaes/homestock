@@ -25,11 +25,12 @@ The original agent guidance was created without direct access to earlier chats. 
 v1.0 scope and work order live in `docs/agents/v1.md`. These defaults let agents keep working without blocking. Each one stays open until the user confirms or changes it; when that happens, move it to "Living Decisions" and update the affected work package.
 
 - Scope: v1.0 is single-user. Movements still record `user_id` so that future households don't need a lossy migration.
-- History corrections: reversal movements only. Original movements are never edited or deleted.
+- History corrections: reversal movements only. Original movements are never edited or deleted. Reversals are not reversible (record the change again), and a reversal reason is optional.
+- Non-stock history: product, target, minimum, and batch detail changes go to the `inventory_events` table, not to movement types. Batch location changes only happen through transfers.
 - Expired stock: still counts as available stock (PRD §11) and is flagged as expired until the user records consumption, disposal, or correction.
 - Shopping lists: one active list. Automatic suggestions are computed from targets and shown alongside manual items; only per-suggestion state (such as hidden) is stored as `source = 'auto'` rows.
-- Quantities: whole packages remain the default. Fractional quantities for weight and volume units are post-v1.0 unless WP3 shows they are already safe.
-- Correction reasons: required for manual corrections until WP10 adds the preference.
+- Quantities: whole packages remain the default. WP3 assessed REAL storage: safe for whole numbers; fractional values need rounding at the write boundary (done in `lib/batches.ts`/`lib/inventory.ts`, 3 decimals) but fractional UI and shopping math stay post-v1.0 (see `domain.md`).
+- Correction reasons: required for exact-amount corrections until WP10 adds the preference; optional notes for finish, thrown away/expired, and undo.
 - Expiration alert window: 7 days until WP10 adds the preference.
 - Images: one image per item type and one per variant. Batches have no images.
 - Targets: per item type only, with no brand-specific targets.

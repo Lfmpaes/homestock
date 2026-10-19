@@ -150,7 +150,7 @@ This checklist reflects the current repository implementation, not only the broa
 ## Partially Implemented
 
 - [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Choosing a variant when confirming a shopping-list purchase is WP5.
-- [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
+- [x] Inventory batches are listed on the item detail page ("What you have") with details editing, exact-amount corrections, finish, discard/expired, transfers, and undo.
 - [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
 - [~] Barcode is a manual text field on each variant; lookup/search arrives in WP6 and scanning is post-v1.0.
@@ -202,15 +202,17 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Stock and Batch Management
 
-- [ ] Batch detail view.
-- [ ] Edit batch quantity, location, purchase date, expiration date, unit price, and notes.
-- [ ] Manual correction workflow with explicit correction reason.
-- [ ] Mark a batch/package as finished.
-- [ ] Move stock between locations.
-- [ ] Support richer quantity adjustments than fixed `+1` and `-1`.
-- [ ] Optional fractional quantity support, if future scope requires it.
-- [ ] Reversal movements or adjustment audit behavior for corrections.
-- [ ] Prevent or warn on inconsistent batch totals after edits.
+- [x] Batch detail view ("What you have" on the item detail page, with a "show finished" toggle).
+- [x] Edit batch purchase date, expiration date, unit price, and notes. Quantity changes only through movements and the storage spot only through transfers; detail edits are recorded as audit events.
+- [x] Manual correction workflow with explicit correction reason (`correction` movement).
+- [x] Mark a batch/package as finished (`finished` movement).
+- [x] Move stock between locations (`transfer_out` + `transfer_in` under one operation id).
+- [x] Record thrown-away and expired stock as distinct movement types.
+- [~] Support richer quantity adjustments than fixed `+1` and `-1`: exact amounts, finish, disposal, and transfers exist; free-form add/consume amounts on the inventory cards do not.
+- [~] Optional fractional quantity support: REAL storage assessed, domain code rounds to 3 decimals and accepts fractional input; the UI stays whole packages (post-v1.0).
+- [x] Reversal movements for corrections (`reversal` movements linked to the original and grouped by operation; no edits or deletes of originals).
+- [x] Prevent inconsistent batch totals: every quantity change writes a movement with item-level before/after in one transaction, and undo is refused when it would go below zero.
+- [x] Record item, target, minimum, and brand/version changes in history (`inventory_events`).
 
 ### Expiration and Waste Reduction
 
@@ -275,7 +277,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [~] Database-backed tests cover stock aggregation across variants, variant archive/restore, preferred-variant uniqueness, and purchases into a chosen variant, but not the full item-creation action.
 - [x] Database-backed tests cover item detail updates, archive/restore behavior, and stock/history preservation.
 - [x] Automated tests for transactional quick adjustments across variants and negative-stock prevention.
-- [~] Automated tests cover quick-adjustment, purchase, and shopping-confirmation movement creation, but not every movement-producing workflow.
+- [~] Automated tests cover quick-adjustment, purchase, shopping-confirmation, correction, finish, disposal, transfer, and reversal movements (`tests/batches.test.ts`), but not the full item-creation action.
 - [~] Automated tests cover tracked manual-item quantities, purchase confirmation, and automatic-suggestion replay prevention; suggestion generation, hide/restore, editing, removal, and free-form completion remain uncovered.
 - [~] Automated tests cover image processing (resize, orientation, metadata stripping); file type and size validation remain uncovered.
 - [x] Automated tests for CSV escaping and formula neutralization; the export route itself is checked in the browser.

@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { diffChanges, recordInventoryEvent } from "./events.ts";
 
 // Product variants are the brands, flavors, and package sizes bought for one item type. The UI calls them
 // "brands & sizes". Rules (see docs/agents/domain.md):
@@ -23,6 +24,8 @@ export type VariantFields = {
 
 export type CreateVariantInput = VariantFields & {
   itemTypeId: number;
+  // User responsible for the change, recorded in the audit trail; null for system writes.
+  userId: number | null;
   imagePath?: string | null;
   // Make this the preferred variant. The first active variant of an item is always preferred.
   preferred?: boolean;
@@ -31,6 +34,7 @@ export type CreateVariantInput = VariantFields & {
 export type UpdateVariantInput = VariantFields & {
   itemTypeId: number;
   variantId: number;
+  userId: number | null;
   // undefined keeps the current image, null removes it.
   imagePath?: string | null;
 };
@@ -38,6 +42,13 @@ export type UpdateVariantInput = VariantFields & {
 type VariantState = {
   id: number;
   itemTypeId: number;
+  brand: string | null;
+  commercialName: string;
+  variantName: string | null;
+  packageSize: string | null;
+  packageUnit: string | null;
+  barcode: string | null;
+  notes: string | null;
   imagePath: string | null;
   preferred: number;
   isArchived: number;
@@ -79,7 +90,9 @@ function requireEditableItem(database: Database.Database, itemTypeId: number) {
 function getVariantState(database: Database.Database, itemTypeId: number, variantId: number) {
   const variant = database
     .prepare(
-      `SELECT id, item_type_id as itemTypeId, image_path as imagePath, preferred, is_archived as isArchived
+      `SELECT id, item_type_id as itemTypeId, brand, commercial_name as commercialName, variant_name as variantName,
+              package_size as packageSize, package_unit as packageUnit, barcode, notes,
+              image_path as imagePath, preferred, is_archived as isArchived
        FROM product_variants
        WHERE id = ? AND item_type_id = ?`
     )
@@ -120,6 +133,10 @@ function cleanFields(fields: VariantFields, itemName: string) {
   return { ...cleaned, commercialName: cleaned.commercialName ?? itemName };
 }
 
+function storedNames(variant: VariantState) {
+  return { brand: variant.brand, commercialName: variant.commercialName, variantName: variant.variantName };
+}
+
 function clearPreferred(database: Database.Database, itemTypeId: number) {
   database.prepare("UPDATE product_variants SET preferred = 0 WHERE item_type_id = ? AND preferred = 1").run(itemTypeId);
 }
@@ -154,7 +171,16 @@ export function createVariant(database: Database.Database, input: CreateVariantI
         fields.notes
       );
 
-    return { id: Number(result.lastInsertRowid), preferred };
+    const id = Number(result.lastInsertRowid);
+    recordInventoryEvent(database, {
+      userId: input.userId,
+      itemTypeId: input.itemTypeId,
+      productVariantId: id,
+      eventType: "variant_created",
+      details: { subject: variantDisplayName(fields) }
+    });
+
+    return { id, preferred };
   })();
 }
 
@@ -192,11 +218,31 @@ export function updateVariant(database: Database.Database, input: UpdateVariantI
         input.variantId
       );
 
+    const changes = diffChanges({
+      brand: { from: current.brand, to: fields.brand },
+      name: { from: current.commercialName, to: fields.commercialName },
+      version: { from: current.variantName, to: fields.variantName },
+      packageSize: { from: current.packageSize, to: fields.packageSize },
+      packageUnit: { from: current.packageUnit, to: fields.packageUnit },
+      barcode: { from: current.barcode, to: fields.barcode },
+      notes: { from: current.notes, to: fields.notes },
+      image: { from: current.imagePath, to: imagePath }
+    });
+    if (changes.length > 0) {
+      recordInventoryEvent(database, {
+        userId: input.userId,
+        itemTypeId: input.itemTypeId,
+        productVariantId: input.variantId,
+        eventType: "variant_updated",
+        details: { subject: variantDisplayName(fields), changes }
+      });
+    }
+
     return { previousImagePath: current.imagePath, imagePath };
   })();
 }
 
-export function setPreferredVariant(database: Database.Database, itemTypeId: number, variantId: number) {
+export function setPreferredVariant(database: Database.Database, itemTypeId: number, variantId: number, userId: number | null) {
   return database.transaction(() => {
     requireEditableItem(database, itemTypeId);
     const variant = getVariantState(database, itemTypeId, variantId);
@@ -205,6 +251,13 @@ export function setPreferredVariant(database: Database.Database, itemTypeId: num
     if (!variant.preferred) {
       clearPreferred(database, itemTypeId);
       database.prepare("UPDATE product_variants SET preferred = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(variantId);
+      recordInventoryEvent(database, {
+        userId,
+        itemTypeId,
+        productVariantId: variantId,
+        eventType: "variant_preferred",
+        details: { subject: variantDisplayName(storedNames(variant)) }
+      });
     }
     return { changed: !variant.preferred };
   })();
@@ -212,7 +265,7 @@ export function setPreferredVariant(database: Database.Database, itemTypeId: num
 
 // Archiving is refused while the variant holds stock, so item totals never change by archiving. If the
 // archived variant was preferred, the preference moves to the oldest remaining active variant.
-export function archiveVariant(database: Database.Database, itemTypeId: number, variantId: number) {
+export function archiveVariant(database: Database.Database, itemTypeId: number, variantId: number, userId: number | null) {
   return database.transaction(() => {
     requireEditableItem(database, itemTypeId);
     const variant = getVariantState(database, itemTypeId, variantId);
@@ -231,17 +284,31 @@ export function archiveVariant(database: Database.Database, itemTypeId: number, 
     if (!successor) throw new VariantMutationError("Keep at least one active brand or version for this item.");
 
     database.prepare("UPDATE product_variants SET is_archived = 1, preferred = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(variantId);
+    recordInventoryEvent(database, {
+      userId,
+      itemTypeId,
+      productVariantId: variantId,
+      eventType: "variant_archived",
+      details: { subject: variantDisplayName(storedNames(variant)) }
+    });
     let newPreferredId: number | null = null;
     if (variant.preferred) {
       database.prepare("UPDATE product_variants SET preferred = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(successor.id);
       newPreferredId = successor.id;
+      recordInventoryEvent(database, {
+        userId,
+        itemTypeId,
+        productVariantId: successor.id,
+        eventType: "variant_preferred",
+        details: { subject: variantDisplayName(storedNames(getVariantState(database, itemTypeId, successor.id))), automatic: true }
+      });
     }
     return { changed: true, newPreferredId };
   })();
 }
 
 // A restored variant is never preferred, unless the item has no preferred variant at the moment.
-export function restoreVariant(database: Database.Database, itemTypeId: number, variantId: number) {
+export function restoreVariant(database: Database.Database, itemTypeId: number, variantId: number, userId: number | null) {
   return database.transaction(() => {
     requireEditableItem(database, itemTypeId);
     const variant = getVariantState(database, itemTypeId, variantId);
@@ -253,6 +320,13 @@ export function restoreVariant(database: Database.Database, itemTypeId: number, 
     database
       .prepare("UPDATE product_variants SET is_archived = 0, preferred = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
       .run(hasPreferred ? 0 : 1, variantId);
+    recordInventoryEvent(database, {
+      userId,
+      itemTypeId,
+      productVariantId: variantId,
+      eventType: "variant_restored",
+      details: { subject: variantDisplayName(storedNames(variant)) }
+    });
     return { changed: true };
   })();
 }

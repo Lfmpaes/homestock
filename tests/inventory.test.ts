@@ -5,6 +5,7 @@ const path = require("path") as typeof import("path");
 const { describe, test } = require("node:test") as typeof import("node:test");
 const Database = require("better-sqlite3") as typeof import("better-sqlite3");
 const { addItemStock, adjustItemStock, getOpenShoppingListRows, InventoryMutationError } = require("../lib/inventory.ts") as typeof import("../lib/inventory");
+const schemaMigrations = require("../lib/migrations.ts") as typeof import("../lib/migrations");
 const { archiveItemType, countImageReferences, ItemMutationError, restoreItemType, updateItemType } = require("../lib/items.ts") as typeof import("../lib/items");
 
 function expect<T>(actual: T) {
@@ -16,79 +17,10 @@ process.env.DATABASE_PATH = path.join(databaseDirectory, "homestock.db");
 
 const db = new Database(process.env.DATABASE_PATH);
 db.pragma("foreign_keys = ON");
+// The real schema, built by the real migrations, so new columns and tables are exercised too.
+schemaMigrations.runMigrations(db);
 db.exec(`
-  CREATE TABLE users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    display_name TEXT NOT NULL
-  );
-  CREATE TABLE categories (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    parent_category_id INTEGER,
-    is_archived INTEGER NOT NULL DEFAULT 0
-  );
-  CREATE TABLE storage_locations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    is_archived INTEGER NOT NULL DEFAULT 0
-  );
-  CREATE TABLE item_types (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER NOT NULL REFERENCES categories(id),
-    name TEXT NOT NULL,
-    control_unit TEXT NOT NULL DEFAULT 'unit',
-    target_quantity REAL,
-    minimum_quantity REAL,
-    default_location_id INTEGER REFERENCES storage_locations(id),
-    image_path TEXT,
-    notes TEXT,
-    is_archived INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-  CREATE TABLE product_variants (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    item_type_id INTEGER NOT NULL REFERENCES item_types(id),
-    commercial_name TEXT NOT NULL,
-    image_path TEXT,
-    preferred INTEGER NOT NULL DEFAULT 0,
-    is_archived INTEGER NOT NULL DEFAULT 0
-  );
-  CREATE TABLE inventory_batches (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    product_variant_id INTEGER NOT NULL REFERENCES product_variants(id),
-    location_id INTEGER REFERENCES storage_locations(id),
-    quantity REAL NOT NULL DEFAULT 0 CHECK (quantity >= 0),
-    purchase_date TEXT,
-    expiration_date TEXT,
-    unit_price REAL,
-    notes TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-  CREATE TABLE inventory_movements (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    product_variant_id INTEGER NOT NULL REFERENCES product_variants(id),
-    batch_id INTEGER REFERENCES inventory_batches(id),
-    movement_type TEXT NOT NULL,
-    quantity_delta REAL NOT NULL,
-    quantity_before REAL NOT NULL,
-    quantity_after REAL NOT NULL,
-    reason TEXT,
-    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-  CREATE TABLE shopping_list_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    item_type_id INTEGER REFERENCES item_types(id),
-    source TEXT NOT NULL,
-    requested_quantity REAL NOT NULL DEFAULT 1,
-    status TEXT NOT NULL DEFAULT 'open',
-    notes TEXT,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );
-  INSERT INTO users (display_name) VALUES ('Test User');
+  INSERT INTO users (username, display_name, password_hash) VALUES ('tester', 'Test User', 'x');
   INSERT INTO categories (name) VALUES ('Food');
   INSERT INTO storage_locations (name) VALUES ('Pantry');
 `);
@@ -106,6 +38,7 @@ type FixtureOptions = {
 function resetInventory() {
   db.exec(`
     DELETE FROM inventory_movements;
+    DELETE FROM inventory_events;
     DELETE FROM shopping_list_items;
     DELETE FROM inventory_batches;
     DELETE FROM product_variants;
@@ -305,7 +238,7 @@ describe("responsible user on movements", () => {
     resetInventory();
     const { itemTypeId } = createItem();
     createVariant(itemTypeId, true);
-    const temporaryUser = Number(db.prepare("INSERT INTO users (display_name) VALUES ('Temporary')").run().lastInsertRowid);
+    const temporaryUser = Number(db.prepare("INSERT INTO users (username, display_name, password_hash) VALUES ('temporary', 'Temporary', 'x')").run().lastInsertRowid);
 
     adjustItemStock(db, { itemTypeId, delta: 1, reason: "Added by hand", userId: temporaryUser });
     db.prepare("DELETE FROM users WHERE id = ?").run(temporaryUser);
@@ -457,7 +390,8 @@ describe("item detail mutations", () => {
       minimumQuantity: 2,
       defaultLocationId,
       notes: "Buy weekly",
-      imagePath: "/uploads/new.webp"
+      imagePath: "/uploads/new.webp",
+      userId: 1
     });
     const item = db
       .prepare(
@@ -498,12 +432,12 @@ describe("item detail mutations", () => {
        VALUES (?, ?, 'initial_stock', 3, 0, 3, 'Starting amount')`
     ).run(variantId, batchId);
 
-    archiveItemType(db, itemTypeId);
+    archiveItemType(db, itemTypeId, 1);
     expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(1);
     expect(totalStock(itemTypeId)).toBe(3);
     expect((db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as { count: number }).count).toBe(1);
 
-    restoreItemType(db, itemTypeId);
+    restoreItemType(db, itemTypeId, 1);
     expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(0);
     expect(totalStock(itemTypeId)).toBe(3);
   });
@@ -511,12 +445,12 @@ describe("item detail mutations", () => {
   test("prevents restoring an item into an archived category", () => {
     resetInventory();
     const { itemTypeId } = createItem();
-    archiveItemType(db, itemTypeId);
+    archiveItemType(db, itemTypeId, 1);
     db.prepare("UPDATE categories SET is_archived = 1").run();
     let message = "";
 
     try {
-      restoreItemType(db, itemTypeId);
+      restoreItemType(db, itemTypeId, 1);
     } catch (error) {
       if (error instanceof ItemMutationError) message = error.message;
     }

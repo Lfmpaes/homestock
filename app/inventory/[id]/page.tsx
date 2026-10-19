@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { ItemDetails } from "@/components/ItemDetails";
 import { requireUser } from "@/lib/auth";
-import { getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
+import { getItemBatches } from "@/lib/batches";
+import { db, getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
+import { getHistoryEntries } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +15,16 @@ export default async function InventoryItemPage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; restored?: string; updated?: string; variantError?: string; variantNotice?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    restored?: string;
+    updated?: string;
+    variantError?: string;
+    variantNotice?: string;
+    batchError?: string;
+    batchNotice?: string;
+    finished?: string;
+  }>;
 }) {
   await requireUser();
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
@@ -24,6 +35,9 @@ export default async function InventoryItemPage({
   if (!item) notFound();
 
   const variants = getProductVariants(itemTypeId);
+  const showFinishedBatches = query.finished === "1";
+  const { batches, finishedCount } = getItemBatches(db, itemTypeId, { includeFinished: showFinishedBatches });
+  const recentChanges = getHistoryEntries(db, { itemTypeId, limit: 5 });
   const categories = getCategories();
   const locations = getLocations();
   const { t, text } = await getTranslator();
@@ -56,6 +70,12 @@ export default async function InventoryItemPage({
         categories={categories}
         item={item}
         locations={locations}
+        batchError={query.batchError}
+        batchNotice={query.batchNotice}
+        batches={batches}
+        finishedBatchCount={finishedCount}
+        recentChanges={recentChanges}
+        showFinishedBatches={showFinishedBatches}
         variantError={query.variantError}
         variantNotice={query.variantNotice}
         variants={variants}

@@ -1,4 +1,5 @@
 import type Database from "better-sqlite3";
+import { diffChanges, recordInventoryEvent } from "./events.ts";
 
 export class ItemMutationError extends Error {}
 
@@ -12,11 +13,18 @@ export type UpdateItemTypeInput = {
   defaultLocationId: number | null;
   notes: string | null;
   imagePath?: string | null;
+  // User responsible for the change, recorded in the audit trail; null for system writes.
+  userId: number | null;
 };
 
 type ItemState = {
   id: number;
+  name: string;
   categoryId: number;
+  unit: string;
+  targetQuantity: number | null;
+  minimumQuantity: number | null;
+  notes: string | null;
   defaultLocationId: number | null;
   imagePath: string | null;
   isArchived: number;
@@ -27,7 +35,12 @@ function getItemState(database: Database.Database, itemTypeId: number) {
     .prepare(
       `SELECT
         id,
+        name,
         category_id as categoryId,
+        control_unit as unit,
+        target_quantity as targetQuantity,
+        minimum_quantity as minimumQuantity,
+        notes,
         default_location_id as defaultLocationId,
         image_path as imagePath,
         is_archived as isArchived
@@ -56,6 +69,15 @@ function requireActiveLocation(database: Database.Database, locationId: number |
   if (!locationId) return;
   const location = database.prepare("SELECT id FROM storage_locations WHERE id = ? AND is_archived = 0").get(locationId);
   if (!location) throw new ItemMutationError("Choose an active storage spot.");
+}
+
+function categoryName(database: Database.Database, categoryId: number) {
+  return (database.prepare("SELECT name FROM categories WHERE id = ?").get(categoryId) as { name: string } | undefined)?.name ?? null;
+}
+
+function locationName(database: Database.Database, locationId: number | null) {
+  if (!locationId) return null;
+  return (database.prepare("SELECT name FROM storage_locations WHERE id = ?").get(locationId) as { name: string } | undefined)?.name ?? null;
 }
 
 export function updateItemType(database: Database.Database, input: UpdateItemTypeInput) {
@@ -113,21 +135,45 @@ export function updateItemType(database: Database.Database, input: UpdateItemTyp
         input.itemTypeId
       );
 
+    // Targets, minimums, and product details are audit events (the item's own history, not stock movements).
+    const newName = input.name.trim();
+    const changes = diffChanges({
+      name: { from: current.name, to: newName },
+      category: { from: categoryName(database, current.categoryId), to: categoryName(database, input.categoryId) },
+      unit: { from: current.unit, to: input.unit },
+      target: { from: current.targetQuantity, to: input.targetQuantity },
+      minimum: { from: current.minimumQuantity, to: input.minimumQuantity },
+      usualSpot: { from: locationName(database, current.defaultLocationId), to: locationName(database, input.defaultLocationId) },
+      notes: { from: current.notes, to: input.notes },
+      image: { from: current.imagePath, to: imagePath }
+    });
+    if (changes.length > 0) {
+      recordInventoryEvent(database, {
+        userId: input.userId,
+        itemTypeId: input.itemTypeId,
+        eventType: "item_updated",
+        details: { subject: newName, changes }
+      });
+    }
+
     return { previousImagePath: current.imagePath, imagePath };
   })();
 }
 
-export function archiveItemType(database: Database.Database, itemTypeId: number) {
+export function archiveItemType(database: Database.Database, itemTypeId: number, userId: number | null) {
   return database.transaction(() => {
     const current = getItemState(database, itemTypeId);
     if (!current) throw new ItemMutationError("Item not found.");
 
     database.prepare("UPDATE item_types SET is_archived = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(itemTypeId);
+    if (current.isArchived === 0) {
+      recordInventoryEvent(database, { userId, itemTypeId, eventType: "item_archived", details: { subject: current.name } });
+    }
     return { changed: current.isArchived === 0 };
   })();
 }
 
-export function restoreItemType(database: Database.Database, itemTypeId: number) {
+export function restoreItemType(database: Database.Database, itemTypeId: number, userId: number | null) {
   return database.transaction(() => {
     const current = getItemState(database, itemTypeId);
     if (!current) throw new ItemMutationError("Item not found.");
@@ -135,6 +181,9 @@ export function restoreItemType(database: Database.Database, itemTypeId: number)
     requireActiveCategory(database, current.categoryId);
     requireActiveLocation(database, current.defaultLocationId);
     database.prepare("UPDATE item_types SET is_archived = 0, updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(itemTypeId);
+    if (current.isArchived === 1) {
+      recordInventoryEvent(database, { userId, itemTypeId, eventType: "item_restored", details: { subject: current.name } });
+    }
 
     return { changed: current.isArchived === 1 };
   })();
