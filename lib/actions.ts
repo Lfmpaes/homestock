@@ -155,7 +155,7 @@ export async function setLocaleAction(formData: FormData) {
 }
 
 export async function createItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
 
   const name = text(formData, "name");
   const categoryId = numberValue(formData, "categoryId");
@@ -206,9 +206,9 @@ export async function createItemAction(formData: FormData) {
     if (quantity > 0) {
       db.prepare(
         `INSERT INTO inventory_movements
-          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-         VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Starting amount')`
-      ).run(productVariantId, Number(batchResult.lastInsertRowid), quantity, quantity);
+          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
+         VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Starting amount', ?)`
+      ).run(productVariantId, Number(batchResult.lastInsertRowid), quantity, quantity, user.id);
     }
   })();
 
@@ -315,7 +315,7 @@ export async function restoreItemAction(formData: FormData) {
 }
 
 export async function adjustItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const delta = numberValue(formData, "delta");
   const reason = optionalText(formData, "reason") ?? (delta > 0 ? "Added by hand" : "Used at home");
@@ -323,7 +323,7 @@ export async function adjustItemAction(formData: FormData) {
   if (!itemTypeId || delta === 0) redirect("/inventory");
 
   try {
-    adjustItemStock(db, { itemTypeId, delta, reason });
+    adjustItemStock(db, { itemTypeId, delta, reason, userId: user.id });
   } catch (error) {
     if (error instanceof InventoryMutationError) {
       redirect(`/inventory?error=${encodeURIComponent(error.message)}`);
@@ -335,7 +335,7 @@ export async function adjustItemAction(formData: FormData) {
 }
 
 export async function addPurchaseAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const itemTypeId = numberValue(formData, "itemTypeId");
   const quantity = Math.max(numberValue(formData, "quantity"), 0);
   const purchaseDate = optionalText(formData, "purchaseDate");
@@ -358,7 +358,8 @@ export async function addPurchaseAction(formData: FormData) {
       unitPrice,
       notes: note,
       movementType: "purchase",
-      reason: note ?? "Purchase"
+      reason: note ?? "Purchase",
+      userId: user.id
     });
   } catch (error) {
     if (error instanceof InventoryMutationError) {
@@ -388,7 +389,7 @@ export async function addManualShoppingItemAction(formData: FormData) {
 }
 
 export async function confirmShoppingItemAction(formData: FormData) {
-  await requireUser();
+  const user = await requireUser();
   const listId = numberValue(formData, "listId");
   const itemTypeId = numberValue(formData, "itemTypeId");
   const quantity = Math.max(numberValue(formData, "quantity"), 0);
@@ -402,7 +403,8 @@ export async function confirmShoppingItemAction(formData: FormData) {
       movementType: "shopping_confirmed",
       reason: "Marked as bought",
       notes: "Marked as bought",
-      shoppingListItemId: listId
+      shoppingListItemId: listId,
+      userId: user.id
     });
   } catch (error) {
     if (error instanceof InventoryMutationError) {

@@ -1,0 +1,190 @@
+import type Database from "better-sqlite3";
+
+// Versioned schema migrations. The applied version lives in SQLite's `PRAGMA user_version`.
+//
+// To change the schema, append one entry to `migrations` with the next number. Never edit or reorder a
+// shipped migration: installed databases have already run it. Every migration needs an upgrade test in
+// `tests/migrations.test.ts`. This module must not import `lib/db.ts` so tests can run it on any Database.
+
+export type Migration = {
+  version: number;
+  name: string;
+  up: (database: Database.Database) => void;
+  // Set for table rebuilds that SQLite cannot do with ALTER. Foreign key enforcement is switched off around
+  // the migration (the pragma cannot change inside a transaction) and `foreign_key_check` must pass before commit.
+  disableForeignKeys?: boolean;
+};
+
+export class MigrationError extends Error {}
+
+export const migrations: Migration[] = [
+  {
+    // Baseline: the schema as shipped before versioned migrations. Databases created by the old
+    // `migrate()` already have these tables (user_version 0), so every statement is IF NOT EXISTS and
+    // simply stamps them as version 1. Fresh databases get the full schema.
+    version: 1,
+    name: "baseline schema",
+    up(database) {
+      database.exec(`
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS sessions (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        expires_at TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        category_key TEXT NOT NULL DEFAULT 'custom',
+        parent_category_id INTEGER REFERENCES categories(id),
+        icon TEXT,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        sort_order INTEGER NOT NULL DEFAULT 0
+      );
+
+      CREATE TABLE IF NOT EXISTS storage_locations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL UNIQUE,
+        description TEXT,
+        is_archived INTEGER NOT NULL DEFAULT 0
+      );
+
+      CREATE TABLE IF NOT EXISTS item_types (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_id INTEGER NOT NULL REFERENCES categories(id),
+        name TEXT NOT NULL,
+        control_unit TEXT NOT NULL DEFAULT 'unit',
+        target_quantity REAL,
+        minimum_quantity REAL,
+        default_location_id INTEGER REFERENCES storage_locations(id),
+        image_path TEXT,
+        notes TEXT,
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS product_variants (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item_type_id INTEGER NOT NULL REFERENCES item_types(id) ON DELETE CASCADE,
+        brand TEXT,
+        commercial_name TEXT NOT NULL,
+        package_size TEXT,
+        package_unit TEXT,
+        barcode TEXT,
+        image_path TEXT,
+        preferred INTEGER NOT NULL DEFAULT 0,
+        notes TEXT,
+        is_archived INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS inventory_batches (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_variant_id INTEGER NOT NULL REFERENCES product_variants(id) ON DELETE CASCADE,
+        location_id INTEGER REFERENCES storage_locations(id),
+        quantity REAL NOT NULL DEFAULT 0 CHECK (quantity >= 0),
+        purchase_date TEXT,
+        expiration_date TEXT,
+        unit_price REAL,
+        currency TEXT,
+        notes TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS inventory_movements (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        product_variant_id INTEGER NOT NULL REFERENCES product_variants(id),
+        batch_id INTEGER REFERENCES inventory_batches(id),
+        movement_type TEXT NOT NULL,
+        quantity_delta REAL NOT NULL,
+        quantity_before REAL NOT NULL,
+        quantity_after REAL NOT NULL,
+        reason TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+
+      CREATE TABLE IF NOT EXISTS shopping_list_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        item_type_id INTEGER REFERENCES item_types(id) ON DELETE CASCADE,
+        source TEXT NOT NULL CHECK (source IN ('auto', 'manual')),
+        requested_quantity REAL NOT NULL DEFAULT 1,
+        status TEXT NOT NULL DEFAULT 'open',
+        notes TEXT,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+      `);
+    }
+  },
+  {
+    // Records who made each movement. Nullable: movements written before this migration, and movements
+    // whose user was deleted, have no responsible user.
+    version: 2,
+    name: "inventory movement user",
+    up(database) {
+      database.exec("ALTER TABLE inventory_movements ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL");
+    }
+  }
+];
+
+export const LATEST_SCHEMA_VERSION = migrations[migrations.length - 1].version;
+
+export function getSchemaVersion(database: Database.Database) {
+  return database.pragma("user_version", { simple: true }) as number;
+}
+
+// Applies every pending migration in order, each in its own transaction that also stamps the new version.
+// Safe to call on every startup and from several processes at once (for example parallel `next build`
+// workers): the version is re-read inside an immediate transaction, so a migration never runs twice.
+export function runMigrations(database: Database.Database, list: Migration[] = migrations) {
+  const latest = list[list.length - 1]?.version ?? 0;
+  const startVersion = getSchemaVersion(database);
+  if (startVersion > latest) {
+    throw new MigrationError(
+      `Database schema version ${startVersion} is newer than this app supports (${latest}). Update HomeStock before opening this database.`
+    );
+  }
+
+  list.forEach((migration, index) => {
+    if (migration.version !== index + 1) {
+      throw new MigrationError(`Migration "${migration.name}" must be numbered ${index + 1}, not ${migration.version}.`);
+    }
+  });
+
+  for (const migration of list) {
+    if (getSchemaVersion(database) >= migration.version) continue;
+
+    const foreignKeysWereOn = database.pragma("foreign_keys", { simple: true }) === 1;
+    if (migration.disableForeignKeys && foreignKeysWereOn) database.pragma("foreign_keys = OFF");
+
+    try {
+      database
+        .transaction(() => {
+          if (getSchemaVersion(database) >= migration.version) return;
+          migration.up(database);
+          if (migration.disableForeignKeys && (database.pragma("foreign_key_check") as unknown[]).length > 0) {
+            throw new MigrationError(`Migration ${migration.version} (${migration.name}) left foreign key violations.`);
+          }
+          database.pragma(`user_version = ${migration.version}`);
+        })
+        .immediate();
+    } finally {
+      if (migration.disableForeignKeys && foreignKeysWereOn) database.pragma("foreign_keys = ON");
+    }
+  }
+
+  return getSchemaVersion(database);
+}

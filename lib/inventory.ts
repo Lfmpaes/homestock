@@ -6,6 +6,8 @@ type StockAdjustment = {
   itemTypeId: number;
   delta: number;
   reason: string;
+  // User responsible for the change; null for system-driven writes such as sample data.
+  userId: number | null;
 };
 
 type PurchaseStock = {
@@ -19,6 +21,7 @@ type PurchaseStock = {
   movementType: "purchase" | "shopping_confirmed";
   reason: string;
   shoppingListItemId?: number | null;
+  userId: number | null;
 };
 
 type ItemStockRow = {
@@ -87,10 +90,10 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
       database
         .prepare(
           `INSERT INTO inventory_movements
-            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-           VALUES (?, ?, 'quick_add', ?, ?, ?, ?)`
+            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
+           VALUES (?, ?, 'quick_add', ?, ?, ?, ?, ?)`
         )
-        .run(productVariantId, batchId, adjustment.delta, before, after, adjustment.reason);
+        .run(productVariantId, batchId, adjustment.delta, before, after, adjustment.reason, adjustment.userId);
 
       return { before, after, appliedDelta: adjustment.delta, allocations: [{ batchId, productVariantId, quantity: adjustment.delta }] };
     }
@@ -124,10 +127,10 @@ export function adjustItemStock(database: Database.Database, adjustment: StockAd
       database
         .prepare(
           `INSERT INTO inventory_movements
-            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-           VALUES (?, ?, 'quick_consume', ?, ?, ?, ?)`
+            (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
+           VALUES (?, ?, 'quick_consume', ?, ?, ?, ?, ?)`
         )
-        .run(batch.productVariantId, batch.batchId, -consumed, runningQuantity, after, adjustment.reason);
+        .run(batch.productVariantId, batch.batchId, -consumed, runningQuantity, after, adjustment.reason, adjustment.userId);
 
       allocations.push({ ...batch, quantity: consumed });
       remaining -= consumed;
@@ -187,10 +190,10 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
     database
       .prepare(
         `INSERT INTO inventory_movements
-          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(productVariantId, batchId, purchase.movementType, purchase.quantity, item.quantity, after, purchase.reason);
+      .run(productVariantId, batchId, purchase.movementType, purchase.quantity, item.quantity, after, purchase.reason, purchase.userId);
 
     if (purchase.shoppingListItemId && purchase.shoppingListItemId > 0) {
       database

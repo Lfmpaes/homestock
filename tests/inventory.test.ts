@@ -17,6 +17,10 @@ process.env.DATABASE_PATH = path.join(databaseDirectory, "homestock.db");
 const db = new Database(process.env.DATABASE_PATH);
 db.pragma("foreign_keys = ON");
 db.exec(`
+  CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    display_name TEXT NOT NULL
+  );
   CREATE TABLE categories (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -71,6 +75,7 @@ db.exec(`
     quantity_before REAL NOT NULL,
     quantity_after REAL NOT NULL,
     reason TEXT,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
   CREATE TABLE shopping_list_items (
@@ -83,6 +88,7 @@ db.exec(`
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
+  INSERT INTO users (display_name) VALUES ('Test User');
   INSERT INTO categories (name) VALUES ('Food');
   INSERT INTO storage_locations (name) VALUES ('Pantry');
 `);
@@ -168,7 +174,7 @@ describe("transactional stock adjustment", () => {
     createBatch(preferredVariantId, 0, { expirationDate: "2026-07-01" });
     const stockedBatchId = createBatch(stockedVariantId, 2, { expirationDate: "2026-07-02" });
 
-    const result = adjustItemStock(db, { itemTypeId, delta: -1, reason: "Used at home" });
+    const result = adjustItemStock(db, { itemTypeId, delta: -1, reason: "Used at home", userId: null });
     const stockedBatch = db.prepare("SELECT quantity FROM inventory_batches WHERE id = ?").get(stockedBatchId) as {
       quantity: number;
     };
@@ -199,7 +205,7 @@ describe("transactional stock adjustment", () => {
     const firstBatchId = createBatch(firstVariantId, 1, { expirationDate: "2026-07-01" });
     const secondBatchId = createBatch(secondVariantId, 2, { expirationDate: "2026-07-02" });
 
-    adjustItemStock(db, { itemTypeId, delta: -2, reason: "Used at home" });
+    adjustItemStock(db, { itemTypeId, delta: -2, reason: "Used at home", userId: null });
     const movements = db
       .prepare(
         `SELECT batch_id as batchId, quantity_delta as delta, quantity_before as before, quantity_after as after
@@ -226,7 +232,7 @@ describe("transactional stock adjustment", () => {
       location: defaultLocationId
     });
 
-    const result = adjustItemStock(db, { itemTypeId, delta: 1, reason: "Count correction" });
+    const result = adjustItemStock(db, { itemTypeId, delta: 1, reason: "Count correction", userId: null });
     const batches = db
       .prepare(
         `SELECT id, quantity, expiration_date as expirationDate, unit_price as unitPrice, location_id as locationId
@@ -258,7 +264,7 @@ describe("transactional stock adjustment", () => {
     let message = "";
 
     try {
-      adjustItemStock(db, { itemTypeId, delta: -2, reason: "Used at home" });
+      adjustItemStock(db, { itemTypeId, delta: -2, reason: "Used at home", userId: null });
     } catch (error) {
       if (error instanceof InventoryMutationError) message = error.message;
     }
@@ -268,6 +274,44 @@ describe("transactional stock adjustment", () => {
     expect(message).toBe("Stock cannot go below zero.");
     expect(batch.quantity).toBe(1);
     expect(movementCount).toBe(0);
+  });
+});
+
+describe("responsible user on movements", () => {
+  function userId() {
+    return (db.prepare("SELECT id FROM users ORDER BY id LIMIT 1").get() as { id: number }).id;
+  }
+
+  function movementUserIds() {
+    return (db.prepare("SELECT user_id as userId FROM inventory_movements ORDER BY id").all() as Array<{ userId: number | null }>).map(
+      (row) => row.userId
+    );
+  }
+
+  test("records the user on quick add, quick consume, and purchase movements", () => {
+    resetInventory();
+    const { itemTypeId } = createItem();
+    createVariant(itemTypeId, true);
+    const responsibleUserId = userId();
+
+    adjustItemStock(db, { itemTypeId, delta: 3, reason: "Added by hand", userId: responsibleUserId });
+    adjustItemStock(db, { itemTypeId, delta: -1, reason: "Used at home", userId: responsibleUserId });
+    addItemStock(db, { itemTypeId, quantity: 2, movementType: "purchase", reason: "Purchase", userId: responsibleUserId });
+
+    expect(movementUserIds().join(",")).toBe(`${responsibleUserId},${responsibleUserId},${responsibleUserId}`);
+  });
+
+  test("keeps the movement when its user is deleted", () => {
+    resetInventory();
+    const { itemTypeId } = createItem();
+    createVariant(itemTypeId, true);
+    const temporaryUser = Number(db.prepare("INSERT INTO users (display_name) VALUES ('Temporary')").run().lastInsertRowid);
+
+    adjustItemStock(db, { itemTypeId, delta: 1, reason: "Added by hand", userId: temporaryUser });
+    db.prepare("DELETE FROM users WHERE id = ?").run(temporaryUser);
+
+    expect(movementUserIds()[0]).toBe(null);
+    expect((db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as { count: number }).count).toBe(1);
   });
 });
 
@@ -298,7 +342,8 @@ describe("shopping and purchase stock integrity", () => {
       quantity: 2,
       locationId: null,
       movementType: "purchase",
-      reason: "Purchase"
+      reason: "Purchase",
+      userId: null
     });
     const batch = db.prepare("SELECT location_id as locationId FROM inventory_batches WHERE id = ?").get(result.batchId) as {
       locationId: number | null;
@@ -320,7 +365,8 @@ describe("shopping and purchase stock integrity", () => {
       quantity: 2,
       movementType: "shopping_confirmed",
       reason: "Marked as bought",
-      shoppingListItemId: Number(shoppingItem.lastInsertRowid)
+      shoppingListItemId: Number(shoppingItem.lastInsertRowid),
+      userId: null
     });
     const movement = db.prepare("SELECT movement_type as movementType FROM inventory_movements").get() as {
       movementType: string;
@@ -348,7 +394,8 @@ describe("shopping and purchase stock integrity", () => {
       quantity: 1,
       movementType: "shopping_confirmed" as const,
       reason: "Marked as bought",
-      shoppingListItemId: shoppingItemId
+      shoppingListItemId: shoppingItemId,
+      userId: null
     };
 
     addItemStock(db, confirmation);
@@ -373,7 +420,8 @@ describe("shopping and purchase stock integrity", () => {
       quantity: 2,
       movementType: "shopping_confirmed" as const,
       reason: "Marked as bought",
-      shoppingListItemId: -itemTypeId
+      shoppingListItemId: -itemTypeId,
+      userId: null
     };
 
     addItemStock(db, confirmation);

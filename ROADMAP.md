@@ -32,7 +32,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 
 **Goal:** A stable, self-hostable single-user release that meets the PRD MVP acceptance criteria and can be upgraded in place without data loss. Includes everything in v0.1, plus:
 
-- [ ] Versioned database migrations and responsible-user tracking on movements.
+- [x] Versioned database migrations and responsible-user tracking on movements.
 - [ ] Batch-level expiration states, a dashboard expiration section, and a configurable alert window.
 - [ ] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
 - [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.

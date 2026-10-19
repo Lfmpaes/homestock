@@ -4,6 +4,7 @@
 const { resolve: resolvePath } = require("path") as typeof import("path");
 const SqliteDatabase = require("better-sqlite3") as typeof import("better-sqlite3");
 const inventory = require("../lib/inventory.ts") as typeof import("../lib/inventory");
+const { runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
 
 type SampleVariant = {
   brand: string | null;
@@ -33,6 +34,7 @@ type SampleItem = {
 const sampleDbPath = resolvePath(process.cwd(), process.env.DATABASE_PATH ?? "./data/homestock.db");
 const sampleDb = new SqliteDatabase(sampleDbPath, { fileMustExist: true });
 sampleDb.pragma("foreign_keys = ON");
+runMigrations(sampleDb);
 
 const today = new Date();
 
@@ -868,7 +870,8 @@ function seedItem(item: SampleItem) {
           expirationDate: event.expiresIn === undefined ? null : dateOffset(event.expiresIn),
           unitPrice: event.price ?? null,
           movementType: "purchase",
-          reason: "Purchase recorded"
+          reason: "Purchase recorded",
+          userId: null
         });
       const result = event.variant ? withPreferredVariant(itemTypeId, variantIds[event.variant], purchase) : purchase();
       sampleDb.prepare("UPDATE inventory_batches SET created_at = ?, updated_at = ? WHERE id = ?").run(
@@ -877,7 +880,7 @@ function seedItem(item: SampleItem) {
         result.batchId
       );
     } else {
-      inventory.adjustItemStock(sampleDb, { itemTypeId, delta: -event.use, reason: "Quick update" });
+      inventory.adjustItemStock(sampleDb, { itemTypeId, delta: -event.use, reason: "Quick update", userId: null });
     }
     backdate(before, event.daysAgo);
   }

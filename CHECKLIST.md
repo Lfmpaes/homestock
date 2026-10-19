@@ -172,7 +172,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] CSRF hardening review for server-action forms.
 - [ ] CSV formula-injection protection in exports.
 - [ ] Automated check that uploads strip EXIF/GPS metadata.
-- [ ] Record the responsible user on inventory movements.
+- [x] Record the responsible user on inventory movements. (WP1: `inventory_movements.user_id`, history display comes in WP7.)
 
 ### Categories, Subcategories, and Locations
 
@@ -265,7 +265,7 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Quality, Testing, and Operations
 
-- [ ] Versioned database migrations with upgrade tests.
+- [x] Versioned database migrations with upgrade tests. (WP1: `lib/migrations.ts`, `tests/migrations.test.ts`.)
 - [ ] Docker/compose deployment and production deployment guide.
 - [ ] Backup/restore operator documentation.
 - [ ] Changelog, versioning policy, and `1.0.0` release.
