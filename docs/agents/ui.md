@@ -24,6 +24,15 @@ HomeStock follows the "Organized Living" / "Mindful Utility" direction from `des
 - Inventory filters should have a deliberate mobile layout: search first, compact icon actions, and category segmented controls on a stable row.
 - Use client components for truly client-side UI preferences or interactions, such as per-device theme selection. Keep those preferences local when they are not account or household data.
 
+## PWA and Offline
+
+- The manifest lives in `app/manifest.ts`; theme colors there and in the `viewport` export of `app/layout.tsx` mirror `--background` in `app/globals.css`. Update them together if the background tokens change.
+- `public/sw.js` is plain JavaScript and is registered only in production builds by `components/ServiceWorkerRegister.tsx`. Bump its `VERSION` when its caching rules change.
+- It uses two caches: a static cache (offline page, icons, hashed `/_next/static` assets) and a private pages cache (app pages and uploaded photos) named `homestock-pages-*`. Anything that shows household data belongs in the private pages cache so `clearOfflinePageCaches()` (`lib/offline.ts`) removes it on sign-out.
+- Never cache POSTs or server actions, `/api/`, `/login`, `/setup`, or redirect responses. When adding a new top-level app route, add its path prefix to `APP_PAGE_PREFIXES` in `public/sw.js` to make it readable offline.
+- `components/OfflineStatus.tsx` shows the polite `role="status"` offline banner and blocks POST form submits while offline (GET search and filter forms keep working). There is no offline write queue in v1.0.
+- The offline fallback page is the `/offline` route handler. It carries every locale and picks one on the device, so new copy for it goes in `lib/i18n.ts` under `offline`.
+
 ## UI Copy
 
 - Use plain household language.

@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { getLocale, getTranslator } from "@/lib/locale";
 import "./globals.css";
 
@@ -27,10 +28,28 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "HomeStock",
     description: t.meta.description,
     icons: {
-      icon: "/homestock-icon.svg"
+      icon: "/homestock-icon.svg",
+      apple: "/icons/apple-touch-icon.png"
+    },
+    appleWebApp: {
+      capable: true,
+      title: "HomeStock",
+      statusBarStyle: "default"
+    },
+    // Next only emits the standard mobile-web-app-capable tag; older iOS versions need the Apple one.
+    other: {
+      "apple-mobile-web-app-capable": "yes"
     }
   };
 }
+
+// Keep in sync with --background in app/globals.css (light and dark themes).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f8f9ff" },
+    { media: "(prefers-color-scheme: dark)", color: "#071417" }
+  ]
+};
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
@@ -38,6 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <ServiceWorkerRegister />
         {children}
       </body>
     </html>

@@ -12,7 +12,7 @@ The original agent guidance was created without direct access to earlier chats. 
 - Lint/format setup: not settled yet.
 - Multi-user household model: planned, not implemented. Not part of v1.0.
 - Barcode scanning: planned, not implemented. v1.0 only stores barcodes as manual text.
-- Offline/PWA behavior: planned, not fully implemented. v1.0 covers installability and offline reading only.
+- Offline/PWA behavior: v1.0 covers installability and offline reading only (manifest, `public/sw.js`, offline indicator). Offline write queue and conflict handling remain planned, not implemented.
 - Advanced expiration workflows: planned, not fully implemented.
 - Component library: none selected; current UI is custom React plus global CSS.
 - Languages: English and Brazilian Portuguese through `lib/i18n.ts` (see `docs/agents/ui.md`).

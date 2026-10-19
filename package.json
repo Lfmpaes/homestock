@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "icons:pwa": "bun scripts/generate-pwa-icons.ts",
     "seed:sample": "node --experimental-strip-types scripts/seed-sample-data.ts",
     "test": "bun test tests/stock.test.ts && node --experimental-strip-types tests/inventory.test.ts && node --experimental-strip-types tests/variants.test.ts && node --experimental-strip-types tests/migrations.test.ts"
   },

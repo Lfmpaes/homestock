@@ -39,7 +39,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [ ] Session revocation and failed-login protection.
 - [ ] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.
 - [ ] Currency, time zone, and alert preferences, plus in-app low-stock and expiration indicators.
-- [ ] Installable PWA with offline reading.
+- [x] Installable PWA with offline reading.
 - [x] English and Brazilian Portuguese interface.
 - [ ] Accessibility review (WCAG 2.2 AA), responsive verification, and broad automated coverage.
 - [ ] Docker/compose deployment, operator docs, changelog, and a `1.0.0` release.
