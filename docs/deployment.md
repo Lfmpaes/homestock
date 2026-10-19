@@ -34,6 +34,7 @@ Everything else (`.next`, `node_modules`, source) can be rebuilt. Back up the da
 | `PORT` | `3000` | Port for `next start` (or pass `-p`). |
 | `-H` flag | all interfaces | Bind address, as in `next start -H 127.0.0.1`. Bind to `127.0.0.1` when a reverse proxy runs on the same host. |
 | `NODE_ENV` | `production` under `next start` | In production the login cookie is marked `Secure`; see [HTTPS](#https-and-reverse-proxy). |
+| `COOKIE_SECURE` | unset | `false` drops the `Secure` flag so other devices can sign in over plain HTTP on a trusted home network; `true` forces it. Unset follows `NODE_ENV`. |
 
 Migrations run automatically the first time the app opens the database, including during `next build` (the build imports the database module). That is why the build commands below point `DATABASE_PATH` at a throwaway file.
 
@@ -168,7 +169,7 @@ If the application fails at startup with a message such as `Database schema vers
 
 Run HomeStock behind a reverse proxy that terminates HTTPS. This is needed for more than privacy:
 
-- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost`. Opening the app at `http://192.168.1.20:3000` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself.
+- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost`. Opening the app at `http://192.168.1.20:3000` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself. On a trusted home network you can instead set `COOKIE_SECURE=false`; the session cookie then travels unencrypted, so anyone on the network can capture it.
 - **PWA install and service workers require HTTPS** (again with a `localhost` exception). See [Browser compatibility](#browser-compatibility).
 
 Keep the app itself on `127.0.0.1` (or the Docker host loopback) so that only the proxy can reach it.
@@ -317,4 +318,3 @@ Installable-app (PWA) notes:
 ## Known limitations
 
 - **Images uploaded while the production server is running are not served until the server restarts.** `next start` only serves `public/` files that existed when it started, so a new upload returns 404 (also through the Next.js image optimizer) until the process or container is restarted. This is a known issue being fixed for v1.0 (a route that serves uploads from disk). Until then, restart HomeStock after adding photos, or run a development server. This note will be removed when the fix lands.
-- The `Secure` flag on the login cookie is not configurable, so plain-HTTP access from other devices does not work; use HTTPS as described above.
