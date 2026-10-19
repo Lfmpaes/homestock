@@ -163,6 +163,26 @@ export const migrations: Migration[] = [
 
       database.exec("CREATE UNIQUE INDEX idx_product_variants_one_preferred ON product_variants(item_type_id) WHERE preferred = 1");
     }
+  },
+  {
+    // Account security (WP8). Sessions gain display metadata for the "active sessions" list, and failed
+    // login attempts are throttled with counters stored in SQLite (see lib/account.ts). Existing sessions
+    // keep NULL metadata and are shown as an unknown device.
+    version: 4,
+    name: "account security",
+    up(database) {
+      database.exec(`
+        ALTER TABLE sessions ADD COLUMN user_agent TEXT;
+        ALTER TABLE sessions ADD COLUMN last_seen_at TEXT;
+
+        CREATE TABLE login_throttle (
+          key TEXT PRIMARY KEY,
+          failures INTEGER NOT NULL DEFAULT 0,
+          window_started_at INTEGER NOT NULL,
+          locked_until INTEGER
+        );
+      `);
+    }
   }
 ];
 

@@ -25,6 +25,7 @@ Read only the guides relevant to the task:
 - UI, layout, styling, theme, or user-facing copy: `docs/agents/ui.md`
 - Stock logic, shopping list, purchases, migrations, or inventory data: `docs/agents/domain.md`
 - Browser checks, auth checks, upload checks, or stock verification: `docs/agents/verification.md`
+- Authentication, sessions, server actions, CSV exports, uploads, or reverse-proxy deployment: `docs/security.md`
 - Logo, icon, README branding, or SVG work: `docs/agents/branding.md`
 - Settled and unsettled implementation choices: `docs/agents/decisions.md`
 - Starting, continuing, or reporting on v1.0 work ("start/continue v1.0"): `docs/agents/v1.md`

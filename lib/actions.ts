@@ -3,8 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { clearSession, createSession, hashPassword, requireUser, verifyPassword } from "./auth";
-import { db, getInventoryItems, type CategoryKey } from "./db";
+import {
+  AccountError,
+  authenticate,
+  changePassword,
+  createFirstUser,
+  deleteAccount,
+  revokeOtherSessions,
+  revokeSession
+} from "./account";
+import { clearSession, createSession, getClientKey, getSessionToken, requireUser } from "./auth";
+import { toCsv } from "./csv";
+import { db, getInventoryItems, seedDefaults, type CategoryKey } from "./db";
 import { isLocale, localeCookieName } from "./i18n";
 import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
 import {
@@ -16,7 +26,7 @@ import {
 } from "./items";
 import { getTranslator } from "./locale";
 import { isTrackingUnit } from "./units";
-import { removeUploadedImage, saveUploadedImage } from "./uploads";
+import { removeAllUploadedImages, removeUploadedImage, saveUploadedImage } from "./uploads";
 import {
   archiveVariant,
   createVariant,
@@ -137,36 +147,37 @@ function optionalCategoryKeyValue(formData: FormData) {
 
 export async function setupAction(formData: FormData) {
   const username = text(formData, "username");
-  const displayName = text(formData, "displayName") || username;
-  const password = text(formData, "password");
+  const displayName = text(formData, "displayName");
+  const password = String(formData.get("password") ?? "");
 
-  if (username.length < 3 || password.length < 8) {
-    redirect("/setup?error=Use%20at%20least%203%20characters%20for%20the%20username%20and%208%20for%20the%20password.");
+  let userId: number;
+  try {
+    userId = createFirstUser(db, { username, displayName, password });
+  } catch (error) {
+    if (error instanceof AccountError) {
+      if (error.code === "accountExists") redirect("/login");
+      redirect(`/setup?error=${error.code}`);
+    }
+    throw error;
   }
 
-  const existing = db.prepare("SELECT COUNT(*) as count FROM users").get() as { count: number };
-  if (existing.count > 0) redirect("/login");
-
-  const result = db
-    .prepare("INSERT INTO users (username, display_name, password_hash) VALUES (?, ?, ?)")
-    .run(username, displayName, hashPassword(password));
-
-  await createSession(Number(result.lastInsertRowid));
+  await createSession(userId);
   redirect("/dashboard");
 }
 
 export async function loginAction(formData: FormData) {
   const username = text(formData, "username");
-  const password = text(formData, "password");
-  const user = db
-    .prepare("SELECT id, password_hash as passwordHash FROM users WHERE username = ?")
-    .get(username) as { id: number; passwordHash: string } | undefined;
+  const password = String(formData.get("password") ?? "");
 
-  if (!user || !verifyPassword(password, user.passwordHash)) {
-    redirect("/login?error=Invalid%20username%20or%20password.");
+  let userId: number;
+  try {
+    userId = authenticate(db, { username, password, clientKey: await getClientKey() }).id;
+  } catch (error) {
+    if (error instanceof AccountError) redirect(`/login?error=${error.code}`);
+    throw error;
   }
 
-  await createSession(user.id);
+  await createSession(userId);
   redirect("/dashboard");
 }
 
@@ -788,18 +799,107 @@ export async function exportInventoryCsv() {
   await requireUser();
   const { t, text: translate, unitLabel } = await getTranslator();
   const rows = getInventoryItems();
-  const header = t.csv.header;
   const body = rows.map((row) => [
     row.name,
     translate(row.categoryName),
-    String(row.currentQuantity),
-    String(row.targetQuantity ?? ""),
-    String(row.minimumQuantity ?? ""),
+    row.currentQuantity,
+    row.targetQuantity,
+    row.minimumQuantity,
     unitLabel(row.unit),
     t.status[row.status]
   ]);
 
-  return [header, ...body]
-    .map((line) => line.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(","))
-    .join("\n");
+  return toCsv([t.csv.header, ...body]);
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Account and security (WP8). Domain rules live in lib/account.ts; these actions only read the form, call
+// them, and redirect with a result code. Result codes (not free text) travel in the query string and are
+// mapped to localized copy by app/settings/account/page.tsx, so a crafted link cannot show arbitrary text.
+
+const ACCOUNT_PATH = "/settings/account";
+
+function accountRedirect(kind: "error" | "saved", code: string): never {
+  redirect(`${ACCOUNT_PATH}?${kind}=${encodeURIComponent(code)}`);
+}
+
+function accountError(error: unknown): never {
+  if (error instanceof AccountError) accountRedirect("error", error.code);
+  throw error;
+}
+
+function revalidateAccountSurfaces() {
+  revalidatePath("/settings");
+  revalidatePath(ACCOUNT_PATH);
+}
+
+export async function changePasswordAction(formData: FormData) {
+  const user = await requireUser();
+
+  try {
+    changePassword(db, {
+      userId: user.id,
+      currentToken: await getSessionToken(),
+      currentPassword: String(formData.get("currentPassword") ?? ""),
+      newPassword: String(formData.get("newPassword") ?? ""),
+      confirmPassword: String(formData.get("confirmPassword") ?? ""),
+      clientKey: await getClientKey()
+    });
+  } catch (error) {
+    accountError(error);
+  }
+
+  revalidateAccountSurfaces();
+  accountRedirect("saved", "password");
+}
+
+export async function revokeSessionAction(formData: FormData) {
+  const user = await requireUser();
+
+  try {
+    revokeSession(db, user.id, text(formData, "handle"), await getSessionToken());
+  } catch (error) {
+    accountError(error);
+  }
+
+  revalidateAccountSurfaces();
+  accountRedirect("saved", "sessionRevoked");
+}
+
+export async function revokeOtherSessionsAction() {
+  const user = await requireUser();
+  revokeOtherSessions(db, user.id, await getSessionToken());
+
+  revalidateAccountSurfaces();
+  accountRedirect("saved", "otherSessionsRevoked");
+}
+
+/**
+ * Erases the account and all household data, then returns to first-run setup.
+ * The settings page offers the CSV export first. WP9 hook: when the full backup download exists, link it
+ * from the delete-account section of app/settings/account/page.tsx next to the CSV export link.
+ */
+export async function deleteAccountAction(formData: FormData) {
+  const user = await requireUser();
+
+  let imagePaths: string[];
+  try {
+    imagePaths = deleteAccount(db, {
+      userId: user.id,
+      password: String(formData.get("password") ?? ""),
+      confirmation: String(formData.get("confirmation") ?? ""),
+      clientKey: await getClientKey()
+    }).imagePaths;
+  } catch (error) {
+    accountError(error);
+  }
+
+  // The transaction has committed; now remove uploaded files (including any unreferenced strays).
+  for (const imagePath of imagePaths) await removeUploadedImage(imagePath);
+  await removeAllUploadedImages();
+  seedDefaults();
+
+  await clearSession();
+  revalidatePath("/", "layout");
+  redirect("/setup");
 }

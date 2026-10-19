@@ -139,7 +139,7 @@ export type ManagedLocation = {
 type CountRow = { count: number };
 type IdRow = { id: number };
 
-function seedDefaults() {
+export function seedDefaults() {
   const count = db.prepare("SELECT COUNT(*) as count FROM categories").get() as CountRow;
   if (count.count > 0) return;
 

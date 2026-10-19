@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { setupAction } from "@/lib/actions";
+import { isAccountErrorCode } from "@/lib/account";
 import { getCurrentUser } from "@/lib/auth";
 import { hasUsers } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
@@ -14,7 +15,8 @@ export default async function SetupPage({
   if (hasUsers() && (await getCurrentUser())) redirect("/dashboard");
   if (hasUsers()) redirect("/login");
   const params = await searchParams;
-  const { t, text } = await getTranslator();
+  const { t } = await getTranslator();
+  const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
     <main className="auth-page">
@@ -24,7 +26,7 @@ export default async function SetupPage({
           <h1 className="title">{t.auth.setupTitle}</h1>
           <p className="subtitle">{t.auth.setupSubtitle}</p>
         </div>
-        {params.error ? <p className="error">{text(params.error)}</p> : null}
+        {error ? <p className="error" role="alert">{error}</p> : null}
         <label className="field">
           <span className="label">{t.auth.username}</span>
           <input autoComplete="username" className="input" name="username" required />
