@@ -1,0 +1,39 @@
+# HomeStock example Compose file. See docs/deployment.md for the full guide.
+#
+#   docker compose up -d --build     # build the image and start HomeStock on http://localhost:3000
+#   docker compose logs -f homestock
+#
+# Data lives in two named volumes, so it survives rebuilds and `docker compose down`
+# (but NOT `docker compose down -v`). Back them up before upgrading: docs/backup-restore.md.
+
+services:
+  homestock:
+    build: .
+    image: homestock:local
+    container_name: homestock
+    restart: unless-stopped
+    ports:
+      # Published on localhost only. Put a reverse proxy with HTTPS in front of it (docs/deployment.md).
+      # Change to "3000:3000" only on a trusted network, and note that login cookies are marked
+      # Secure in production, so browsers will not keep a session over plain HTTP except on localhost.
+      - "127.0.0.1:3000:3000"
+    environment:
+      # The image already defaults to these; they are listed so they are easy to find and change.
+      DATABASE_PATH: /app/data/homestock.db
+      NODE_ENV: production
+    volumes:
+      - homestock-data:/app/data
+      - homestock-uploads:/app/public/uploads
+    # The image defines a HEALTHCHECK (GET /login); `docker compose ps` shows "healthy" when it passes.
+
+volumes:
+  homestock-data:
+    name: homestock-data
+  homestock-uploads:
+    name: homestock-uploads
+
+# Prefer bind mounts over named volumes? Replace the two volume lines above with, for example:
+#   - ./data:/app/data
+#   - ./uploads:/app/public/uploads
+# and make the directories writable by the container user (uid/gid 1000):
+#   mkdir -p data uploads && sudo chown 1000:1000 data uploads

@@ -151,6 +151,17 @@ HomeStock works without environment variables.
 - 🎨 App icon: `assets/homestock-icon.svg`
 - 🔧 Override database path with `DATABASE_PATH=./data/custom.db bun run dev`
 
+## 🚢 Deployment
+
+Run HomeStock on a home server with Docker or directly with Bun and Node.js:
+
+```bash
+docker compose up -d --build   # http://localhost:3000, data in named volumes
+```
+
+- [`docs/deployment.md`](docs/deployment.md) - Docker and compose, production build and `systemd`, HTTPS reverse proxy (Caddy and nginx), file permissions, upgrades, and browser compatibility
+- [`docs/backup-restore.md`](docs/backup-restore.md) - Safe SQLite and uploads backups (including Docker volumes), restore steps, and verification
+
 ## 📚 Project Docs
 
 - [`PRD.md`](PRD.md) - Product requirements and domain direction

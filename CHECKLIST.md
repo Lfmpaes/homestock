@@ -273,8 +273,8 @@ This checklist reflects the current repository implementation, not only the broa
 ### Quality, Testing, and Operations
 
 - [x] Versioned database migrations with upgrade tests. (WP1: `lib/migrations.ts`, `tests/migrations.test.ts`.)
-- [ ] Docker/compose deployment and production deployment guide.
-- [ ] Backup/restore operator documentation.
+- [x] Docker/compose deployment and production deployment guide. (`Dockerfile`, `compose.yaml`, `docs/deployment.md`.)
+- [~] Backup/restore operator documentation. (`docs/backup-restore.md` covers manual backups; the in-app flow section waits for WP9.)
 - [ ] Changelog, versioning policy, and `1.0.0` release.
 
 - [x] Automated tests for first-user setup, login, logout, protected routes, password change, lockout, session revocation, and account deletion.

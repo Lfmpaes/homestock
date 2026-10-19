@@ -1,0 +1,25 @@
+# Runtime data must never be baked into the image
+data
+public/uploads
+*.db
+*.db-shm
+*.db-wal
+
+# Build output and dependencies are recreated inside the image
+.next
+node_modules
+tsconfig.tsbuildinfo
+
+# Repository and tooling
+.git
+.github
+.claude
+.env
+.env.*
+design
+tests
+docs
+*.md
+Dockerfile
+compose.yaml
+.dockerignore
