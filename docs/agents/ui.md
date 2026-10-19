@@ -45,6 +45,12 @@ HomeStock follows the "Organized Living" / "Mindful Utility" direction from `des
 - Translate stored technical values at the display boundary instead of showing raw internal strings to users.
 - Product variants are "Brands & sizes" (section and stat), and one entry is a "brand or version" (`pt-BR`: "Marcas e tamanhos" and "marca ou versão"). The version field is "Flavor, scent, or version"; the preferred one is "Usually buy" / "Set as usual" (`pt-BR`: "Compra habitual"). Use these terms consistently; do not show "variant" to users.
 
+## Shopping list
+
+- The list is used in the supermarket on a phone: the primary action of a row is one large "Bought" button; brand, spot, dates, and price sit behind a collapsible "Brand, spot, dates, and price" disclosure whose fields default sensibly. Secondary rows (hidden suggestions, recently bought) are collapsed `<details class="shopping-section">` cards.
+- Row actions that share a form use `formAction` buttons (Hide, Remove) instead of nested forms. Forms carry a hidden `view` field so an error redirect keeps the category filter and grouping.
+- Free-form entries are named by their note. Copy: "Hidden suggestions", "Recently bought", "Put back on list", "Change amount".
+
 ## Languages
 
 - The UI supports English (`en`) and Brazilian Portuguese (`pt-BR`). All user-facing copy lives in `lib/i18n.ts`; do not hard-code UI text in pages or components.

@@ -1,8 +1,8 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
-import { getOpenShoppingListRows } from "./inventory";
 import { runMigrations } from "./migrations";
+import { countOpenShoppingRows } from "./shopping";
 import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
 import { variantLabel } from "./variants";
 
@@ -91,21 +91,6 @@ export type Movement = {
   userId: number | null;
   userDisplayName: string | null;
   createdAt: string;
-};
-
-export type ShoppingListItem = {
-  id: number;
-  itemTypeId: number | null;
-  itemName: string;
-  categoryName: string | null;
-  source: "auto" | "manual";
-  requestedQuantity: number;
-  currentQuantity: number;
-  targetQuantity: number | null;
-  status: string;
-  notes: string | null;
-  // Preferred brand or version of the item, shown so the shopper knows what to look for.
-  preferredProduct: string | null;
 };
 
 export type PurchaseItemOption = {
@@ -431,26 +416,6 @@ export function getPurchaseItemOptions() {
   return items as PurchaseItemOption[];
 }
 
-function getPreferredProductLabels() {
-  const rows = db
-    .prepare(
-      `SELECT item_type_id as itemTypeId, brand, commercial_name as commercialName, variant_name as variantName,
-              package_size as packageSize, package_unit as packageUnit
-       FROM product_variants
-       WHERE preferred = 1 AND is_archived = 0`
-    )
-    .all() as Array<{
-    itemTypeId: number;
-    brand: string | null;
-    commercialName: string;
-    variantName: string | null;
-    packageSize: string | null;
-    packageUnit: string | null;
-  }>;
-
-  return new Map(rows.map((row) => [row.itemTypeId, variantLabel(row)]));
-}
-
 export function getDashboardStats(): DashboardStats {
   const items = getInventoryItems();
   return {
@@ -458,7 +423,7 @@ export function getDashboardStats(): DashboardStats {
     totalUnits: items.reduce((sum, item) => sum + item.currentQuantity, 0),
     belowTarget: items.filter((item) => ["below_target", "low"].includes(item.status)).length,
     outOfStock: items.filter((item) => item.status === "out_of_stock").length,
-    shoppingItems: getShoppingListItems().filter((item) => item.status === "open").length,
+    shoppingItems: countOpenShoppingRows(db),
     movements: (db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as CountRow).count
   };
 }
@@ -486,40 +451,4 @@ export function getMovements(limit = 50) {
       LIMIT ?`
     )
     .all(limit) as Movement[];
-}
-
-export function getShoppingListItems() {
-  const hiddenAutoIds = new Set(
-    (
-      db
-        .prepare("SELECT item_type_id as itemTypeId FROM shopping_list_items WHERE source = 'auto' AND status = 'hidden'")
-        .all() as Array<{ itemTypeId: number | null }>
-    )
-      .filter((item) => item.itemTypeId)
-      .map((item) => item.itemTypeId)
-  );
-  const preferredProducts = getPreferredProductLabels();
-  const manual = (getOpenShoppingListRows(db) as Array<Omit<ShoppingListItem, "preferredProduct">>).map((item) => ({
-    ...item,
-    preferredProduct: item.itemTypeId ? (preferredProducts.get(item.itemTypeId) ?? null) : null
-  }));
-
-  const manualAutoIds = new Set([...hiddenAutoIds, ...manual.filter((item) => item.itemTypeId).map((item) => item.itemTypeId)]);
-  const suggestions = getInventoryItems()
-    .filter((item) => item.suggestedQuantity > 0 && !manualAutoIds.has(item.id))
-    .map((item) => ({
-      id: -item.id,
-      itemTypeId: item.id,
-      itemName: item.name,
-      categoryName: item.categoryName,
-      source: "auto" as const,
-      requestedQuantity: item.suggestedQuantity,
-      currentQuantity: item.currentQuantity,
-      targetQuantity: item.targetQuantity,
-      status: "open",
-      notes: "Added because stock is low",
-      preferredProduct: preferredProducts.get(item.id) ?? null
-    }));
-
-  return [...suggestions, ...manual] as ShoppingListItem[];
 }

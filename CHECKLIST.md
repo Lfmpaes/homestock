@@ -105,8 +105,13 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Confirmation adds stock to inventory.
 - [x] Confirmation writes a purchase movement.
 - [x] Confirmation marks persisted manual list items as purchased.
-- [x] Hide automatic suggestions.
-- [x] Copy shopping list as plain text through a read-only textarea.
+- [x] Hide automatic suggestions, and restore them from a "Hidden suggestions" section.
+- [x] Change the requested quantity of an automatic suggestion before confirming (override cleared when the suggestion ends or is confirmed).
+- [x] Edit and remove manual items; complete free-form items without inventory changes.
+- [x] Recently bought items (last 7 days) can be put back on the list; stock added by a confirmation stays.
+- [x] Confirmation chooses brand or version (or creates one), location, purchase date, expiration date, and price.
+- [x] Filter by group and group the list by category, kept in the query string.
+- [x] Copy as text, download text or CSV, and a print-friendly view.
 
 ### History
 
@@ -149,7 +154,7 @@ This checklist reflects the current repository implementation, not only the broa
 
 ## Partially Implemented
 
-- [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Choosing a variant when confirming a shopping-list purchase is WP5.
+- [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Shopping-list confirmation can choose a variant too.
 - [~] Inventory batches exist and purchases create batches, but there is no batch detail view, batch editing flow, or batch-level stock correction workflow.
 - [~] Expiration dates can be captured on purchases and are used for consumption order, but there are no expiration alerts, expiration filters, or approaching-expiration views.
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
@@ -157,7 +162,6 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Item type, category, location, and product variant archive/restore workflows are available (variants can be archived only when out of stock, and an item keeps one active variant).
 - [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
 - [~] Settings page exists with appearance, language, account and security management, and inventory export access, but it does not yet include household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
-- [~] Manual shopping-list items can be tracked-item purchases or free-form notes, but free-form notes cannot yet be completed or removed from the list.
 - [x] Responsive layout is implemented, and the minimal PWA (installability and offline reading) is in place. The offline write queue is intentionally out of scope for v1.0.
 
 ## Still Needed
@@ -198,7 +202,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Variant-level barcode entry (manual text).
 - [x] Show active variant quantities under an item.
 - [x] Choose a specific variant when registering purchases, with an inline option to create a new one.
-- [ ] Choose a specific variant when confirming shopping-list purchases (WP5).
+- [x] Choose a specific variant when confirming shopping-list purchases.
 
 ### Stock and Batch Management
 
@@ -223,14 +227,14 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Shopping List
 
-- [ ] Edit manual shopping list items.
-- [ ] Remove manual shopping list items.
-- [ ] Mark manual free-form items as purchased/completed without inventory changes.
-- [ ] Restore hidden automatic suggestions.
-- [ ] Choose purchase variant, location, purchase date, expiration date, and price when confirming a shopping-list item.
-- [ ] Shopping-list filtering or grouping by category/location.
+- [x] Edit manual shopping list items.
+- [x] Remove manual shopping list items.
+- [x] Mark manual free-form items as purchased/completed without inventory changes.
+- [x] Restore hidden automatic suggestions.
+- [x] Choose purchase variant, location, purchase date, expiration date, and price when confirming a shopping-list item.
+- [x] Shopping-list filtering or grouping by category (not by location).
 - [ ] Multiple shopping lists, if future scope requires them.
-- [ ] Share/export shopping list beyond textarea copy.
+- [x] Share/export shopping list beyond textarea copy (text, CSV, print view).
 
 ### History and Reporting
 
@@ -250,7 +254,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Export product variants.
 - [ ] Export batches.
 - [ ] Export movement history.
-- [ ] Export shopping list.
+- [x] Export shopping list (text and CSV; the full-data CSV set arrives with WP9).
 - [ ] Full local backup/restore workflow.
 
 ### Automation and PWA
