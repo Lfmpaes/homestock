@@ -31,9 +31,11 @@ v1.0 scope and work order live in `docs/agents/v1.md`. These defaults let agents
 - Expired stock: still counts as available stock (PRD §11) and is flagged as expired until the user records consumption, disposal, or correction.
 - Shopping lists: one active list. Automatic suggestions are computed from targets and shown alongside manual items; only per-suggestion state (such as hidden) is stored as `source = 'auto'` rows.
 - Quantities: whole packages remain the default. WP3 assessed REAL storage: safe for whole numbers; fractional values need rounding at the write boundary (done in `lib/batches.ts`/`lib/inventory.ts`, 3 decimals) but fractional UI and shopping math stay post-v1.0 (see `domain.md`).
-- Correction reasons: required for exact-amount corrections until WP10 adds the preference; optional notes for finish, thrown away/expired, and undo.
-- Expiration alert window: 7 days until WP10 adds the preference.
-- Expiration day: stock is still good on its expiration date and counts as expired from the next day, in the server time zone.
+- Correction reasons: configurable in `/settings/preferences` (defaults to required for exact-amount corrections; optional notes for finish, thrown away/expired, and undo).
+- Expiration alert window: configurable in `/settings/preferences` (`0–365` days, defaults to `7` days).
+- Expiration day & time zone: stock is still good on its expiration date and counts as expired from the next day, in the configured household time zone (server time zone when set to Automatic).
+- Currency on prices: new purchases, shopping confirmations, CSV imports, and batch edits record the active resolved currency on `inventory_batches.currency`. Legacy pre-WP10 batches with `currency = NULL` format using the active household preference currency (or locale default `BRL`/`USD` when set to Automatic).
+- Notifications: local in-app alerts only (no push). Each alert condition (`expired`, `expiring_soon`, `out_of_stock`, `low`) appears in urgency order; items with `notifications_enabled = 0` are excluded from `/notifications` and the header/sidebar badge while keeping factual status on inventory cards and item pages.
 - Use-first suggestion: never points at expired stock and appears only when there are at least two purchases in stock.
 - Images: one image per item type and one per variant. Batches have no images.
 - Targets: per item type only, with no brand-specific targets.

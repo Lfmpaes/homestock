@@ -1,7 +1,7 @@
 // The test files are plain scripts loaded with require() (better-sqlite3 does not run under bun test), so
 // everything sits in one block to keep its names out of the global scope shared by the other scripts.
 {
-  const assert = require("node:assert/strict") as typeof import("node:assert/strict");
+  const assert: typeof import("node:assert/strict") = require("node:assert/strict");
   const { describe, test } = require("node:test") as typeof import("node:test");
   const Database = require("better-sqlite3") as typeof import("better-sqlite3");
   const { getSchemaVersion, LATEST_SCHEMA_VERSION, MigrationError, migrations, runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
@@ -152,6 +152,26 @@
   }
 
   describe("versioned migrations", () => {
+    test("migration 6 preserves v5 stock and enables alerts once", () => {
+      const database = createPreVersioningDatabase();
+      runMigrations(database, migrations.slice(0, 5));
+      const stock = database.prepare("SELECT * FROM inventory_batches").all();
+      const item = database.prepare("SELECT * FROM item_types").get() as object;
+      assert.equal(runMigrations(database), 6);
+      assert.deepEqual(database.prepare("SELECT * FROM item_types").get(), { ...item, notifications_enabled: 1 });
+      assert.deepEqual(database.prepare("SELECT * FROM inventory_batches").all(), stock);
+      database.exec("INSERT INTO app_preferences(id) VALUES(1); UPDATE item_types SET notifications_enabled=0");
+      assert.equal(runMigrations(database), 6);
+      assert.equal(database.prepare("SELECT notifications_enabled FROM item_types").pluck().get(), 0);
+      assert.equal(database.prepare("SELECT require_correction_reason FROM app_preferences").pluck().get(), 1);
+      for (const days of [-1, 366]) {
+        assert.throws(() => database.prepare("UPDATE app_preferences SET expiration_alert_days=?").run(days), /CHECK/);
+      }
+      assert.throws(() => database.exec("UPDATE item_types SET notifications_enabled=2"), /CHECK/);
+      assert.equal(database.prepare("SELECT expiration_alert_days FROM app_preferences").pluck().get(), 7);
+      database.close();
+    });
+
     test("migrates a fresh database to the latest version", () => {
       const database = openMemoryDatabase();
       expect(getSchemaVersion(database)).toBe(0);

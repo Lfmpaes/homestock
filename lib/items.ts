@@ -12,6 +12,7 @@ export type UpdateItemTypeInput = {
   minimumQuantity: number | null;
   defaultLocationId: number | null;
   notes: string | null;
+  notificationsEnabled?: boolean;
   imagePath?: string | null;
   // User responsible for the change, recorded in the audit trail; null for system writes.
   userId: number | null;
@@ -27,6 +28,7 @@ type ItemState = {
   notes: string | null;
   defaultLocationId: number | null;
   imagePath: string | null;
+  notificationsEnabled: number;
   isArchived: number;
 };
 
@@ -43,6 +45,7 @@ function getItemState(database: Database.Database, itemTypeId: number) {
         notes,
         default_location_id as defaultLocationId,
         image_path as imagePath,
+        notifications_enabled as notificationsEnabled,
         is_archived as isArchived
        FROM item_types
        WHERE id = ?`
@@ -108,6 +111,7 @@ export function updateItemType(database: Database.Database, input: UpdateItemTyp
     requireActiveCategory(database, input.categoryId);
     requireActiveLocation(database, input.defaultLocationId);
 
+    const notificationsEnabled = Number(input.notificationsEnabled ?? current.notificationsEnabled);
     const imagePath = input.imagePath === undefined ? current.imagePath : input.imagePath;
     database
       .prepare(
@@ -119,6 +123,7 @@ export function updateItemType(database: Database.Database, input: UpdateItemTyp
              minimum_quantity = ?,
              default_location_id = ?,
              image_path = ?,
+             notifications_enabled = ?,
              notes = ?,
              updated_at = CURRENT_TIMESTAMP
          WHERE id = ?`
@@ -131,6 +136,7 @@ export function updateItemType(database: Database.Database, input: UpdateItemTyp
         input.minimumQuantity,
         input.defaultLocationId,
         imagePath,
+        notificationsEnabled,
         input.notes,
         input.itemTypeId
       );
@@ -145,6 +151,7 @@ export function updateItemType(database: Database.Database, input: UpdateItemTyp
       minimum: { from: current.minimumQuantity, to: input.minimumQuantity },
       usualSpot: { from: locationName(database, current.defaultLocationId), to: locationName(database, input.defaultLocationId) },
       notes: { from: current.notes, to: input.notes },
+      notificationsEnabled: { from: current.notificationsEnabled, to: notificationsEnabled },
       image: { from: current.imagePath, to: imagePath }
     });
     if (changes.length > 0) {

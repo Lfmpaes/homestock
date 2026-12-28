@@ -214,6 +214,23 @@ export const migrations: Migration[] = [
         CREATE INDEX idx_inventory_events_item ON inventory_events(item_type_id, id);
       `);
     }
+  },
+  {
+    version: 6,
+    name: "Household preferences and item alerts",
+    up(database) {
+      database.exec(`
+        CREATE TABLE app_preferences (
+          id INTEGER PRIMARY KEY CHECK (id = 1),
+          currency TEXT,
+          time_zone TEXT,
+          expiration_alert_days INTEGER NOT NULL DEFAULT 7 CHECK (expiration_alert_days BETWEEN 0 AND 365),
+          require_correction_reason INTEGER NOT NULL DEFAULT 1 CHECK (require_correction_reason IN (0, 1)),
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        ALTER TABLE item_types ADD COLUMN notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1));
+      `);
+    }
   }
 ];
 

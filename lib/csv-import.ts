@@ -1,7 +1,8 @@
 import { roundQuantity } from "./inventory.ts";
 import type Database from "better-sqlite3";
 import { itemColumns } from "./data-export.ts";
-import { getDictionary } from "./i18n.ts";
+import { getPreferences } from "./preferences.ts";
+import { getDictionary, resolveCurrency, defaultLocale, type Locale } from "./i18n.ts";
 import { isTrackingUnit } from "./units.ts";
 
 export const maxCsvBytes = 5 * 1024 ** 2;
@@ -62,7 +63,8 @@ function match(groups: Group[], name: string, parent?: number | null) {
     eligible.find(g => Object.hasOwn(translations, g.name) && translations[g.name].toLowerCase() === key);
 }
 
-export function importItemsCsv(database: Database.Database, userId: number, input: string): ImportResult {
+export function importItemsCsv(database: Database.Database, userId: number, input: string, locale: Locale = defaultLocale): ImportResult {
+  const currency = resolveCurrency(getPreferences(database).currency, locale);
   let rows: string[][];
   try {
     rows = parseCsv(input);
@@ -137,8 +139,8 @@ export function importItemsCsv(database: Database.Database, userId: number, inpu
           v.package_size || null, v.package_unit || null, v.barcode || null).lastInsertRowid;
       if (stock > 0) {
         const batch = database.prepare(`INSERT INTO inventory_batches
-          (product_variant_id,location_id,quantity,expiration_date,unit_price) VALUES(?,?,?,?,?)`)
-          .run(variant, location, stock, v.expiration_date || null, price).lastInsertRowid;
+          (product_variant_id,location_id,quantity,expiration_date,unit_price,currency) VALUES(?,?,?,?,?,?)`)
+          .run(variant, location, stock, v.expiration_date || null, price, price == null ? null : currency).lastInsertRowid;
         database.prepare(`INSERT INTO inventory_movements
           (product_variant_id,batch_id,movement_type,quantity_delta,quantity_before,quantity_after,reason,user_id)
           VALUES(?,?,'initial_stock',?,0,?,'CSV import',?)`).run(variant,batch,stock,stock,userId);

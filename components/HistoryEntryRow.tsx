@@ -130,7 +130,7 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
 }
 
 async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showItem: boolean }) {
-  const { t, text, unitLabel, date, dateTime, locale } = await getTranslator();
+  const { t, text, unitLabel, date, dateTime, money } = await getTranslator();
   const label = t.history.events[entry.eventType] ?? t.history.events.fallback;
   const subject = entry.details.subject ?? entry.productName;
 
@@ -138,7 +138,11 @@ async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showI
     if (raw === null) return t.history.notSet;
     if (dateFields.has(field)) return date(String(raw));
     if (field === "unit") return unitLabel(String(raw));
-    if (field === "unitPrice") return Number(raw).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (field === "notificationsEnabled") return raw ? t.alerts.on : t.alerts.off;
+    if (field === "unitPrice") {
+      const currency = "currency" in entry.details ? entry.details.currency : null;
+      return money(Number(raw), typeof currency === "string" ? currency : null);
+    }
     if (field === "category" || field === "usualSpot") return text(String(raw));
     return String(raw);
   }

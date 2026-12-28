@@ -8,6 +8,7 @@ import { parseEventDetails, type EventDetails, type InventoryEventType } from ".
 // This module must not import `lib/db.ts` so tests can run it on any Database.
 
 export type HistoryOptions = {
+  timeZone?: string | null;
   limit?: number;
   offset?: number;
   page?: number;
@@ -152,7 +153,26 @@ export function historyChoices(database: Database.Database) {
 
 // Group first so filters, counts and offsets all refer to complete entries.
 // SQLite CURRENT_TIMESTAMP is UTC. Convert to the server's calendar before comparing dates.
+// Find the first UTC second of a civil day, including days with a midnight DST transition.
+function dayBoundary(day: string, zone: Intl.DateTimeFormat, after: boolean) {
+  const midnight = Date.parse(day + "T00:00:00Z") / 1000;
+  let low = midnight - 86400;
+  let high = midnight + 2 * 86400;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    const localDay = zone.format(middle * 1000);
+    if (localDay < day || (after && localDay === day)) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 function entryQuery(options: HistoryOptions) {
+  const start = civilDate(options.from);
+  const end = civilDate(options.to);
+  const zone = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: options.timeZone ?? undefined, year: "numeric", month: "2-digit", day: "2-digit"
+  });
   const sql = `
     SELECT h.* FROM (
       SELECT 'movement' AS kind, COALESCE(im.operation_id, 'm' || im.id) AS entryKey,
@@ -172,13 +192,13 @@ function entryQuery(options: HistoryOptions) {
     JOIN categories c ON c.id = it.category_id
     WHERE (@category IS NULL OR c.id = @category OR c.parent_category_id = @category)
       AND (@type IS NULL OR h.activity = @type)
-      AND (@start IS NULL OR date(h.created_at, 'localtime') >= @start)
-      AND (@end IS NULL OR date(h.created_at, 'localtime') <= @end)
+      AND (@start IS NULL OR unixepoch(h.created_at) >= @start)
+      AND (@end IS NULL OR unixepoch(h.created_at) < @end)
       AND (@entry IS NULL OR h.kind || '-' || h.entryKey = @entry)`;
   const params = {
     item: options.itemTypeId ?? null, category: options.category ?? null,
     type: options.type ?? null, entry: options.entry ?? null,
-    start: civilDate(options.from) ?? null, end: civilDate(options.to) ?? null
+    start: start ? dayBoundary(start, zone, false) : null, end: end ? dayBoundary(end, zone, true) : null
   };
   return { sql, params };
 }

@@ -71,7 +71,7 @@ Currently implemented:
 - ✅ Item detail, editing, and archive/restore workflows
 - ✅ Quantity adjustments
 - ✅ Purchase entries
-- ✅ Expiration tracking: expired and "expires soon" states, a dashboard "Use soon" section, and first-to-use purchase suggestions
+- ✅ Expiration tracking, household preferences (currency, time zone, expiration alert window, correction reason requirement), and local in-app notifications with per-item mute toggle
 - ✅ Shopping list workflow
 - ✅ Movement history with item, group, change-type, and date-range filters, pagination, responsible user, and undo links
 - ✅ Stock per purchase ("What you have"), exact-amount corrections, finish/thrown away/expired, moving stock between spots, undo, and item/brand change history

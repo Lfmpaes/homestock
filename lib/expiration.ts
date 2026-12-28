@@ -11,8 +11,8 @@ export function localToday(now = new Date(), timeZone?: string): string {
   }).format(now);
 }
 
-export function getExpirationContext(now = new Date()): ExpirationContext {
-  return { today: localToday(now), alertDays: DEFAULT_EXPIRATION_ALERT_DAYS };
+export function getExpirationContext(now = new Date(), options: { alertDays?: number; timeZone?: string | null } = {}): ExpirationContext {
+  return { today: localToday(now, options.timeZone ?? undefined), alertDays: options.alertDays ?? DEFAULT_EXPIRATION_ALERT_DAYS };
 }
 
 function calendarDay(value: string | null) {
@@ -55,6 +55,12 @@ export const NO_EXPIRATION: ItemExpiration = Object.freeze({
 });
 
 export function getItemExpirations(database: Database.Database, context: ExpirationContext, itemTypeId?: number): Map<number, ItemExpiration> {
+  return getExpirationSummary(database, context, itemTypeId).items;
+}
+
+// An item can have expired stock and a later purchase that is still usable.
+export function getExpirationSummary(database: Database.Database, context: ExpirationContext, itemTypeId?: number) {
+  const nearestSoon = new Map<number, string>();
   const rows = database.prepare(
     `SELECT it.id as itemTypeId, ib.expiration_date as expirationDate, ib.quantity
      FROM item_types it
@@ -76,10 +82,14 @@ export function getItemExpirations(database: Database.Database, context: Expirat
       item.state = state;
     }
     if (state === "expired") item.expiredQuantity = roundQuantity(item.expiredQuantity + row.quantity);
-    if (state === "expiring_soon") item.expiringSoonQuantity = roundQuantity(item.expiringSoonQuantity + row.quantity);
+    if (state === "expiring_soon") {
+      item.expiringSoonQuantity = roundQuantity(item.expiringSoonQuantity + row.quantity);
+      const previous = nearestSoon.get(row.itemTypeId);
+      if (!previous || row.expirationDate < previous) nearestSoon.set(row.itemTypeId, row.expirationDate);
+    }
     items.set(row.itemTypeId, item);
   }
-  return items;
+  return { items, nearestSoon };
 }
 
 export type ExpiringItem = ItemExpiration & {

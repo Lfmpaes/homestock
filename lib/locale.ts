@@ -1,3 +1,5 @@
+import { db } from "./db";
+import { getPreferences } from "./preferences";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { createTranslator, isLocale, localeCookieName, localeFromAcceptLanguage, type Locale } from "./i18n";
@@ -15,4 +17,4 @@ export const getLocale = cache(async (): Promise<Locale> => {
   return localeFromAcceptLanguage(headerStore.get("accept-language"));
 });
 
-export const getTranslator = cache(async () => createTranslator(await getLocale()));
+export const getTranslator = cache(async () => createTranslator(await getLocale(), getPreferences(db)));

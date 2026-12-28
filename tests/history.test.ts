@@ -26,6 +26,21 @@
       (3, 'item_updated', 1, datetime('2026-02-04 23:59:59', 'utc'));
   `);
 
+  test("History uses the displayed São Paulo day for both counts and rows", () => {
+    const local = new Database(":memory:");
+    runMigrations(local);
+    local.exec(`INSERT INTO categories(name) VALUES('Food');
+      INSERT INTO item_types(category_id,name) VALUES(1,'Milk');
+      INSERT INTO inventory_events(item_type_id,event_type,created_at) VALUES
+        (1,'item_updated','2026-03-01 01:00:00'), (1,'item_updated','2026-03-01 03:00:00')`);
+    const options = { from: "2026-02-28", to: "2026-02-28", timeZone: "America/Sao_Paulo" };
+    const page = getHistoryPage(local, options);
+    assert.equal(page.totalCount, 1);
+    assert.deepEqual(page.entries.map(entry => entry.key), ["event-1"]);
+    assert.equal(getHistoryPage(local, { ...options, timeZone: "UTC" }).totalCount, 0);
+    local.close();
+  });
+
   function keys(options: import("../lib/history").HistoryOptions) {
     return getHistoryEntries(db, options).map((entry) => entry.key);
   }

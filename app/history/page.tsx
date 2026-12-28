@@ -2,6 +2,7 @@ import { AppShell } from "@/components/AppShell";
 import { HistoryEntryRow } from "@/components/HistoryEntryRow";
 import { VariantMessage } from "@/components/VariantMessage";
 import { requireUser } from "@/lib/auth";
+import { getPreferences } from "@/lib/preferences";
 import { db } from "@/lib/db";
 import { getHistoryPage, historyChoices, historyQuery, historyTypes, historyUndoErrors, parseHistoryView } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
@@ -19,7 +20,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   }
   const { entry, ...filters } = parseHistoryView(params);
   const error = historyUndoErrors.get(params.get("error") ?? "");
-  const { entries, page, totalPages } = getHistoryPage(db, entry ? { entry } : filters);
+  const { entries, page, totalPages } = getHistoryPage(db, { ...(entry ? { entry } : filters), timeZone: getPreferences(db).timeZone });
   const { items, categories } = historyChoices(db);
   const { t, text, movementLabel } = await getTranslator();
   const h = t.history;

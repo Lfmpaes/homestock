@@ -115,6 +115,15 @@ Guides: `domain.md`, `docs/security.md`.
 - [x] Import items from CSV with a downloadable template (`/api/export/import-template`), per-row validation errors, all-or-nothing transaction, 3-decimal quantity checks, and initial stock written as `initial_stock` movements.
 - [x] UI on `/settings/data`, backup link at the account-deletion hook in `app/settings/account/page.tsx`, restore notice on `/login`, updated `docs/backup-restore.md`, and tests (`tests/backup.test.ts`, `tests/csv-import-export.test.ts`).
 
+### WP10 — Preferences and in-app notifications (FR-02 single-user subset, FR-10, FR-16)
+
+Guides: `ui.md`, `domain.md`.
+
+- [x] Migration 6 (`app_preferences` singleton table + `item_types.notifications_enabled` toggle) with upgrade & constraint tests (`tests/migrations.test.ts`, `tests/backup.test.ts` v5→v6 restore).
+- [x] Household preferences (`/settings/preferences`): currency (automatic by language or explicit ISO 4217 code), IANA time zone (automatic or chosen), expiration alert window (`0–365` days), and whether correction reasons are required.
+- [x] Consistent date, timestamp, and currency formatting across the app (including History date-range filters and shopping print date respecting the configured time zone, and atomic currency stamping on purchases, confirmations, CSV imports, and sample data).
+- [x] Local in-app notification center (`/notifications`, added to `public/sw.js` `v2`) and responsive Alerts indicator/badge (`99+` cap) in `AppShell` covering expired, expiring soon, out of stock, and low stock, plus audited per-item notification toggles (`tests/preferences-notifications.test.ts`).
+
 ### WP11 — Minimal PWA (FR-18 subset)
 
 Guides: `ui.md`, `branding.md`.

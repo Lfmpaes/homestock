@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
-import { getExpirationContext, getItemExpirations, NO_EXPIRATION, expirationStateFor, type ItemExpiration } from "./expiration.ts";
+import { householdExpirationContext } from "./preferences.ts";
+import { type getExpirationContext, getItemExpirations, NO_EXPIRATION, expirationStateFor, type ItemExpiration } from "./expiration.ts";
 import { statusFor, suggestedQuantity, type StockStatus } from "./stock.ts";
 import { variantLabel } from "./variants.ts";
 
@@ -98,13 +99,13 @@ export function getInventoryItems(database: Database.Database, filter?: {
   query?: string;
   archived?: boolean;
 }) {
-  const items = selectInventory(database, { category: filter?.categoryKey, q: filter?.query, archived: filter?.archived }, getExpirationContext(), true);
+  const items = selectInventory(database, { category: filter?.categoryKey, q: filter?.query, archived: filter?.archived }, householdExpirationContext(database), true);
   return filter?.attentionOnly
     ? items.filter((item) => ["below_target", "low", "out_of_stock"].includes(item.status))
     : items;
 }
 
-export function queryInventory(database: Database.Database, view: InventoryView = {}, context = getExpirationContext()) {
+export function queryInventory(database: Database.Database, view: InventoryView = {}, context = householdExpirationContext(database)) {
   return selectInventory(database, view, context, false);
 }
 
@@ -180,7 +181,7 @@ export type InventorySummary = {
   state: ReturnType<typeof expirationStateFor>;
 };
 
-export function inventorySummaries(database: Database.Database, ids: number[], context = getExpirationContext()) {
+export function inventorySummaries(database: Database.Database, ids: number[], context = householdExpirationContext(database)) {
   const rows = database.prepare(`
     SELECT pv.item_type_id AS itemId, pv.brand, pv.commercial_name AS commercialName,
       pv.variant_name AS variantName, pv.package_size AS packageSize, pv.package_unit AS packageUnit,

@@ -52,6 +52,10 @@ export default async function SettingsPage({
         </div>
 
         <div className="card settings-row-list">
+          <Link className="settings-link-card" href="/settings/preferences">
+            <h2 className="settings-section-title">{t.preferences.title}</h2>
+            <span className="settings-link-arrow" aria-hidden="true" />
+          </Link>
           <Link className="settings-link-card" href="/settings/categories">
             <h2 className="settings-section-title">{t.settings.groupsTitle}</h2>
             <span className="settings-link-arrow" aria-hidden="true" />

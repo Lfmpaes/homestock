@@ -4,8 +4,8 @@ import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { UseSoonSection } from "@/components/UseSoonSection";
 import { requireUser } from "@/lib/auth";
-import { getDashboardStats, getInventoryItems, getMovements } from "@/lib/db";
-import { getExpirationContext } from "@/lib/expiration";
+import { db, getDashboardStats, getInventoryItems, getMovements } from "@/lib/db";
+import { householdExpirationContext } from "@/lib/preferences";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,7 @@ export default async function DashboardPage() {
   const stats = getDashboardStats();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
   const movements = getMovements(5);
-  const expirationContext = getExpirationContext();
+  const expirationContext = householdExpirationContext(db);
   const { locale, t, movementLabel } = await getTranslator();
 
   return (

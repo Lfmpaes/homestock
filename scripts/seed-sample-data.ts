@@ -3,6 +3,8 @@
 // Safe to rerun: existing categories, locations, and items (matched by name) are skipped.
 const { resolve: resolvePath } = require("path") as typeof import("path");
 const SqliteDatabase = require("better-sqlite3") as typeof import("better-sqlite3");
+const { getPreferences, resolveCurrency } = require("../lib/preferences.ts") as typeof import("../lib/preferences");
+const { defaultLocale } = require("../lib/i18n.ts") as typeof import("../lib/i18n");
 const inventory = require("../lib/inventory.ts") as typeof import("../lib/inventory");
 const { runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
 
@@ -35,6 +37,7 @@ const sampleDbPath = resolvePath(process.cwd(), process.env.DATABASE_PATH ?? "./
 const sampleDb = new SqliteDatabase(sampleDbPath, { fileMustExist: true });
 sampleDb.pragma("foreign_keys = ON");
 runMigrations(sampleDb);
+const sampleCurrency = resolveCurrency(getPreferences(sampleDb).currency, defaultLocale);
 
 const today = new Date();
 
@@ -852,6 +855,7 @@ function seedItem(item: SampleItem) {
         locationId: event.location ? lookupId("storage_locations", event.location) : null,
         purchaseDate: dateOffset(-event.daysAgo),
         expirationDate: event.expiresIn === undefined ? null : dateOffset(event.expiresIn),
+        currency: sampleCurrency,
         unitPrice: event.price ?? null,
         movementType: "purchase",
         reason: "Purchase recorded",

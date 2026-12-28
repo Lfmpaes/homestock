@@ -5,6 +5,10 @@ export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = "en";
 export const localeCookieName = "homestock_locale";
 
+export function resolveCurrency(currency: string | null, locale: string) {
+  return currency ?? (locale === "pt-BR" ? "BRL" : "USD");
+}
+
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value);
 }
@@ -32,6 +36,16 @@ export function localeFromAcceptLanguage(header: string | null | undefined): Loc
 }
 
 const en = {
+  preferences: {
+    title: "Household preferences", currency: "Currency", automatic: "Automatic by language",
+    zone: "Time zone", server: "Automatic", days: "Days before expiration to show alerts",
+    requireReason: "Require a reason for stock corrections", required: "required", optional: "optional",
+    saved: "Preferences saved.", invalid: "Check the currency, time zone and number of days (0–365)."
+  },
+  alerts: {
+    title: "Notifications", short: "Alerts", empty: "No alerts right now.", enabled: "Show alerts for this item",
+    off: "Alerts off", on: "Alerts on"
+  },
   meta: {
     description: "Home supplies inventory"
   },
@@ -313,6 +327,7 @@ const en = {
       unit: "Unit",
       target: "Keep on hand",
       minimum: "Restock at",
+      notificationsEnabled: "Alerts",
       usualSpot: "Usual spot",
       notes: "Notes",
       brand: "Brand",
@@ -580,6 +595,16 @@ const en = {
 export type Dictionary = typeof en;
 
 const ptBR: Dictionary = {
+  preferences: {
+    title: "Preferências da casa", currency: "Moeda", automatic: "Automática pelo idioma",
+    zone: "Fuso horário", server: "Automático", days: "Dias de antecedência para alertas de validade",
+    requireReason: "Exigir um motivo para correções de estoque", required: "obrigatório", optional: "opcional",
+    saved: "Preferências salvas.", invalid: "Confira a moeda, o fuso horário e o número de dias (0–365)."
+  },
+  alerts: {
+    title: "Notificações", short: "Alertas", empty: "Nenhum alerta no momento.", enabled: "Mostrar alertas para este item",
+    off: "Alertas desativados", on: "Alertas ativados"
+  },
   meta: {
     description: "Controle de estoque da casa"
   },
@@ -871,6 +896,7 @@ const ptBR: Dictionary = {
       unit: "Unidade",
       target: "Manter em casa",
       minimum: "Repor quando chegar a",
+      notificationsEnabled: "Alertas",
       usualSpot: "Local habitual",
       notes: "Observações",
       brand: "Marca",
@@ -1264,7 +1290,7 @@ export function getDictionary(locale: Locale) {
 }
 
 /** Display helpers bound to one locale. Translate stored values here, at the display boundary. */
-export function createTranslator(locale: Locale) {
+export function createTranslator(locale: Locale, prefs: { currency?: string | null; timeZone?: string | null } = {}) {
   const t = getDictionary(locale);
 
   /** Translates English text produced outside the UI (errors, reasons, seeded names). */
@@ -1298,7 +1324,17 @@ export function createTranslator(locale: Locale) {
   }
 
   function dateTime(value: string | Date) {
-    return new Date(value).toLocaleString(locale);
+    const timestamp = typeof value === "string" && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(value)
+      ? value.replace(" ", "T") + "Z" : value;
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: "short", timeStyle: "short", timeZone: prefs.timeZone ?? undefined
+    }).format(new Date(timestamp));
+  }
+
+  function money(amount: number, currencyOverride?: string | null) {
+    const currency = currencyOverride && /^[A-Z]{3}$/.test(currencyOverride)
+      ? currencyOverride : resolveCurrency(prefs.currency ?? null, locale);
+    return new Intl.NumberFormat(locale, { style: "currency", currency }).format(amount);
   }
 
   function date(value: string) {
@@ -1309,7 +1345,7 @@ export function createTranslator(locale: Locale) {
     return new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).toLocaleDateString(locale, { timeZone: "UTC" });
   }
 
-  return { locale, t, text, optionalText, textList, unitLabel, unitShort, movementLabel, dateTime, date };
+  return { locale, t, text, optionalText, textList, unitLabel, unitShort, movementLabel, dateTime, date, money };
 }
 
 export type Translator = ReturnType<typeof createTranslator>;

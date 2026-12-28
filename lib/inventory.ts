@@ -28,6 +28,7 @@ type PurchaseStock = {
   locationId?: number | null;
   purchaseDate?: string | null;
   expirationDate?: string | null;
+  currency?: string | null;
   unitPrice?: number | null;
   notes?: string | null;
   movementType: "purchase" | "shopping_confirmed";
@@ -199,8 +200,8 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
     const batch = database
       .prepare(
         `INSERT INTO inventory_batches
-          (product_variant_id, location_id, quantity, purchase_date, expiration_date, unit_price, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+          (product_variant_id, location_id, quantity, purchase_date, expiration_date, unit_price, currency, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         productVariantId,
@@ -209,6 +210,7 @@ export function addItemStock(database: Database.Database, purchase: PurchaseStoc
         purchase.purchaseDate ?? null,
         purchase.expirationDate ?? null,
         purchase.unitPrice ?? null,
+        purchase.unitPrice == null ? null : purchase.currency ?? null,
         purchase.notes ?? null
       );
     const batchId = Number(batch.lastInsertRowid);

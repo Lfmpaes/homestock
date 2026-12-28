@@ -1,3 +1,5 @@
+import { db } from "@/lib/db";
+import { getPreferences } from "@/lib/preferences";
 import Link from "next/link";
 import {
   disposeBatchAction,
@@ -46,7 +48,8 @@ export async function ItemBatches({
   error?: string;
   expirationContext: ExpirationContext;
 }) {
-  const { t, text, unitShort, date, locale } = await getTranslator();
+  const { t, text, unitShort, date, money } = await getTranslator();
+  const { requireCorrectionReason } = getPreferences(db);
   const noticeKey = batchNotices.find((key) => key === notice);
   const unit = unitShort(item.unit);
   const toggleHref = showFinished ? `/inventory/${item.id}` : `/inventory/${item.id}?finished=1`;
@@ -111,7 +114,7 @@ export async function ItemBatches({
                       ) : null}
                       {batch.unitPrice !== null ? (
                         <span>
-                          {t.batches.price(batch.unitPrice.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
+                          {t.batches.price(money(batch.unitPrice, batch.currency))}
                         </span>
                       ) : null}
                     </p>
@@ -135,8 +138,8 @@ export async function ItemBatches({
                             <input className="input" defaultValue={batch.quantity} min="0" name="quantity" required step="1" type="number" />
                           </label>
                           <label className="field">
-                            <span className="label">{t.batches.reason}</span>
-                            <input className="input" maxLength={200} name="reason" placeholder={t.batches.reasonPlaceholder} required />
+                            <span className="label">{t.batches.reason} ({requireCorrectionReason ? t.preferences.required : t.preferences.optional})</span>
+                            <input className="input" maxLength={200} name="reason" placeholder={t.batches.reasonPlaceholder} required={requireCorrectionReason} />
                           </label>
                         </div>
                         <button className="btn secondary" type="submit">

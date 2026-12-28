@@ -462,6 +462,7 @@ export type ConfirmShoppingInput = {
   locationId?: number | null;
   purchaseDate?: string | null;
   expirationDate?: string | null;
+  currency?: string | null;
   unitPrice?: number | null;
   notes?: string | null;
   userId: number | null;
@@ -497,6 +498,7 @@ export function confirmShoppingItem(database: Database.Database, input: ConfirmS
       purchaseDate: input.purchaseDate,
       expirationDate: input.expirationDate,
       unitPrice: input.unitPrice,
+      currency: input.currency,
       notes: input.notes?.trim() || "Marked as bought",
       movementType: "shopping_confirmed",
       reason: "Marked as bought",

@@ -1,3 +1,4 @@
+import { getHouseholdNotifications } from "@/lib/db";
 import Link from "next/link";
 import type { SVGProps } from "react";
 import { OfflineStatus } from "@/components/OfflineStatus";
@@ -5,7 +6,7 @@ import { SignOutForm } from "@/components/SignOutForm";
 import { getTranslator } from "@/lib/locale";
 
 type AppShellProps = {
-  active: "dashboard" | "inventory" | "shopping-list" | "history" | "settings";
+  active: "dashboard" | "inventory" | "shopping-list" | "history" | "settings" | "notifications";
   title?: string;
   children: React.ReactNode;
 };
@@ -73,6 +74,18 @@ const navItems = [
 
 export async function AppShell({ active, children }: AppShellProps) {
   const { t } = await getTranslator();
+  const count = getHouseholdNotifications().length;
+  const bell = (mobile: boolean) => (
+    <Link className={mobile ? "alert-bell" : `nav-link alerts-nav${active === "notifications" ? " active" : ""}`} href="/notifications" aria-current={active === "notifications" ? "page" : undefined}
+      aria-label={`${mobile ? t.alerts.title : t.alerts.short}${count ? ` (${count})` : ""}`}>
+      <svg className={mobile ? undefined : "nav-icon"} width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+        strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20a2.5 2.5 0 0 0 4 0" />
+      </svg>
+      {!mobile && t.alerts.short}
+      {count > 0 ? <span className="alert-count" aria-hidden="true">{count > 99 ? "99+" : String(count)}</span> : null}
+    </Link>
+  );
 
   return (
     <div className="shell">
@@ -96,6 +109,7 @@ export async function AppShell({ active, children }: AppShellProps) {
               {t.nav[item.labelKey]}
             </Link>
           ))}
+          {bell(false)}
         </nav>
 
         <div className="sidebar-footer">
@@ -110,6 +124,7 @@ export async function AppShell({ active, children }: AppShellProps) {
           </span>
           <span>HomeStock</span>
         </div>
+        {bell(true)}
       </header>
 
       <main className="content">

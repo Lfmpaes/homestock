@@ -39,7 +39,8 @@ import {
   restoreItemType,
   updateItemType
 } from "./items";
-import { getTranslator } from "./locale";
+import { getPreferences, PreferenceError, resolveCurrency, updatePreferences } from "./preferences";
+import { getLocale, getTranslator } from "./locale";
 import {
   addManualItem,
   completeFreeFormItem,
@@ -97,6 +98,7 @@ function fileValue(formData: FormData, key: string) {
 function revalidateInventorySurfaces(itemTypeId?: number) {
   // Stock changes can end a shopping need; drop hidden/quantity state that belonged to it (WP5).
   pruneSuggestionState(db);
+  revalidatePath("/notifications");
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/inventory");
@@ -348,6 +350,7 @@ export async function updateItemAction(formData: FormData) {
 
   try {
     result = updateItemType(db, {
+      notificationsEnabled: text(formData, "notificationsEnabled") === "yes",
       itemTypeId,
       name,
       categoryId,
@@ -438,6 +441,7 @@ export async function addPurchaseAction(formData: FormData) {
   const quantity = Math.max(numberValue(formData, "quantity"), 0);
   const purchaseDate = optionalText(formData, "purchaseDate");
   const expirationDate = optionalText(formData, "expirationDate");
+  const currency = resolveCurrency(getPreferences(db).currency, await getLocale());
   const unitPrice = text(formData, "unitPrice") ? numberValue(formData, "unitPrice") : null;
   const locationId = numberValue(formData, "locationId") || null;
   const note = optionalText(formData, "notes");
@@ -469,6 +473,7 @@ export async function addPurchaseAction(formData: FormData) {
         purchaseDate,
         expirationDate,
         unitPrice,
+        currency,
         notes: note,
         movementType: "purchase",
         reason: note ?? "Purchase",
@@ -612,6 +617,7 @@ export async function setBatchQuantityAction(formData: FormData) {
 
   try {
     setBatchQuantity(db, {
+      requireReason: getPreferences(db).requireCorrectionReason,
       batchId: numberValue(formData, "batchId"),
       quantity: optionalNumberValue(formData, "quantity") ?? Number.NaN,
       reason: optionalText(formData, "reason"),
@@ -689,6 +695,7 @@ export async function updateBatchDetailsAction(formData: FormData) {
 
   try {
     updateBatchDetails(db, {
+      currency: resolveCurrency(getPreferences(db).currency, await getLocale()),
       batchId: numberValue(formData, "batchId"),
       purchaseDate: optionalText(formData, "purchaseDate"),
       expirationDate: optionalText(formData, "expirationDate"),
@@ -816,9 +823,11 @@ export async function confirmShoppingItemAction(formData: FormData) {
 
   if (!itemTypeId || quantity <= 0) shoppingError(formData, "Choose an item and enter how many you bought.");
 
+  const currency = resolveCurrency(getPreferences(db).currency, await getLocale());
+  const unitPrice = optionalNumberValue(formData, "unitPrice");
   runShoppingMutation(formData, () =>
-    db.transaction(() =>
-      confirmShoppingItem(db, {
+    db.transaction(() => {
+      const result = confirmShoppingItem(db, {
         listId,
         itemTypeId,
         quantity,
@@ -835,11 +844,13 @@ export async function confirmShoppingItemAction(formData: FormData) {
         locationId: numberValue(formData, "locationId") || null,
         purchaseDate: optionalText(formData, "purchaseDate"),
         expirationDate: optionalText(formData, "expirationDate"),
-        unitPrice: optionalNumberValue(formData, "unitPrice"),
+        unitPrice,
+        currency,
         notes: optionalText(formData, "notes"),
         userId: user.id
-      })
-    )()
+      });
+      return result;
+    })()
   );
 
   revalidateInventorySurfaces(itemTypeId);
@@ -1189,10 +1200,28 @@ export async function importItemsCsvAction(_previous: ImportResult, formData: Fo
   let result: ImportResult;
   try {
     const input = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
-    result = importItemsCsv(db, user.id, input);
+    result = importItemsCsv(db, user.id, input, await getLocale());
   } catch {
     return { imported: 0, errors: [{ row: 1, field: "CSV", message: "format" }] };
   }
   if (result.imported) revalidatePath("/", "layout");
   return result;
+}
+
+export async function updatePreferencesAction(formData: FormData) {
+  await requireUser();
+  const days = text(formData, "expirationAlertDays");
+  try {
+    updatePreferences(db, {
+      currency: optionalText(formData, "currency"),
+      timeZone: optionalText(formData, "timeZone"),
+      expirationAlertDays: /^\d+$/.test(days) ? Number(days) : NaN,
+      requireCorrectionReason: text(formData, "requireCorrectionReason") === "yes"
+    });
+  } catch (error) {
+    if (error instanceof PreferenceError) redirect("/settings/preferences?error=invalid");
+    throw error;
+  }
+  revalidatePath("/", "layout");
+  redirect("/settings/preferences?saved=preferences");
 }

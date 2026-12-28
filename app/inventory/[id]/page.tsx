@@ -5,7 +5,7 @@ import { ItemDetails } from "@/components/ItemDetails";
 import { requireUser } from "@/lib/auth";
 import { getItemBatches } from "@/lib/batches";
 import { db, getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
-import { getExpirationContext } from "@/lib/expiration";
+import { householdExpirationContext } from "@/lib/preferences";
 import { getHistoryEntries } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 
@@ -41,7 +41,7 @@ export default async function InventoryItemPage({
   const recentChanges = getHistoryEntries(db, { itemTypeId, limit: 5 });
   const categories = getCategories();
   const locations = getLocations();
-  const expirationContext = getExpirationContext();
+  const expirationContext = householdExpirationContext(db);
   const { t, text } = await getTranslator();
   const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
 

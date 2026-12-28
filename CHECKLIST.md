@@ -156,12 +156,12 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Shopping-list confirmation can choose a variant too.
 - [x] Inventory batches are listed on the item detail page ("What you have") with details editing, exact-amount corrections, finish, discard/expired, transfers, and undo.
-- [~] Expiration dates can be captured on purchases and are used for consumption order, with expired and "expires soon" states on inventory cards and item details, a "Use soon" dashboard section, first-to-use purchase suggestions, and inventory expiration filters/sorting (fixed 7-day window, server time zone); in-app alert indicators and alert preferences remain missing (WP10).
+- [x] Expiration dates are captured on purchases and used for consumption order, with expired and "expires soon" states on inventory cards and item details, a "Use soon" dashboard section, first-to-use purchase suggestions, inventory expiration filters/sorting, configurable expiration alert window and time zone, and local in-app expiration notifications.
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
 - [x] Barcode is a manual text field on each variant and is searchable on the inventory page (scanning is post-v1.0).
 - [x] Item type, category, location, and product variant archive/restore workflows are available (variants can be archived only when out of stock, and an item keeps one active variant).
 - [x] Search, filtering, and sorting exist for inventory (name, brand, barcode, notes, group, subgroup, spot, status, expiration, missing photo, archived) and history (item, group, change type, date range, pagination), plus category filter/grouping on the shopping list.
-- [~] Settings page exists with appearance, language, account and security management, household groups/spots, and backup/import/export (`/settings/data`), but still needs household preferences (currency, time zone, expiration window, correction reasons) and in-app notifications (WP10).
+- [x] Settings page covers appearance, language, household preferences (`/settings/preferences`: currency, time zone, expiration alert window, correction reason requirement), account and security management, household groups/spots, and backup/import/export (`/settings/data`).
 - [x] Responsive layout is implemented, and the minimal PWA (installability and offline reading) is in place. The offline write queue is intentionally out of scope for v1.0.
 
 ## Still Needed
@@ -223,7 +223,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Approaching-expiration dashboard section. ("Use soon" lists expired items, then items expiring within 7 days.)
 - [x] Expiration date filters.
 - [x] Expiration date sorting.
-- [ ] Expiration alerts.
+- [x] Expiration alerts (local in-app notification center `/notifications`, responsive badge, configurable alert window/time zone, and per-item notification toggle).
 - [x] Expired item state. (Expired and "expires soon" states with text and icon on inventory cards and item details; fixed 7-day window.)
 - [x] Batch consumption suggestions based on nearest expiration. (The item page marks the purchase to use first; expired stock is never recommended.)
 
@@ -269,7 +269,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Offline read behavior: saved pages open offline with an offline indicator; unsaved pages show a localized offline page.
 - [ ] Offline write queue/sync behavior.
 - [x] Installable mobile experience polish (Android and iOS home screen metadata, theme color, maskable and Apple touch icons).
-- [ ] Push or local notifications for low stock and expiration alerts.
+- [x] Local in-app notifications for out of stock, low stock, expiring soon, and expired items (with per-item toggle; push notifications remain post-v1.0).
 
 ### Quality, Testing, and Operations
 

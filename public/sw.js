@@ -9,7 +9,7 @@
  *
  * Bump VERSION when this file's caching rules change; old caches are removed on activate.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `homestock-static-${VERSION}`;
 const PAGES_CACHE = `homestock-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -21,7 +21,7 @@ const PRECACHE_URLS = [
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png"
 ];
-const APP_PAGE_PREFIXES = ["/dashboard", "/inventory", "/shopping-list", "/history", "/settings"];
+const APP_PAGE_PREFIXES = ["/dashboard", "/inventory", "/shopping-list", "/history", "/settings", "/notifications"];
 const AUTH_PATHS = ["/", "/login", "/setup"];
 const NETWORK_TIMEOUT_MS = 8000;
 const MAX_STATIC_ASSETS = 150;

@@ -1,7 +1,10 @@
+import { cache } from "react";
+import { getNotifications } from "./notifications";
 import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
-import { getExpirationContext, getItemExpirations } from "./expiration";
+import { householdExpirationContext } from "./preferences";
+import { getItemExpirations } from "./expiration";
 import { enableWalMode, seedDefaults } from "./db-startup";
 import { runMigrations } from "./migrations";
 import { countOpenShoppingRows } from "./shopping";
@@ -39,6 +42,7 @@ export type DashboardStats = {
 };
 
 export type InventoryItemDetail = InventoryItem & {
+  notificationsEnabled: boolean;
   defaultLocationId: number | null;
   notes: string | null;
   createdAt: string;
@@ -205,6 +209,7 @@ export function getInventoryItemDetail(id: number) {
         it.default_location_id as defaultLocationId,
         sl.name as locationName,
         it.notes,
+        it.notifications_enabled as notificationsEnabled,
         it.created_at as createdAt,
         it.updated_at as updatedAt,
         it.is_archived as isArchived,
@@ -222,13 +227,14 @@ export function getInventoryItemDetail(id: number) {
     | (Parameters<typeof mapInventoryItem>[0] & {
         defaultLocationId: number | null;
         notes: string | null;
+        notificationsEnabled: number;
         createdAt: string;
         updatedAt: string;
       })
     | undefined;
 
   if (!row) return null;
-  return mapInventoryItem(row, getItemExpirations(db, getExpirationContext(), id)) as InventoryItemDetail;
+  return { ...row, ...mapInventoryItem(row, getItemExpirations(db, householdExpirationContext(db), id)), notificationsEnabled: row.notificationsEnabled === 1 };
 }
 
 export function getProductVariants(itemTypeId: number) {
@@ -333,3 +339,5 @@ export function getMovements(limit = 50) {
     )
     .all(limit) as Movement[];
 }
+
+export const getHouseholdNotifications = cache(() => getNotifications(db));

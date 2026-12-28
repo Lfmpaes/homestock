@@ -51,6 +51,7 @@ export type ItemBatch = {
   purchaseDate: string | null;
   expirationDate: string | null;
   unitPrice: number | null;
+  currency: string | null;
   notes: string | null;
 };
 
@@ -100,7 +101,7 @@ function cleanQuantity(value: number, options: { allowZero: boolean }) {
   return value;
 }
 
-// Corrections need a written reason. Finishing, disposal, and undo do not: their movement type already says
+// Corrections default to requiring a written reason. Finishing, disposal, and undo do not: their movement type already says
 // what happened, so the reason is an optional note.
 function cleanReason(reason: string | null | undefined, options: { required: boolean }) {
   const trimmed = reason?.trim() ?? "";
@@ -162,13 +163,13 @@ function applyMovement(database: Database.Database, input: MovementInput) {
 }
 
 // Sets the exact amount in a batch (counting what is really there). Writes a `correction` movement whose
-// delta is new - old, with a required reason.
+// delta is new - old, with a configurable reason requirement.
 export function setBatchQuantity(
   database: Database.Database,
-  input: { batchId: number; quantity: number; reason: string | null; userId: number | null }
+  input: { batchId: number; quantity: number; requireReason?: boolean; reason: string | null; userId: number | null }
 ) {
   const quantity = cleanQuantity(input.quantity, { allowZero: true });
-  const reason = cleanReason(input.reason, { required: true });
+  const reason = cleanReason(input.reason, { required: input.requireReason ?? true });
 
   return database.transaction(() => {
     const batch = loadBatch(database, input.batchId);
@@ -295,6 +296,7 @@ export type UpdateBatchDetailsInput = {
   purchaseDate: string | null;
   expirationDate: string | null;
   unitPrice: number | null;
+  currency?: string | null;
   notes: string | null;
   userId: number | null;
 };
@@ -327,6 +329,7 @@ export function updateBatchDetails(database: Database.Database, input: UpdateBat
     const batch = loadBatch(database, input.batchId);
     requireChangeable(batch);
 
+    const currency = input.unitPrice === null ? null : batch.currency ?? input.currency ?? null;
     const changes = diffChanges({
       purchaseDate: { from: batch.purchaseDate, to: purchaseDate },
       expirationDate: { from: batch.expirationDate, to: expirationDate },
@@ -338,17 +341,18 @@ export function updateBatchDetails(database: Database.Database, input: UpdateBat
     database
       .prepare(
         `UPDATE inventory_batches
-         SET purchase_date = ?, expiration_date = ?, unit_price = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
+         SET purchase_date = ?, expiration_date = ?, unit_price = ?, currency = ?, notes = ?, updated_at = CURRENT_TIMESTAMP
          WHERE id = ?`
       )
-      .run(purchaseDate, expirationDate, input.unitPrice, notes, batch.id);
+      .run(purchaseDate, expirationDate, input.unitPrice, currency, notes, batch.id);
+    const details = { subject: variantDisplayName(batch), changes, currency: currency ?? batch.currency };
     recordInventoryEvent(database, {
       userId: input.userId,
       itemTypeId: batch.itemTypeId,
       productVariantId: batch.productVariantId,
       batchId: batch.id,
       eventType: "batch_updated",
-      details: { subject: variantDisplayName(batch), changes }
+      details
     });
 
     return { changed: true };
@@ -443,7 +447,7 @@ export function getItemBatches(database: Database.Database, itemTypeId: number, 
       `SELECT ib.id, ib.product_variant_id as productVariantId, pv.brand, pv.commercial_name as commercialName,
               pv.variant_name as variantName, pv.package_size as packageSize, pv.package_unit as packageUnit,
               pv.is_archived as variantArchived, ib.location_id as locationId, sl.name as locationName, ib.quantity,
-              ib.purchase_date as purchaseDate, ib.expiration_date as expirationDate, ib.unit_price as unitPrice, ib.notes
+              ib.purchase_date as purchaseDate, ib.expiration_date as expirationDate, ib.unit_price as unitPrice, ib.currency, ib.notes
        FROM inventory_batches ib
        JOIN product_variants pv ON pv.id = ib.product_variant_id
        LEFT JOIN storage_locations sl ON sl.id = ib.location_id

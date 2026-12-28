@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { PrintButton } from "@/components/PrintButton";
 import { requireUser } from "@/lib/auth";
+import { getPreferences } from "@/lib/preferences";
+import { localToday } from "@/lib/expiration";
 import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { filterShoppingRows, getShoppingList, groupShoppingRows, parseShoppingView, shoppingViewQuery } from "@/lib/shopping";
@@ -20,7 +22,7 @@ export default async function ShoppingListPrintPage({
   const rows = filterShoppingRows(getShoppingList(db).open, view.category);
   const groups = view.grouped ? groupShoppingRows(rows, t.shopping.otherGroup, text) : [{ key: "all", label: "", rows }];
   const query = shoppingViewQuery(view);
-  const today = date(new Date().toISOString().slice(0, 10));
+  const today = date(localToday(new Date(), getPreferences(db).timeZone ?? undefined));
 
   return (
     <main className="print-sheet">

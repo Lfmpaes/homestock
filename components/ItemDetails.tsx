@@ -67,7 +67,7 @@ export async function ItemDetails({
 
   // Adequate, below-target, and untracked stock read from the amounts; only urgent states get a chip.
   const showStatus = item.isArchived || item.status === "low" || item.status === "out_of_stock";
-  const hasOverview = Boolean(item.imagePath || item.notes || showStatus || showExpiration || expiredAmount || soonAmount);
+  const hasOverview = Boolean(!item.notificationsEnabled || item.imagePath || item.notes || showStatus || showExpiration || expiredAmount || soonAmount);
 
   return (
     <div className="item-detail-layout">
@@ -94,6 +94,7 @@ export async function ItemDetails({
                   {soonAmount ? <span>{soonAmount}</span> : null}
                 </p>
               ) : null}
+              {!item.notificationsEnabled ? <p className="muted alerts-off">{t.alerts.off}</p> : null}
               {item.notes ? <p className="item-detail-notes">{item.notes}</p> : null}
             </div>
           </div>
@@ -225,6 +226,10 @@ export async function ItemDetails({
                 ) : null}
               </div>
 
+              <label className="checkbox-field">
+                <input type="checkbox" name="notificationsEnabled" value="yes" defaultChecked={item.notificationsEnabled} />
+                {t.alerts.enabled}
+              </label>
               <button className="btn" type="submit">
                 {t.itemDetail.saveChanges}
               </button>

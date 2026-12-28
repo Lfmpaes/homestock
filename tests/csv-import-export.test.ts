@@ -30,8 +30,8 @@ test("template imports a preferred product, batch and attributed starting moveme
   assert.deepEqual(db.prepare("SELECT name,notes FROM item_types").get(), { name: "Rice", notes: "For soups, salads and sides" });
   assert.deepEqual(db.prepare("SELECT brand,preferred,variant_name FROM product_variants").get(),
     { brand: "Harvest", preferred: 1, variant_name: "Brown" });
-  assert.deepEqual(db.prepare("SELECT quantity,unit_price,expiration_date FROM inventory_batches").get(),
-    { quantity: 2, unit_price: 3.5, expiration_date: "2030-06-30" });
+  assert.deepEqual(db.prepare("SELECT quantity,unit_price,currency,expiration_date FROM inventory_batches").get(),
+    { quantity: 2, unit_price: 3.5, currency: "USD", expiration_date: "2030-06-30" });
   assert.deepEqual(db.prepare("SELECT movement_type,user_id,quantity_before,quantity_after,quantity_delta,reason FROM inventory_movements").get(),
     { movement_type: "initial_stock", user_id: 1, quantity_before: 0, quantity_after: 2, quantity_delta: 2, reason: "CSV import" });
 });
