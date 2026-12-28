@@ -1,0 +1,105 @@
+# Orchestration Agent Guide
+
+Read this when you are orchestrating work across the AI team, writing a delegation brief, reviewing another agent's output, or coordinating parallel work. `AGENTS.md` holds the roster and the routing rules; this guide holds the how.
+
+## Team And Exact Targets
+
+All teammates are reached from T3 Code with `delegate_task`. Always pass the exact target from this table; do not guess IDs.
+
+| Role | Plan | `target.providerInstanceId` | `target.model` | Model |
+|---|---|---|---|---|
+| Orchestrator | Claude Pro | `claudeAgent` | `claude-opus-5-6` | Claude Opus 5.6 |
+| Implementer | ChatGPT Plus | `codex` | `gpt-6.3-astra` | GPT 6.3 Astra |
+| UI and reviewer | Grok Plus | `cursor` | `grok-4.7` | Grok 4.7 |
+| Fast helper | OpenCode Free | `opencode` | `opencode/deepseek-v4.1-flash-free` | DeepSeek V4.1 Flash 1214 Free |
+
+Example call:
+
+```json
+{
+  "title": "WP4 expiration states",
+  "role": "implementation",
+  "isolation": "worktree",
+  "task": "Self-contained brief. Read AGENTS.md and docs/agents/... Acceptance: ... Verify with: bun run typecheck, bun run test, bun run build. Return: summary, files, commands and results."
+  "target": { "providerInstanceId": "codex", "model": "gpt-6.3-astra" }
+}
+```
+
+- `target.options`: only when the user or the task explicitly needs a provider setting. Omit by default.
+- `runtimeMode`: omit to inherit the orchestrator's mode; never request a mode higher than your own.
+- Use `delegate_task` for every teammate, including Codex, because they sit on other providers than the Claude orchestrator. Do not substitute Claude-only subagents for team members.
+- Do not change the roster or silently fall back to another model when a provider is unavailable. Stop and report it to the user.
+- If T3 Code is unavailable and you are in another harness, keep the same role split and targets and use that harness's equivalent delegation tool; otherwise do the work yourself and say so.
+
+## Orchestrator Responsibilities
+
+The Claude Opus 5.6 orchestrator keeps for itself:
+
+- Reading `docs/agents/v1.md` and selecting the next work package.
+- Product, scope, and PRD ambiguity (with `docs/agents/decisions.md` defaults). Ask the user only when no default exists.
+- Architecture that crosses packages, schema decisions, and data-loss risk calls.
+- Splitting work into bounded briefs, deciding what can run in parallel, and assigning owners.
+- Reviewing every returned patch, running or trusting the required checks, and accepting or returning it.
+- Updating the status table in `v1.md` and the matching `CHECKLIST.md` checkboxes.
+- Committing (only when the user asks) and reporting to the user.
+- Security-sensitive changes in `lib/auth.ts`, sessions, CSRF, uploads, account deletion, and CSV formula protection: assign implementation to `codex` / `gpt-6.3-astra` or do it yourself, and never leave it to the free helper alone.
+
+## Routing Cheat Sheet
+
+| Task | Invoke |
+|---|---|
+| Plan a work package, split tasks, resolve ambiguity | Orchestrator (no delegation) |
+| Implement or fix stock, batches, purchases, shopping-list domain logic, SQLite migrations, server actions, API routes, backup/import/export | `codex` / `gpt-6.3-astra` |
+| Write or extend domain tests (`tests/*.test.ts`), reproduce and fix failing checks | `codex` / `gpt-6.3-astra` |
+| Docker, compose, CI, build/deploy configuration | `codex` / `gpt-6.3-astra` |
+| Layout, CSS, theme, responsive, touch targets, accessibility, PWA shell, visual polish | `cursor` / `grok-4.7` |
+| Independent UI/UX or broad second-opinion review of a diff | `cursor` / `grok-4.7` |
+| Independent domain-logic or migration review of a diff | `codex` / `gpt-6.3-astra` (when not the implementer) |
+| Read-only exploration: locate code, map a flow, summarize files, find call sites | `opencode` / `opencode/deepseek-v4.1-flash-free` |
+| Docs and bookkeeping: `README.md`, `v1.md` task ticks, `CHECKLIST.md`, guide updates, changelog drafts | `opencode` / `opencode/deepseek-v4.1-flash-free` |
+| Translations and copy drafts in `lib/i18n.ts` (both `en` and `pt-BR`), seed/sample data tweaks, mechanical renames, formatting-only edits | `opencode` / `opencode/deepseek-v4.1-flash-free` |
+| Run `typecheck`, `test`, `build`, or `seed:sample` and summarize failures | `opencode` / `opencode/deepseek-v4.1-flash-free` |
+| Final acceptance of a package and status update | Orchestrator |
+
+Do not give the fast helper ambiguous scope, multi-step features, schema work, security code, or files another agent is editing at the same time.
+
+## Writing A Delegation Brief
+
+Children start with no parent history. Every brief must stand alone:
+
+1. **Goal** - one sentence describing the outcome.
+2. **Context** - the work package or bug, the relevant decisions already made, links to the files.
+3. **Required reading** - the matching `docs/agents/*.md` guides (`domain.md`, `ui.md`, `verification.md`, `docs/security.md`, `branding.md`) and `v1.md` for the package.
+4. **Files in scope** - directories or files to touch, and files to leave alone.
+5. **Constraints** - HomeStock invariants (`AGENTS.md` code style, transactions through `lib/inventory.ts`, migrations via `lib/migrations.ts`, copy in both `en` and `pt-BR`, no unapproved dependencies or abstractions).
+6. **Acceptance criteria** - concrete, testable behavior and which tests or docs must change.
+7. **Verification** - exact commands expected to pass. Use `bun run typecheck`, `bun run test`, `bun run build` as applicable; UI work also follows `docs/agents/verification.md`.
+8. **Return format** - summary, changed files, commands run with results, open questions or risks.
+9. **Boundaries** - no commits, no pushes, no status changes in `v1.md` unless the brief says so.
+
+Use a short `title`, and set `role` (`implementation`, `research`, `review`, `design`, `test`, `general`) to match the task.
+
+## Isolation And Concurrency
+
+- Read-only exploration and doc work that touches no contested files can use `isolation: "shared"` with `mode: "async"` to run alongside other work.
+- Any task that edits code uses `isolation: "worktree"`. Each child gets its own checkout from the parent commit; uncommitted edits are not copied, so commit or hand over a patch when the child must build on your edits.
+- Never let two children edit the same file or the same work package concurrently. Parallelize across independent packages or disjoint areas (for example domain code with `codex` while UI for another package runs on `cursor`).
+- Prefer two or three concurrent children. Reuse an existing child thread with `t3_thread_send` for follow-up fixes to the same task so it keeps its context.
+- Cancel children that are no longer needed with `task_cancel`, and remove their leftover worktrees when the work is merged.
+
+## Review And Integration Loop
+
+1. **First pass** - the orchestrator reads the returned summary and inspects the diff itself.
+2. **Independent review** - for non-trivial changes (schema, stock mutations, auth/security, broad UI work), send the diff or branch to a reviewer on a different model: `grok-4.7` for UI/UX and broad second opinions, `gpt-6.3-astra` for domain logic when it did not implement the change.
+3. **Return findings** - send review findings back to the original implementer with `t3_thread_send`; the implementer produces a new fix commit rather than the reviewer rewriting the work.
+4. **Verification** - run `bun run typecheck`, `bun run test`, and `bun run build` yourself on the integrated result. Do not trust a reported pass alone.
+5. **Docs** - have the fast helper draft the `v1.md`, `CHECKLIST.md`, `README.md`, and `ROADMAP.md` updates when user-visible, then review them. Tick boxes and flip the work-package status only after acceptance.
+6. **Commit** - only when the user asks, one Conventional Commit per finished work package, after checks pass. Never push unasked.
+7. **Report** - what changed, how it was verified (real command results), which agent did what, and the next package.
+
+## Escalation Rules
+
+- A child is blocked, asks a product question, or proposes scope beyond `v1.md`: stop that task, decide with `docs/agents/decisions.md` defaults or ask the user, then send a new brief.
+- A child's fix fails the same check twice: take over the diagnosis or hand it to `codex` / `gpt-6.3-astra` with the failure log and prior attempts.
+- A task turns out to need schema or architecture changes: return it to the orchestrator; do not let a child improvise a migration or new abstraction.
+- Provider/model missing or changing: confirm the IDs with the T3 Code capabilities tool before delegating, update `AGENTS.md` and this guide together if the roster changes.
