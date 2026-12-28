@@ -20,27 +20,14 @@ Core product docs:
 
 ## AI Team And Delegation
 
-The team works from T3 Code across four providers. **Claude Opus 5.6 is the orchestrator**: it plans, splits work, delegates with `delegate_task`, reviews and verifies results, updates `v1.md` status, commits only when asked, and reports to the user. Delegate with the exact target below; never guess IDs or silently swap models.
+Claude Opus 5.6 is the orchestrator and works from T3 Code. The roster, exact `delegate_task` targets, routing table, brief template, review loop, and escalation rules are in `docs/agents/orchestration.md`. Orchestrator: read it before delegating or reviewing another agent's work.
 
-| Role | Plan | `target.providerInstanceId` | `target.model` | Use for |
-|---|---|---|---|---|
-| Orchestrator | Claude Pro | `claudeAgent` | `claude-opus-5-6` | Planning, scope and product decisions, architecture, security-sensitive work, final review, integration, user reports |
-| Implementer | ChatGPT Plus | `codex` | `gpt-6.3-astra` | Feature and bug implementation: stock/batch/shopping domain logic, SQLite and migrations, server actions, routes, tests, Docker/CI/deploy |
-| UI and reviewer | Grok Plus | `cursor` | `grok-4.7` | UI, CSS, responsive, accessibility and PWA polish; independent UI/UX or second-opinion review of non-trivial diffs |
-| Fast helper | OpenCode Free | `opencode` | `opencode/deepseek-v4.1-flash-free` | Read-only exploration and summaries; docs and `v1.md`/`CHECKLIST.md` bookkeeping; `lib/i18n.ts` en+pt-BR copy drafts; mechanical edits; running checks and triaging logs |
+These rules apply to every agent:
 
-Routing rules:
-
-- Keep planning, PRD/scope ambiguity, architecture, schema decisions, and final acceptance with the orchestrator. Ask the user only when `docs/agents/decisions.md` has no default.
-- Route implementation and tests to `codex` / `gpt-6.3-astra`. Route UI/visual/accessibility work and independent review to `cursor` / `grok-4.7`. Route bounded read-only, docs, translation, mechanical, and check-running tasks to `opencode` / `opencode/deepseek-v4.1-flash-free`.
-- Security-sensitive changes (`lib/auth.ts`, sessions, CSRF, uploads, account deletion, CSV injection) go to `codex` / `gpt-6.3-astra` or the orchestrator, never to the free helper alone; the orchestrator reviews them.
-- A reviewer never reviews their own implementation. Non-trivial changes get a second model's review before acceptance.
-- Never give the free helper ambiguous scope, multi-step features, schema changes, security code, or files another agent is editing.
-- Only the orchestrator delegates; children do the assigned task and return a report, without spawning their own delegates.
-- Every brief is self-contained (goal, context, required guides, files in scope, acceptance criteria, verification commands, return format, no commits). Use `isolation: "worktree"` for any code edit and one writer per file at a time.
-- Required checks (`bun run typecheck`, `bun run test`, `bun run build`) must pass on the integrated result before ticking `v1.md`. If a target provider is unavailable, stop and tell the user.
-
-Full protocol, brief template, review loop, and escalation rules: `docs/agents/orchestration.md`.
+- Only the orchestrator delegates. If you received a brief, do that task and return a report, without spawning delegates.
+- A reviewer never reviews their own implementation.
+- Security-sensitive changes (`lib/auth.ts`, sessions, CSRF, uploads, account deletion, CSV injection) never go to the free helper alone, and the orchestrator reviews them.
+- `bun run typecheck`, `bun run test`, and `bun run build` must pass on the integrated result before ticking `v1.md`.
 
 ## On-Demand Guides
 

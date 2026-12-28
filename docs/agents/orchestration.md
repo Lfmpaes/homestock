@@ -1,6 +1,6 @@
 # Orchestration Agent Guide
 
-Read this when you are orchestrating work across the AI team, writing a delegation brief, reviewing another agent's output, or coordinating parallel work. `AGENTS.md` holds the roster and the routing rules; this guide holds the how.
+Read this when you are orchestrating work across the AI team, writing a delegation brief, reviewing another agent's output, or coordinating parallel work. This guide holds the roster, targets, and routing; `AGENTS.md` keeps only the rules every agent follows.
 
 ## Team And Exact Targets
 
@@ -111,4 +111,4 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 - A child is blocked, asks a product question, or proposes scope beyond `v1.md`: stop that task, decide with `docs/agents/decisions.md` defaults or ask the user, then send a new brief.
 - A child's fix fails the same check twice: take over the diagnosis or hand it to `codex` / `gpt-6.3-astra` with the failure log and prior attempts.
 - A task turns out to need schema or architecture changes: return it to the orchestrator; do not let a child improvise a migration or new abstraction.
-- Provider/model missing or changing: confirm the IDs with the T3 Code capabilities tool before delegating, update `AGENTS.md` and this guide together if the roster changes.
+- Provider/model missing or changing: confirm the IDs with the T3 Code capabilities tool before delegating, update this guide if the roster changes.
