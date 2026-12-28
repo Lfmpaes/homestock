@@ -13,7 +13,7 @@ export type { InventoryItem, CategoryKey } from "./inventory-query";
 import { variantLabel } from "./variants";
 
 const dbPath = process.env.DATABASE_PATH ?? "./data/homestock.db";
-const resolvedDbPath = path.resolve(process.cwd(), dbPath);
+const resolvedDbPath = path.resolve(/* turbopackIgnore: true */ process.cwd(), dbPath);
 
 mkdirSync(path.dirname(resolvedDbPath), { recursive: true });
 

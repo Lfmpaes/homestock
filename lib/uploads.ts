@@ -20,8 +20,12 @@ export async function processImage(input: Buffer) {
 }
 
 export async function saveUploadedImage(file: File | null, uploadDir = path.join(process.cwd(), "public", "uploads")) {
-  if (!file || (!file.name && file.size === 0)) return null;
-  if (file.size === 0) throw new Error("Unsupported image format.");
+  if (!file) return null;
+  if (file.size === 0) {
+    // Server Actions can serialize an unselected file input with the literal name "undefined".
+    if (!file.name || (file.name === "undefined" && (!file.type || file.type === "application/octet-stream"))) return null;
+    throw new Error("Unsupported image format.");
+  }
   if (!allowedTypes.has(file.type)) {
     throw new Error("Unsupported image format.");
   }

@@ -54,7 +54,7 @@ Fixed:
 
 Checked and fine:
 
-- Server actions: Next.js 15 compares the `Origin` header with `Host` (or `X-Forwarded-Host`) and rejects mismatches, which is the CSRF defense for form posts. Cookies are `sameSite=lax`. Every action except setup, login, and logout calls `requireUser()`; `tests/account.test.ts` scans for this.
+- Server actions: Next.js 16 compares the `Origin` header with `Host` (or `X-Forwarded-Host`) and rejects mismatches, which is the CSRF defense for form posts. Cookies are `sameSite=lax`. Every action except setup, login, and logout calls `requireUser()`; `tests/account.test.ts` scans for this.
 - No GET handler changes data. The only route handler is the read-only, authenticated `GET /api/export/inventory`. Rendering a page only touches `sessions.last_seen_at`.
 - Cookies: session cookie is `httpOnly`, `sameSite=lax`, `secure` in production, `path=/`.
 - XSS: React escapes all user data. The only `dangerouslySetInnerHTML` is the constant theme bootstrap script in `app/layout.tsx`.

@@ -6,7 +6,7 @@ Guidance for AI coding agents working on HomeStock. Keep this file short: it sho
 
 HomeStock is a local-first household inventory manager for groceries, pantry staples, cleaning products, and other household consumables.
 
-Stack: Next.js 15 App Router, React 19, strict TypeScript, SQLite through `better-sqlite3`, Bun, server actions, and global CSS in `app/globals.css`.
+Stack: Next.js 16 App Router, React 19, strict TypeScript, SQLite through `better-sqlite3`, Bun, server actions, and global CSS in `app/globals.css`.
 
 Local runtime data: uploads live under `public/uploads`, and the SQLite database lives under `data/homestock.db` unless `DATABASE_PATH` is set. `bun run dev` uses `scripts/dev-server.cjs` so the local process title is `homestock`.
 

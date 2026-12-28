@@ -2,7 +2,7 @@
 {
   const assert: typeof import("node:assert/strict") = require("node:assert/strict");
   const { describe, test } = require("node:test") as typeof import("node:test");
-  const sharp = require("sharp") as typeof import("sharp");
+  const sharp = require("sharp") as typeof import("sharp").default;
   const { processImage, saveUploadedImage } = require("../lib/uploads.ts") as typeof import("../lib/uploads");
 
   async function photoWithLocation() {
@@ -49,7 +49,16 @@
       await assert.rejects(upload(new Uint8Array(5 * 1024 * 1024 + 1)), /5 MB/);
       await assert.rejects(upload(""), /Unsupported image format/);
       await assert.rejects(upload("unreadable"));
-      assert.equal(await saveUploadedImage(new File([], ""), dir), null);
+      for (const name of ["", "undefined"]) {
+        for (const type of ["", "application/octet-stream"]) {
+          assert.equal(await saveUploadedImage(new File([], name, { type }), dir), null);
+        }
+      }
+      for (const name of ["empty.png", "undefined"]) {
+        await assert.rejects(saveUploadedImage(new File([], name, { type: "image/png" }), dir), {
+          message: "Unsupported image format."
+        });
+      }
       assert.equal(await saveUploadedImage(null, dir), null);
       assert.deepEqual(await fs.readdir(dir), []);
     });
