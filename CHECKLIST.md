@@ -276,7 +276,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Versioned database migrations with upgrade tests. (WP1: `lib/migrations.ts`, `tests/migrations.test.ts`.)
 - [x] Docker/compose deployment and production deployment guide. (`Dockerfile`, `compose.yaml`, `docs/deployment.md`.)
 - [x] Backup/restore operator documentation (`docs/backup-restore.md` covers both the in-app backup/restore flow and manual SQLite/uploads procedures).
-- [ ] Changelog, versioning policy, and `1.0.0` release.
+- [~] Changelog, versioning policy, and README screenshots are in place for `0.1.0` (`CHANGELOG.md`, `package.json`, `docs/screenshots/`); `1.0.0` waits for UI design re-evaluation.
 
 - [x] Automated tests for first-user setup, login, logout, protected routes, password change, lockout, session revocation, and account deletion.
 - [x] Database-backed tests cover full transactional item creation (`createItem`), stock aggregation across variants, variant archive/restore, preferred-variant uniqueness, and purchases into a chosen variant.

@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to HomeStock are documented in this file.
+
+## Versioning Policy
+
+HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
+
+- **MAJOR (`X.0.0`)**: breaking changes to deployment requirements, configuration, backup formats, or manual upgrade steps. Database schema upgrades remain forward-compatible via versioned migrations whenever possible.
+- **MINOR (`1.X.0`)**: new user-facing features, workflows, exports, or preferences added in a backward-compatible way (including additive SQLite migrations).
+- **PATCH (`1.0.X`)**: bug fixes, security patches, accessibility and responsive refinements, and documentation updates.
+
+## [0.1.0] - 2026-12-28
+
+First feature-complete, self-hostable release of HomeStock for a single local household (`v1.0.0` awaits a dedicated UI design review and overhaul).
+
+### Added
+
+- **Versioned SQLite migrations (WP1–WP10):** `PRAGMA user_version` runner (`lib/migrations.ts`, schema versions 1–6) with transactional upgrades, upgrade tests, and multi-process startup safety (`lib/db-startup.ts`).
+- **Product variants ("Brands & sizes", WP2):** add, edit, archive, and restore brands/sizes per item, preferred brand selection, variant photos, manual barcode field, and inline variant creation during purchases.
+- **Batches and audit-safe corrections (WP3):** purchase-level stock rows ("What you have"), metadata editing, exact-amount corrections, mark as finished, discarded/expired disposals, location transfers, grouped operations, compensating undo movements, and non-stock `inventory_events` audit log.
+- **Expiration tracking (WP4):** expired and expiring-soon states per batch and item, "Use soon" dashboard section, and first-to-use batch suggestions.
+- **Shopping list lifecycle (WP5):** automatic target-gap suggestions alongside manual and free-form items, hide/restore suggestions, quantity overrides, variant/location/date/price confirmation, recently bought undo, category filtering and grouping, text/CSV exports, and print view.
+- **Inventory search, filters, sorting, and card summaries (WP6):** rich search (name, brand, product, version, barcode, group, location, notes), URL-persisted filters (group, smaller group, storage spot, status, expiration, missing photo, archived), five sort orders, expandable card summaries, and pagination (`48` items per page).
+- **History filters and pagination (WP7):** URL-persisted filters by item, group, change type, and time-zone-aware date range, entry-based pagination (`25` entries per page), responsible user display, and bidirectional links between undone changes and originals.
+- **Account and security (WP8):** password change revoking other sessions, active session management, SQLite-backed failed-login throttling, account deletion with export offer, security headers, EXIF/GPS metadata stripping, and CSV formula-injection neutralization (`lib/csv.ts`).
+- **Backup, import, and export (WP9):** full local ZIP backup (consistent SQLite snapshot + `public/uploads`), password-confirmed live-safe restore with ZIP32/zip-bomb/path-traversal validation and automatic schema migrations, authenticated CSV exports (inventory, variants, batches, movements, audit events, shopping list), and validated CSV item import with downloadable template.
+- **Preferences and in-app notifications (WP10):** household preferences (`/settings/preferences`) for currency, IANA time zone, expiration alert window (`0–365` days), and optional/required correction reasons; locale- and preference-aware date/currency formatting; local in-app notification center (`/notifications`) with responsive Alerts indicator and per-item mute toggles.
+- **Installable PWA (WP11):** web app manifest, maskable and Apple touch icons, localized `/offline` fallback, and network-first service worker for offline reading (cleared on sign-out).
+- **UI passes, accessibility, and quality (WP12):** WCAG 2.2 AA accessibility audit, responsive verification across desktop, tablet, and smartphone (light/dark, English and Brazilian Portuguese), local native font stack, localized 404 page, ESLint 9 (`eslint-config-next`, `--max-warnings=0`), and 194 automated tests.
+- **Deployment and operator docs (WP13):** `Dockerfile`, `compose.yaml`, production deployment and reverse-proxy guide (`docs/deployment.md`), in-app and manual backup/restore guide (`docs/backup-restore.md`), browser compatibility notes, and README screenshots.

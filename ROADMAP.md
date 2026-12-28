@@ -21,13 +21,13 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [x] Complete product-variant management, including preferred variants.
 - [x] Add batch detail and correction workflows with audit-safe movements.
 - [x] Improve shopping-list editing, removal, and completion for manual items.
-- [ ] Add history filters and richer export options.
+- [x] Add history filters and richer export options.
 - [x] Add expiration views and expired-item states (expired and "expires soon" indicators, dashboard "Use soon" section, and first-to-use purchase suggestions).
-- [ ] Add expiration filters and sorting.
+- [x] Add expiration filters and sorting.
 - [x] Add password change, account deletion, and session-management flows.
-- [ ] Add focused automated coverage for authentication, inventory math, shopping lists, uploads, and exports.
-- [ ] Document backup, restore, migrations, and production deployment.
-- [ ] Add screenshots and a first versioned release.
+- [x] Add focused automated coverage for authentication, inventory math, shopping lists, uploads, and exports.
+- [x] Document backup, restore, migrations, and production deployment.
+- [x] Add screenshots and a first versioned release.
 
 ## v1.0 — First stable release
 
@@ -35,16 +35,16 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 
 - [x] Versioned database migrations and responsible-user tracking on movements.
 - [x] Batch-level expiration states and a dashboard expiration section.
-- [ ] Configurable alert window.
+- [x] Configurable alert window.
 - [x] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
-- [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
+- [x] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
 - [x] Session revocation and failed-login protection (password change, session list, lockout, account deletion, CSV formula protection).
-- [ ] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.
-- [ ] Currency, time zone, and alert preferences, plus in-app low-stock and expiration indicators.
+- [x] Full backup/restore, CSV import, and exports for variants, batches, movements, and shopping list.
+- [x] Currency, time zone, and alert preferences, plus in-app low-stock and expiration indicators.
 - [x] Installable PWA with offline reading.
 - [x] English and Brazilian Portuguese interface.
-- [ ] Accessibility review (WCAG 2.2 AA), responsive verification, and broad automated coverage.
-- [ ] Docker/compose deployment, operator docs, changelog, and a `1.0.0` release.
+- [x] Accessibility review (WCAG 2.2 AA), responsive verification, and broad automated coverage.
+- [ ] Docker/compose deployment, operator docs, changelog, UI design sign-off, and a `1.0.0` release (currently at `0.1.0`).
 
 The detailed work packages, order, and progress live in [docs/agents/v1.md](docs/agents/v1.md).
 

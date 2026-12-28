@@ -9,7 +9,7 @@
   ![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
   ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
   ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
-  ![Status](https://img.shields.io/badge/status-MVP%20in%20development-f59e0b?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-0.1.0-f59e0b?style=for-the-badge)
   ![License](https://img.shields.io/badge/license-GPLv3-2f855a?style=for-the-badge)
 </div>
 
@@ -23,7 +23,7 @@ HomeStock helps you answer the practical questions that usually get solved by me
 - 📦 Where is a product stored?
 - 🕒 When did stock change, and by how much?
 
-The current app is a self-hosted, single-user MVP built with Next.js App Router and SQLite. It runs locally, keeps inventory data in a local database, and stores uploaded item images on disk.
+The current app is a self-hosted, single-household `v0.1.0` release built with Next.js App Router and SQLite. It runs locally, keeps inventory data in a local database, and stores uploaded item images on disk.
 
 ## 🚀 Major Features
 
@@ -54,11 +54,17 @@ The current app is a self-hosted, single-user MVP built with Next.js App Router 
 
 ## 📸 Screenshots
 
-TBA
+| Home (Desktop) | Inventory (Desktop) |
+| --- | --- |
+| <img src="./docs/screenshots/home-desktop.png" alt="HomeStock Home desktop view" width="560" /> | <img src="./docs/screenshots/inventory-desktop.png" alt="HomeStock Inventory desktop view" width="560" /> |
+
+| Shopping List (Mobile) | Inventory Dark Mode (Mobile) |
+| --- | --- |
+| <img src="./docs/screenshots/shopping-mobile.png" alt="HomeStock Shopping List mobile view" width="280" /> | <img src="./docs/screenshots/inventory-dark-mobile.png" alt="HomeStock Inventory dark mobile view" width="280" /> |
 
 ## 🏗️ Current Status
 
-HomeStock is currently in **MVP development**.
+HomeStock **v0.1.0** is feature-complete for self-hosted, single-household daily use, while visual design refinements are still underway ahead of `1.0.0`. See [`CHANGELOG.md`](CHANGELOG.md) for the full release summary and Semantic Versioning policy.
 
 Currently implemented:
 
@@ -80,13 +86,12 @@ Currently implemented:
 - ✅ Editable categories, subcategories, and storage locations
 - ✅ Installable PWA with offline reading of recently viewed pages
 
-Planned next:
+Planned for post-v1.0:
 
-- 🏷️ Complete product and brand management
-- ⏰ Expiration filters, sorting, alerts, and alert preferences
-- 📷 Barcode scanning
-- 👥 Household sharing
-- 📲 Offline writes (the minimal PWA is already available)
+- 👥 Multi-user households with roles and shared access
+- 📷 Camera barcode scanning and product lookup
+- 📊 Spending, consumption, and waste reports
+- 📲 Offline write queue with conflict handling (offline reading is already available)
 
 ## 🛠️ Local Setup
 
@@ -122,6 +127,14 @@ bun run start
 
 HomeStock is an installable web app. Browsers only offer installation and service workers on HTTPS (or `localhost`), so serve a production build (`bun run build` and `bun run start`) behind HTTPS, then use "Install app" or "Add to Home Screen" (Share menu on iOS Safari). Recently viewed pages stay readable offline, and an offline banner explains that changes are unavailable until you reconnect. Signing out removes the saved pages from the device. Changes made while offline are not queued. The service worker is only registered in production builds, not in `bun run dev`.
 
+### Lint
+
+```bash
+bun run lint
+```
+
+Runs ESLint 9 with `eslint-config-next` (`--max-warnings=0`).
+
 ### Typecheck
 
 ```bash
@@ -134,7 +147,7 @@ bun run typecheck
 bun run test
 ```
 
-The test suite currently covers the core stock-status and restock-quantity calculations. More workflow and integration coverage is planned as the MVP stabilizes.
+Covers stock calculations, transactional inventory mutations, variants, batches/reversals, history filters/pagination, inventory search/filters/sorting, expiration tracking, shopping list lifecycle, account security, uploads, CSV import/export, backup/restore, preferences/notifications, and schema migrations.
 
 ### Sample data
 
@@ -166,6 +179,7 @@ docker compose up -d --build   # http://localhost:3000, data in named volumes
 
 ## 📚 Project Docs
 
+- [`CHANGELOG.md`](CHANGELOG.md) - Release notes and Semantic Versioning policy
 - [`PRD.md`](PRD.md) - Product requirements and domain direction
 - [`PLAN.md`](PLAN.md) - MVP implementation plan
 - [`CHECKLIST.md`](CHECKLIST.md) - Execution checklist
