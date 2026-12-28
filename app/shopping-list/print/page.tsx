@@ -10,6 +10,11 @@ import { filterShoppingRows, getShoppingList, groupShoppingRows, parseShoppingVi
 export const dynamic = "force-dynamic";
 
 // Print-friendly checklist without app navigation. The same `category` and `group` query as the list page apply.
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.shopping.title };
+}
+
 export default async function ShoppingListPrintPage({
   searchParams
 }: {

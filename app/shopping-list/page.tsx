@@ -24,6 +24,11 @@ function listHref(path: string, query: string) {
   return query ? `${path}?${query}` : path;
 }
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.shopping.title };
+}
+
 export default async function ShoppingListPage({
   searchParams
 }: {
@@ -53,7 +58,7 @@ export default async function ShoppingListPage({
   const copyText = shoppingListText(rows, view, { title: t.shopping.title, otherLabel: t.shopping.otherGroup, translate: text });
 
   return (
-    <AppShell active="shopping-list" title={t.shopping.title}>
+    <AppShell active="shopping-list">
       <section className="page-header dashboard-header">
         <div>
           <h1 className="title">{t.shopping.title}</h1>
@@ -76,7 +81,7 @@ export default async function ShoppingListPage({
         </div>
       </section>
 
-      {params.error ? <p className="error">{text(params.error)}</p> : null}
+      {params.error ? <p className="error" role="alert">{text(params.error)}</p> : null}
 
       <section className="grid two-col" style={{ alignItems: "start" }}>
         <div className="grid">
@@ -117,6 +122,7 @@ export default async function ShoppingListPage({
                 {view.grouped ? <h2 className="shopping-group-title">{group.label}</h2> : null}
                 {group.rows.map((row) => (
                   <ShoppingRowCard
+                    heading={view.grouped ? "h3" : "h2"}
                     key={row.id}
                     locations={locations}
                     purchaseItem={row.itemTypeId ? purchaseItems.get(row.itemTypeId) : undefined}

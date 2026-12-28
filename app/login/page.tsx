@@ -5,6 +5,11 @@ import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.auth.signIn };
+}
+
 export default async function LoginPage({
   searchParams
 }: {

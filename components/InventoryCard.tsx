@@ -8,7 +8,7 @@ import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "./Ex
 
 // The title link stretches over the whole card (see `.item-title a::after`). The stepper sits above it as a
 // sibling, so forms and buttons are never nested inside the link.
-export async function InventoryCard({ item, summary, view }: { view?: string; item: InventoryItem; summary?: InventorySummary[] }) {
+export async function InventoryCard({ item, summary, view, heading: Heading = "h3" }: { heading?: "h2" | "h3"; view?: string; item: InventoryItem; summary?: InventorySummary[] }) {
   const { t, text, unitShort, date } = await getTranslator();
   const progress = item.targetQuantity ? Math.min((item.currentQuantity / item.targetQuantity) * 100, 100) : null;
   const expirationState = item.expiration.state;
@@ -25,9 +25,9 @@ export async function InventoryCard({ item, summary, view }: { view?: string; it
       <div className="item-head">
         {item.imagePath ? <Image alt="" className="item-image" height={48} src={item.imagePath} width={48} /> : null}
         <div className="item-heading">
-          <h3 className="item-title">
+          <Heading className="item-title">
             <Link href={`/inventory/${item.id}`}>{item.name}</Link>
-          </h3>
+          </Heading>
           <span className="eyebrow">
             {text(item.categoryName)}
             {item.locationName ? ` • ${text(item.locationName)}` : ""}

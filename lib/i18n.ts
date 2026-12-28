@@ -63,7 +63,9 @@ const en = {
     list: "List",
     history: "History",
     settings: "Settings",
-    signOut: "Sign out"
+    signOut: "Sign out",
+    main: "Main",
+    skip: "Skip to content"
   },
   common: {
     back: "Back",
@@ -532,7 +534,6 @@ const en = {
   },
   account: {
     title: "Account & security",
-    pageSubtitle: "Your password, signed-in devices, and account.",
     errors: {
       usernameTooShort: "Use at least 3 characters for the username.",
       passwordTooShort: "Use at least 8 characters for the password.",
@@ -551,14 +552,13 @@ const en = {
       otherSessionsRevoked: "Other devices signed out."
     } as Record<string, string>,
     passwordTitle: "Change password",
-    passwordSubtitle: "Pick a new password. Other devices will be signed out.",
+    passwordSubtitle: "Your other devices will be signed out.",
     currentPassword: "Current password",
     newPassword: "New password",
     newPasswordHint: "At least 8 characters.",
     confirmPassword: "Repeat new password",
     savePassword: "Change password",
     devicesTitle: "Signed-in devices",
-    devicesSubtitle: "Devices that are currently signed in to your account.",
     thisDevice: "This device",
     unknownDevice: "Unknown device",
     deviceName: (browser: string | null, os: string | null) =>
@@ -622,7 +622,9 @@ const ptBR: Dictionary = {
     list: "Lista",
     history: "Histórico",
     settings: "Ajustes",
-    signOut: "Sair"
+    signOut: "Sair",
+    main: "Principal",
+    skip: "Pular para o conteúdo"
   },
   common: {
     back: "Voltar",
@@ -1102,7 +1104,6 @@ const ptBR: Dictionary = {
   },
   account: {
     title: "Conta e segurança",
-    pageSubtitle: "Sua senha, os dispositivos conectados e a conta.",
     errors: {
       usernameTooShort: "Use pelo menos 3 caracteres no usuário.",
       passwordTooShort: "Use pelo menos 8 caracteres na senha.",
@@ -1121,14 +1122,13 @@ const ptBR: Dictionary = {
       otherSessionsRevoked: "Outros dispositivos desconectados."
     } as Record<string, string>,
     passwordTitle: "Alterar senha",
-    passwordSubtitle: "Escolha uma nova senha. Os outros dispositivos serão desconectados.",
+    passwordSubtitle: "Os outros dispositivos serão desconectados.",
     currentPassword: "Senha atual",
     newPassword: "Nova senha",
     newPasswordHint: "Pelo menos 8 caracteres.",
     confirmPassword: "Repita a nova senha",
     savePassword: "Alterar senha",
     devicesTitle: "Dispositivos conectados",
-    devicesSubtitle: "Dispositivos que estão conectados à sua conta agora.",
     thisDevice: "Este dispositivo",
     unknownDevice: "Dispositivo desconhecido",
     deviceName: (browser: string | null, os: string | null) =>

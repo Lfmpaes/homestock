@@ -50,7 +50,7 @@ export async function ProductVariants({
                   <Image alt="" className="variant-thumb" height={56} src={variant.imagePath} width={56} />
                 ) : null}
                 <div className="variant-info">
-                  <strong>{variantDisplayName(variant)}</strong>
+                  <h3 id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
                   {variant.preferred ? <p className="variant-usual">{t.itemDetail.usuallyBuy}</p> : null}
                   <VariantMeta parts={[variantPackageLabel(variant), variant.locationNames ? textList(variant.locationNames) : null]} />
                   {variant.barcode ? <p className="muted">{t.variants.barcodeLine(variant.barcode)}</p> : null}
@@ -65,7 +65,7 @@ export async function ProductVariants({
                 <div className="variant-actions">
                   {variant.preferred ? null : (
                     <VariantForm action={setPreferredVariantAction} itemTypeId={item.id} variantId={variant.id}>
-                      <button className="btn secondary" type="submit">
+                      <button aria-describedby={`brand-${variant.id}`} className="btn secondary" type="submit">
                         {t.variants.setUsual}
                       </button>
                     </VariantForm>
@@ -99,7 +99,7 @@ export async function ProductVariants({
                     </form>
                     <div className="disclosure-archive">
                       <VariantForm action={archiveVariantAction} itemTypeId={item.id} variantId={variant.id}>
-                        <button className="btn warning" type="submit">
+                        <button aria-describedby={`brand-${variant.id}`} className="btn warning" type="submit">
                           {t.common.archive}
                         </button>
                       </VariantForm>
@@ -149,12 +149,12 @@ export async function ProductVariants({
             {archivedVariants.map((variant) => (
               <article className="item-product-row" key={variant.id}>
                 <div>
-                  <strong>{variantDisplayName(variant)}</strong>
+                  <h3 id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
                   <VariantMeta parts={[variantPackageLabel(variant)]} />
                 </div>
                 {editable ? (
                   <VariantForm action={restoreVariantAction} itemTypeId={item.id} variantId={variant.id}>
-                    <button className="btn secondary" type="submit">
+                    <button aria-describedby={`brand-${variant.id}`} className="btn secondary" type="submit">
                       {t.common.restore}
                     </button>
                   </VariantForm>

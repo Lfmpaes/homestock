@@ -1,10 +1,15 @@
-import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { updatePreferencesAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { currencies, getPreferences, timeZones } from "@/lib/preferences";
+
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.preferences.title };
+}
 
 export default async function PreferencesPage({ searchParams }: {
   searchParams: Promise<{ saved?: string; error?: string }>;
@@ -19,7 +24,7 @@ export default async function PreferencesPage({ searchParams }: {
     <AppShell active="settings">
       <header className="page-header add-page-header">
         <h1 className="title">{t.preferences.title}</h1>
-        <Link className="add-page-back" href="/settings">{t.common.back}</Link>
+        <BackLink href="/settings" label={t.common.back} />
       </header>
       {params.error === "invalid" ? <p className="error preferences-message" role="alert">{t.preferences.invalid}</p> : null}
       {params.saved === "preferences" ? <p className="notice preferences-message" role="status">{t.preferences.saved}</p> : null}

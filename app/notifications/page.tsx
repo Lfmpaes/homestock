@@ -5,6 +5,11 @@ import { requireUser } from "@/lib/auth";
 import { getHouseholdNotifications } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.alerts.title };
+}
+
 export default async function NotificationsPage() {
   await requireUser();
   const { t, locale, date, unitShort } = await getTranslator();

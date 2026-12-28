@@ -1,6 +1,6 @@
 import Link from "next/link";
-import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { ItemForm, PurchaseForm } from "@/components/Forms";
 import { requireUser } from "@/lib/auth";
 import { getInventoryItems } from "@/lib/db";
@@ -9,6 +9,11 @@ import { getTranslator } from "@/lib/locale";
 export const dynamic = "force-dynamic";
 
 type AddMode = "item" | "purchase";
+
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.addPage.title };
+}
 
 export default async function AddInventoryPage({
   searchParams
@@ -24,13 +29,10 @@ export default async function AddInventoryPage({
   const selectedItemId = Number(params.item) || undefined;
 
   return (
-    <AppShell active="inventory" title={t.addPage.title}>
+    <AppShell active="inventory">
       <section className="page-header add-page-header">
         <h1 className="title">{t.addPage.title}</h1>
-        <Link className="add-page-back" href="/inventory">
-          <BackIcon className="action-icon" aria-hidden="true" />
-          <span>{t.common.back}</span>
-        </Link>
+        <BackLink href="/inventory" label={t.common.back} />
       </section>
 
       <div className="inventory-add-layout">
@@ -43,7 +45,7 @@ export default async function AddInventoryPage({
           </Link>
         </nav>
 
-        {params.error ? <p className="error">{text(params.error)}</p> : null}
+        {params.error ? <p className="error" role="alert">{text(params.error)}</p> : null}
 
         {mode === "purchase" && items.length === 0 ? (
           <div className="card card-pad empty-state">
@@ -59,16 +61,5 @@ export default async function AddInventoryPage({
         )}
       </div>
     </AppShell>
-  );
-}
-
-type IconProps = SVGProps<SVGSVGElement>;
-
-function BackIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M15.5 5.5 9 12l6.5 6.5" />
-      <path d="M10 12h8.5" />
-    </svg>
   );
 }

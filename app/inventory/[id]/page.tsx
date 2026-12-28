@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { ItemDetails } from "@/components/ItemDetails";
 import { requireUser } from "@/lib/auth";
 import { getItemBatches } from "@/lib/batches";
@@ -10,6 +11,13 @@ import { getHistoryEntries } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+  // The title carries household data, so it needs the same sign-in check as the page.
+  await requireUser();
+  const item = getInventoryItemDetail(Number((await params).id));
+  return item ? { title: item.name } : {};
+}
 
 export default async function InventoryItemPage({
   params,
@@ -46,7 +54,7 @@ export default async function InventoryItemPage({
   const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
 
   return (
-    <AppShell active="inventory" title={item.name}>
+    <AppShell active="inventory">
       <section className="page-header add-page-header item-detail-header">
         <div>
           <h1 className="title">{item.name}</h1>
@@ -61,15 +69,13 @@ export default async function InventoryItemPage({
               {t.common.addPurchase}
             </Link>
           ) : null}
-          <Link className="add-page-back" href={backHref}>
-            {t.common.back}
-          </Link>
+          <BackLink href={backHref} label={t.common.back} />
         </div>
       </section>
 
-      {query.error ? <p className="error">{text(query.error)}</p> : null}
-      {query.updated === "1" ? <p className="notice">{t.itemDetail.saved}</p> : null}
-      {query.restored === "1" ? <p className="notice">{t.itemDetail.restored}</p> : null}
+      {query.error ? <p className="error" role="alert">{text(query.error)}</p> : null}
+      {query.updated === "1" ? <p className="notice" role="status">{t.itemDetail.saved}</p> : null}
+      {query.restored === "1" ? <p className="notice" role="status">{t.itemDetail.restored}</p> : null}
 
       <ItemDetails
         categories={categories}

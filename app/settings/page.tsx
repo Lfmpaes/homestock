@@ -8,6 +8,11 @@ import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.settings.title };
+}
+
 export default async function SettingsPage({
   searchParams
 }: {
@@ -18,14 +23,14 @@ export default async function SettingsPage({
   const { locale, t, text } = await getTranslator();
 
   return (
-    <AppShell active="settings" title={t.settings.title}>
+    <AppShell active="settings">
       <section className="page-header">
         <div>
           <h1 className="title">{t.settings.title}</h1>
         </div>
       </section>
 
-      {params.error ? <p className="error">{text(params.error)}</p> : null}
+      {params.error ? <p className="error" role="alert">{text(params.error)}</p> : null}
 
       <section className="settings-overview">
         <div className="card settings-row-list">

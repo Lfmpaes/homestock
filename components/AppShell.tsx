@@ -7,7 +7,6 @@ import { getTranslator } from "@/lib/locale";
 
 type AppShellProps = {
   active: "dashboard" | "inventory" | "shopping-list" | "history" | "settings" | "notifications";
-  title?: string;
   children: React.ReactNode;
 };
 
@@ -76,19 +75,19 @@ export async function AppShell({ active, children }: AppShellProps) {
   const { t } = await getTranslator();
   const count = getHouseholdNotifications().length;
   const bell = (mobile: boolean) => (
-    <Link className={mobile ? "alert-bell" : `nav-link alerts-nav${active === "notifications" ? " active" : ""}`} href="/notifications" aria-current={active === "notifications" ? "page" : undefined}
-      aria-label={`${mobile ? t.alerts.title : t.alerts.short}${count ? ` (${count})` : ""}`}>
+    <Link className={mobile ? "alert-bell" : `nav-link alerts-nav${active === "notifications" ? " active" : ""}`} href="/notifications" aria-current={active === "notifications" ? "page" : undefined}>
       <svg className={mobile ? undefined : "nav-icon"} width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
         strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M5 10a7 7 0 0 1 14 0c0 5 2 5 2 7H3c0-2 2-2 2-7ZM10 20a2.5 2.5 0 0 0 4 0" />
       </svg>
-      {!mobile && t.alerts.short}
-      {count > 0 ? <span className="alert-count" aria-hidden="true">{count > 99 ? "99+" : String(count)}</span> : null}
+      {mobile ? <span className="visually-hidden">{t.alerts.title}</span> : t.alerts.short}{" "}
+      {count > 0 ? <span className="alert-count">{count > 99 ? "99+" : String(count)}</span> : null}
     </Link>
   );
 
   return (
     <div className="shell">
+      <a className="btn skip-link" href="#content">{t.nav.skip}</a>
       <aside className="sidebar">
         <Link aria-label="HomeStock" className="brand" href="/dashboard">
           <span className="brand-mark">
@@ -97,7 +96,7 @@ export async function AppShell({ active, children }: AppShellProps) {
           <span className="brand-name">HomeStock</span>
         </Link>
 
-        <nav className="nav-list">
+        <nav aria-label={t.nav.main} className="nav-list">
           {navItems.map((item) => (
             <Link
               aria-current={active === item.key ? "page" : undefined}
@@ -127,12 +126,12 @@ export async function AppShell({ active, children }: AppShellProps) {
         {bell(true)}
       </header>
 
-      <main className="content">
+      <main className="content" id="content" tabIndex={-1}>
         <OfflineStatus title={t.offline.title} message={t.offline.banner} />
         {children}
       </main>
 
-      <nav className="bottom-nav">
+      <nav aria-label={t.nav.main} className="bottom-nav">
         {navItems.map((item) => (
           <Link
             aria-current={active === item.key ? "page" : undefined}

@@ -1,10 +1,15 @@
-import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { CsvImport, DataFile, RestoreButton, RestoreError } from "@/components/DataManagement";
 import { isAccountErrorCode } from "@/lib/account";
 import { restoreBackupAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { getTranslator } from "@/lib/locale";
+
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.data.title };
+}
 
 export default async function DataPage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const user = await requireUser();
@@ -15,10 +20,10 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
     error === "newer" ? labels.newer : error === "invalid" ? labels.invalid : null;
 
   return (
-    <AppShell active="settings" title={labels.title}>
+    <AppShell active="settings">
       <section className="page-header add-page-header">
         <h1 className="title">{labels.title}</h1>
-        <Link className="add-page-back" href="/settings"><span>{t.common.back}</span></Link>
+        <BackLink href="/settings" label={t.common.back} />
       </section>
       {error === "backup" && <p role="alert" className="error">{labels.backupError}</p>}
       {saved === "restored" && <p role="status" className="notice">{labels.restored}</p>}

@@ -9,6 +9,16 @@ import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({
+  searchParams
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ t }, params] = await Promise.all([getTranslator(), searchParams]);
+  const view = parseInventoryView(params);
+  return { title: view.archived ? t.inventory.archivedTitle : t.inventory.title };
+}
+
 export default async function InventoryPage({
   searchParams
 }: {
@@ -39,7 +49,7 @@ export default async function InventoryPage({
     : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
 
   return (
-    <AppShell active="inventory" title={t.inventory.title}>
+    <AppShell active="inventory">
       <section className="page-header inventory-header">
         <div>
           <h1 className="title">{showArchived ? t.inventory.archivedTitle : t.inventory.title}</h1>
@@ -127,7 +137,7 @@ export default async function InventoryPage({
         {items.length ? (
           <div className="grid inventory-grid">
             {items.map((item) => (
-              <InventoryCard view={inventoryQuery(view)} summary={summaries.get(item.id)} item={item} key={item.id} />
+              <InventoryCard heading="h2" view={inventoryQuery(view)} summary={summaries.get(item.id)} item={item} key={item.id} />
             ))}
           </div>
         ) : filtered ? (

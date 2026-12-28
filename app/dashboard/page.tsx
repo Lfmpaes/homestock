@@ -4,22 +4,29 @@ import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { UseSoonSection } from "@/components/UseSoonSection";
 import { requireUser } from "@/lib/auth";
-import { db, getDashboardStats, getInventoryItems, getMovements } from "@/lib/db";
+import { db, getDashboardStats, getInventoryItems } from "@/lib/db";
+import { getHistoryEntries } from "@/lib/history";
+import { roundQuantity } from "@/lib/inventory";
 import { householdExpirationContext } from "@/lib/preferences";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.dashboard.title };
+}
+
 export default async function DashboardPage() {
   await requireUser();
   const stats = getDashboardStats();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
-  const movements = getMovements(5);
+  const changes = getHistoryEntries(db, { limit: 5 });
   const expirationContext = householdExpirationContext(db);
   const { locale, t, movementLabel } = await getTranslator();
 
   return (
-    <AppShell active="dashboard" title={t.dashboard.title}>
+    <AppShell active="dashboard">
       <section className="page-header dashboard-header">
         <div>
           <h1 className="title">{t.dashboard.title}</h1>
@@ -66,27 +73,37 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <aside className="home-section">
+        <div className="home-section">
           <h2 className="section-title">{t.dashboard.recentChanges}</h2>
-          {movements.length ? (
+          {changes.length ? (
             <div className="change-list">
-              {movements.map((movement) => (
-                <div className="change-row" key={movement.id}>
-                  <div>
-                    <strong>{movement.itemName}</strong>
-                    <div className="muted">{movementLabel(movement.movementType)}</div>
-                  </div>
-                  <span className="change-delta">
-                    {movement.quantityDelta > 0 ? "+" : ""}
-                    {movement.quantityDelta}
-                  </span>
-                </div>
-              ))}
+              {changes.map((entry) => {
+                const delta = entry.kind === "movement" ? roundQuantity(entry.rows.reduce((sum, row) => sum + row.quantityDelta, 0)) : 0;
+                const label =
+                  entry.kind === "event"
+                    ? t.history.events[entry.eventType] ?? t.history.events.fallback
+                    : movementLabel(entry.movementType.startsWith("transfer") ? "transfer" : entry.movementType);
+                return (
+                  <Link className="change-row" href={`/inventory/${entry.itemTypeId}`} key={entry.key}>
+                    <div>
+                      <strong>{entry.itemName}</strong>
+                      <div className="muted">{label}</div>
+                    </div>
+                    {delta === 0 ? null : (
+                      <span className="change-delta">
+                        {delta > 0 ? "+" : ""}
+                        {delta}
+                      </span>
+                    )}
+                    <span className="settings-link-arrow" aria-hidden="true" />
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <p className="subtitle">{t.dashboard.noRecentChanges}</p>
           )}
-        </aside>
+        </div>
       </section>
     </AppShell>
   );

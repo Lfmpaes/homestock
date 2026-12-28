@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { BackLink } from "@/components/BackLink";
 import { describeUserAgent, isAccountErrorCode, listSessions } from "@/lib/account";
 import {
   changePasswordAction,
@@ -12,6 +12,11 @@ import { db } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.account.title };
+}
 
 export default async function AccountSettingsPage({
   searchParams
@@ -29,15 +34,10 @@ export default async function AccountSettingsPage({
   const saved = params.saved && Object.hasOwn(t.account.saved, params.saved) ? t.account.saved[params.saved] : null;
 
   return (
-    <AppShell active="settings" title={t.account.title}>
+    <AppShell active="settings">
       <section className="page-header add-page-header">
-        <div>
-          <h1 className="title">{t.account.title}</h1>
-          <p className="subtitle">{t.account.pageSubtitle}</p>
-        </div>
-        <Link className="add-page-back" href="/settings">
-          <span>{t.common.back}</span>
-        </Link>
+        <h1 className="title">{t.account.title}</h1>
+        <BackLink href="/settings" label={t.common.back} />
       </section>
 
       {error ? (
@@ -80,10 +80,7 @@ export default async function AccountSettingsPage({
 
         <article className="card card-pad settings-section-card">
           <div className="settings-action-row">
-            <div>
-              <h2 className="settings-section-title">{t.account.devicesTitle}</h2>
-              <p className="subtitle">{t.account.devicesSubtitle}</p>
-            </div>
+            <h2 className="settings-section-title">{t.account.devicesTitle}</h2>
             {hasOtherSessions ? (
               <form action={revokeOtherSessionsAction}>
                 <button className="btn btn-secondary" type="submit">
@@ -100,7 +97,7 @@ export default async function AccountSettingsPage({
                   <div>
                     <h3>
                       {t.account.deviceName(browser, os)}
-                      {session.isCurrent ? <span className="chip"> {t.account.thisDevice}</span> : null}
+                      {session.isCurrent ? <span className="muted"> · {t.account.thisDevice}</span> : null}
                     </h3>
                     <p className="muted">
                       {t.account.lastActive(dateTime(session.lastSeenAt))} · {t.account.signedInOn(dateTime(session.createdAt))}

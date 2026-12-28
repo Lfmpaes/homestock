@@ -31,8 +31,10 @@ export async function ShoppingRowCard({
   view,
   purchaseItem,
   locations,
-  savedItems
+  savedItems,
+  heading: Heading
 }: SharedProps & {
+  heading: "h2" | "h3";
   row: ShoppingRow;
   purchaseItem: PurchaseItemOption | undefined;
   locations: Array<{ id: number; name: string }>;
@@ -41,6 +43,8 @@ export async function ShoppingRowCard({
   const { t, text } = await getTranslator();
   const isSuggestion = row.source === "auto";
   const isSaved = row.itemTypeId !== null;
+  // Rows repeat the same buttons, so each one is described by the name of its item.
+  const nameId = `row-${row.id}`;
   const purchaseOption = purchaseItem
     ? {
         ...purchaseItem,
@@ -53,7 +57,7 @@ export async function ShoppingRowCard({
 
   const info = (
     <div className="shopping-row-info">
-      <strong className="shopping-row-name">{row.name}</strong>
+      <Heading className="shopping-row-name" id={nameId}>{row.name}</Heading>
       {isSaved ? (
         <div className="muted">
           {row.categoryName ? text(row.categoryName) : null}
@@ -84,18 +88,18 @@ export async function ShoppingRowCard({
           </div>
 
           <div className="shopping-row-actions">
-            <button className="btn shopping-primary-action" type="submit">
+            <button aria-describedby={nameId} className="btn shopping-primary-action" type="submit">
               {t.shopping.bought}
             </button>
             {isSuggestion ? (
-              <button className="btn secondary" formAction={hideShoppingSuggestionAction} formNoValidate type="submit">
+              <button aria-describedby={nameId} className="btn secondary" formAction={hideShoppingSuggestionAction} formNoValidate type="submit">
                 {t.shopping.hide}
               </button>
             ) : null}
           </div>
 
           <details className="shopping-details">
-            <summary>{t.shopping.detailsSummary}</summary>
+            <summary aria-describedby={nameId}>{t.shopping.detailsSummary}</summary>
             <div className="form-grid shopping-details-body">
               <label className="field">
                 <span className="label">{t.shopping.boughtQuantity}</span>
@@ -146,7 +150,7 @@ export async function ShoppingRowCard({
                 <input className="input" maxLength={500} name="notes" placeholder={t.common.optional} />
               </label>
               {/* The main button is above these fields, so repeat it where the form ends. */}
-              <button className="btn" type="submit">
+              <button aria-describedby={nameId} className="btn" type="submit">
                 {t.shopping.bought}
               </button>
             </div>
@@ -161,7 +165,7 @@ export async function ShoppingRowCard({
           <form action={completeShoppingItemAction} className="shopping-row-actions">
             <ViewField view={view} />
             <input name="listId" type="hidden" value={row.id} />
-            <button className="btn shopping-primary-action" type="submit">
+            <button aria-describedby={nameId} className="btn shopping-primary-action" type="submit">
               {t.shopping.done}
             </button>
           </form>
@@ -170,7 +174,7 @@ export async function ShoppingRowCard({
 
       {isSuggestion ? (
         <details className="shopping-details">
-          <summary>{t.shopping.changeAmount}</summary>
+          <summary aria-describedby={nameId}>{t.shopping.changeAmount}</summary>
           <form action={setShoppingSuggestionQuantityAction} className="form-grid shopping-details-body">
             <ViewField view={view} />
             <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />
@@ -179,7 +183,7 @@ export async function ShoppingRowCard({
               <input className="input" defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
             </label>
             <p className="field-hint">{t.shopping.amountHelp(row.neededQuantity ?? row.requestedQuantity)}</p>
-            <button className="btn secondary" type="submit">
+            <button aria-describedby={nameId} className="btn secondary" type="submit">
               {t.common.save}
             </button>
           </form>
@@ -212,10 +216,10 @@ export async function ShoppingRowCard({
               </label>
             </div>
             <div className="shopping-row-actions">
-              <button className="btn secondary" type="submit">
+              <button aria-describedby={nameId} className="btn secondary" type="submit">
                 {t.common.save}
               </button>
-              <button className="btn warning" formAction={removeShoppingItemAction} formNoValidate type="submit">
+              <button aria-describedby={nameId} className="btn warning" formAction={removeShoppingItemAction} formNoValidate type="submit">
                 {t.shopping.remove}
               </button>
             </div>
@@ -241,10 +245,10 @@ export async function HiddenSuggestions({ hidden, view }: SharedProps & { hidden
             <ViewField view={view} />
             <input name="itemTypeId" type="hidden" value={suggestion.itemTypeId} />
             <div className="shopping-row-info">
-              <strong className="shopping-row-name">{suggestion.name}</strong>
+              <strong className="shopping-row-name" id={`hidden-${suggestion.itemTypeId}`}>{suggestion.name}</strong>
               <div className="muted">{t.common.buy(suggestion.neededQuantity)}</div>
             </div>
-            <button className="btn secondary" type="submit">
+            <button aria-describedby={`hidden-${suggestion.itemTypeId}`} className="btn secondary" type="submit">
               {t.shopping.restore}
             </button>
           </form>
@@ -269,13 +273,13 @@ export async function BoughtSection({ bought, view }: SharedProps & { bought: Bo
             <ViewField view={view} />
             <input name="listId" type="hidden" value={entry.id} />
             <div className="shopping-row-info">
-              <strong className="shopping-row-name">{entry.name}</strong>
+              <strong className="shopping-row-name" id={`bought-${entry.id}`}>{entry.name}</strong>
               <div className="muted">
                 {t.shopping.boughtQuantityLine(entry.quantity)} • {date(entry.boughtAt.slice(0, 10))}
               </div>
               {entry.addedStock ? <div className="field-hint">{t.shopping.stockStays}</div> : null}
             </div>
-            <button className="btn secondary" type="submit">
+            <button aria-describedby={`bought-${entry.id}`} className="btn secondary" type="submit">
               {t.shopping.putBack}
             </button>
           </form>

@@ -91,7 +91,7 @@ export async function ItemBatches({
                 <div className="batch-summary">
                   <div className="batch-info">
                     <div className="item-product-heading">
-                      <strong>{name}</strong>
+                      <h3>{name}</h3>
                       {finished ? <span className="chip not_configured">{t.batches.finishedChip}</span> : null}
                       {batch.variantArchived ? <span className="chip not_configured">{t.batches.archivedChip}</span> : null}
                       {showExpiration ? <ExpirationChip state={expirationState} /> : null}
@@ -130,7 +130,7 @@ export async function ItemBatches({
                     <summary aria-label={t.batches.changeLabel(name)}>{t.batches.change}</summary>
                     <div className="batch-forms">
                       <form action={setBatchQuantityAction} className="form-grid batch-form">
-                        <strong>{t.batches.setAmountTitle}</strong>
+                        <h4>{t.batches.setAmountTitle}</h4>
                         {hidden}
                         <div className="form-row">
                           <label className="field">
@@ -150,7 +150,7 @@ export async function ItemBatches({
                       {finished ? null : (
                         <>
                           <form action={finishBatchAction} className="form-grid batch-form">
-                            <strong>{t.batches.finishTitle}</strong>
+                            <h4>{t.batches.finishTitle}</h4>
                             <p className="muted">{t.batches.finishHelp}</p>
                             {hidden}
                             <button className="btn secondary" type="submit">
@@ -159,7 +159,7 @@ export async function ItemBatches({
                           </form>
 
                           <form action={disposeBatchAction} className="form-grid batch-form">
-                            <strong>{t.batches.disposeTitle}</strong>
+                            <h4>{t.batches.disposeTitle}</h4>
                             {hidden}
                             <div className="form-row">
                               <label className="field">
@@ -185,7 +185,7 @@ export async function ItemBatches({
 
                           {otherLocations.length ? (
                             <form action={transferBatchAction} className="form-grid batch-form">
-                              <strong>{t.batches.moveTitle}</strong>
+                              <h4>{t.batches.moveTitle}</h4>
                               {hidden}
                               <div className="form-row">
                                 <label className="field">
@@ -226,7 +226,7 @@ export async function ItemBatches({
                       )}
 
                       <form action={updateBatchDetailsAction} className="form-grid batch-form">
-                        <strong>{t.batches.editTitle}</strong>
+                        <h4>{t.batches.editTitle}</h4>
                         <p className="muted">{t.batches.detailsHelp}</p>
                         {hidden}
                         <div className="form-row">

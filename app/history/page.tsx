@@ -11,6 +11,11 @@ export const dynamic = "force-dynamic";
 
 type Query = Record<string, string | string[] | undefined>;
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.history.title };
+}
+
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<Query> }) {
   await requireUser();
   const query = await searchParams;
@@ -29,7 +34,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   const pageUrl = (page: number) => page === 1 && !filtered ? "/history" : `/history?${historyQuery({ ...filters, page })}`;
 
   return (
-    <AppShell active="history" title={h.title}>
+    <AppShell active="history">
       <section className="page-header">
         <h1 className="title">{h.title}</h1>
       </section>

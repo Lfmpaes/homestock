@@ -7,6 +7,11 @@ import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata() {
+  const { t } = await getTranslator();
+  return { title: t.auth.setupTitle };
+}
+
 export default async function SetupPage({
   searchParams
 }: {

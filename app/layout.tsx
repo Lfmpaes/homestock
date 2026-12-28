@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
   return {
     applicationName: "homestock",
-    title: "HomeStock",
+    title: { default: "HomeStock", template: "%s - HomeStock" },
     description: t.meta.description,
     icons: {
       icon: "/homestock-icon.svg",
