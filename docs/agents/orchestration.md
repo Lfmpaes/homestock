@@ -87,6 +87,15 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 - Prefer two or three concurrent children. Reuse an existing child thread with `t3_thread_send` for follow-up fixes to the same task so it keeps its context.
 - Cancel children that are no longer needed with `task_cancel`, and remove their leftover worktrees when the work is merged.
 
+## Git Rules
+
+- `main` is the only long-lived branch. Finished packages are committed there, and `origin/main` must stay an ancestor of local `main` (`git merge-base --is-ancestor origin/main main`).
+- Never rewrite commits that are already on `origin/main` (no rebase, amend, or `filter-branch`), and never force-push without the user's explicit approval. If the two diverge, stop and tell the user instead of merging or pulling.
+- Base worktrees on local `main`, which may be ahead of `origin/main`.
+- After a package is committed, check that its worktrees hold nothing that was not integrated, then remove them and their `t3/*` branches.
+- Leave `refs/t3/*` and `refs/codex/*` alone; T3 Code and Codex manage those checkpoints.
+- The repository belongs to the GitHub account `Lfmpaes`. If a push is refused with 403, check which account `gh` is using before anything else.
+
 ## Review And Integration Loop
 
 1. **First pass** - the orchestrator reads the returned summary and inspects the diff itself.
