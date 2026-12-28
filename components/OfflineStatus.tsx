@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
+import { WifiOff } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 
 type OfflineStatusProps = {
   title: string;
@@ -50,11 +52,14 @@ export function OfflineStatus({ title, message }: OfflineStatusProps) {
   }, [online]);
 
   return (
-    <div className="offline-status" role="status" aria-live="polite">
+    <div className="sticky top-[4.25rem] z-10 md:top-3 print:hidden" role="status" aria-live="polite">
       {online ? null : (
-        <p className="offline-banner">
-          <strong>{title}</strong> <span>{message}</span>
-        </p>
+        <Alert className="mb-4 shadow-card" variant="warning">
+          <WifiOff aria-hidden="true" strokeWidth={1.75} />
+          <span>
+            <strong>{title}</strong> <span>{message}</span>
+          </span>
+        </Alert>
       )}
     </div>
   );

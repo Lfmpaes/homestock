@@ -1,3 +1,9 @@
+import { CircleAlert, CircleCheck } from "lucide-react";
+import { AuthScreen } from "@/components/AuthScreen";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { loginAction } from "@/lib/actions";
 import { isAccountErrorCode } from "@/lib/account";
 import { redirectIfAuthenticated } from "@/lib/auth";
@@ -21,23 +27,32 @@ export default async function LoginPage({
   const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
-    <main className="auth-page">
-      <form action={loginAction} className="auth-card form-grid">
-        <h1 className="title">{t.auth.loginTitle}</h1>
-        {params.notice === "restored" ? <p role="status" className="notice">{t.data.restored}</p> : null}
-        {error ? <p className="error" role="alert">{error}</p> : null}
-        <label className="field">
-          <span className="label">{t.auth.username}</span>
-          <input autoComplete="username" className="input" name="username" required />
-        </label>
-        <label className="field">
-          <span className="label">{t.auth.password}</span>
-          <input autoComplete="current-password" className="input" name="password" required type="password" />
-        </label>
-        <button className="btn" type="submit">
+    <AuthScreen title={t.auth.loginTitle}>
+      <form action={loginAction} className="grid gap-4">
+        {params.notice === "restored" ? (
+          <Alert role="status" variant="success">
+            <CircleCheck aria-hidden="true" strokeWidth={1.75} />
+            {t.data.restored}
+          </Alert>
+        ) : null}
+        {error ? (
+          <Alert role="alert">
+            <CircleAlert aria-hidden="true" strokeWidth={1.75} />
+            {error}
+          </Alert>
+        ) : null}
+        <div className="grid gap-1.5">
+          <Label htmlFor="username">{t.auth.username}</Label>
+          <Input autoCapitalize="none" autoComplete="username" id="username" name="username" required spellCheck={false} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="password">{t.auth.password}</Label>
+          <Input autoComplete="current-password" id="password" name="password" required type="password" />
+        </div>
+        <Button className="mt-1 w-full" type="submit">
           {t.auth.signIn}
-        </button>
+        </Button>
       </form>
-    </main>
+    </AuthScreen>
   );
 }

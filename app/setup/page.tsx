@@ -1,4 +1,10 @@
 import { redirect } from "next/navigation";
+import { CircleAlert } from "lucide-react";
+import { AuthScreen } from "@/components/AuthScreen";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { setupAction } from "@/lib/actions";
 import { isAccountErrorCode } from "@/lib/account";
 import { getCurrentUser } from "@/lib/auth";
@@ -24,27 +30,39 @@ export default async function SetupPage({
   const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
-    <main className="auth-page">
-      <form action={setupAction} className="auth-card form-grid">
-        <h1 className="title">{t.auth.setupTitle}</h1>
-        {error ? <p className="error" role="alert">{error}</p> : null}
-        <label className="field">
-          <span className="label">{t.auth.username}</span>
-          <input autoComplete="username" className="input" name="username" required />
-        </label>
-        <label className="field">
-          <span className="label">{t.auth.displayName}</span>
-          <input className="input" name="displayName" placeholder={t.auth.displayNamePlaceholder} />
-        </label>
-        <label className="field">
-          <span className="label">{t.auth.password}</span>
-          <input autoComplete="new-password" className="input" minLength={8} name="password" required type="password" />
-          <span className="field-hint">{t.account.newPasswordHint}</span>
-        </label>
-        <button className="btn" type="submit">
+    <AuthScreen title={t.auth.setupTitle}>
+      <form action={setupAction} className="grid gap-4">
+        {error ? (
+          <Alert role="alert">
+            <CircleAlert aria-hidden="true" strokeWidth={1.75} />
+            {error}
+          </Alert>
+        ) : null}
+        <div className="grid gap-1.5">
+          <Label htmlFor="username">{t.auth.username}</Label>
+          <Input autoCapitalize="none" autoComplete="username" id="username" name="username" required spellCheck={false} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="displayName">{t.auth.displayName}</Label>
+          <Input id="displayName" name="displayName" placeholder={t.auth.displayNamePlaceholder} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="password">{t.auth.password}</Label>
+          <Input
+            aria-describedby="password-hint"
+            autoComplete="new-password"
+            id="password"
+            minLength={8}
+            name="password"
+            required
+            type="password"
+          />
+          <p className="text-[13px] leading-5 text-muted-foreground" id="password-hint">{t.account.newPasswordHint}</p>
+        </div>
+        <Button className="mt-1 w-full" type="submit">
           {t.auth.createAccount}
-        </button>
+        </Button>
       </form>
-    </main>
+    </AuthScreen>
   );
 }

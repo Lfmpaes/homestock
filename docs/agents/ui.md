@@ -6,6 +6,12 @@ HomeStock preserves its existing light/dark Teal-Sage color palette while moving
 
 The previous `homestock-ui` skill was archived under `docs/archive/skills/homestock-ui` and must not be used. Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
 
+## Migration Notes (Waves 1–4)
+
+- When migrating a page from `app/legacy.css` to Tailwind + `components/ui/*`, pass `legacyContent={false}` to its `<AppShell>` and delete any selectors in `app/legacy.css` that are no longer used.
+- `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so Next 15's font loader always fetches valid font URLs.
+- `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
+
 ## Anti-Slop Guardrails (Hard Rules)
 
 - Never use purple/indigo gradients, decorative glows, gratuitous glassmorphism, or background blobs.

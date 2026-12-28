@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { Toaster } from "@/components/ui/sonner";
 import { getLocale, getTranslator } from "@/lib/locale";
 import "./globals.css";
+
+// Downloaded at build time and served by the app itself, so no visitor request reaches Google.
+// Keep `weight` unset: these are variable fonts, so every weight is included (headings use 500-700, text
+// 400-700). Listing weights makes Google randomly answer with file URLs that crash the Next 15 font loader.
+const headingFont = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-heading" });
+const bodyFont = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 const themeScript = `
 (() => {
@@ -53,12 +61,14 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
+  const { t } = await getTranslator();
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <ServiceWorkerRegister />
         {children}
+        <Toaster label={t.alerts.title} />
       </body>
     </html>
   );
