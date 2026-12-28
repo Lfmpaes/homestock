@@ -8,9 +8,10 @@ All teammates are reached from T3 Code with `delegate_task`. Always pass the exa
 
 | Role | Plan | `target.providerInstanceId` | `target.model` | Model |
 |---|---|---|---|---|
-| Orchestrator | Claude Pro | `claudeAgent` | `claude-opus-5-6` | Claude Opus 5.6 |
+| Orchestrator | Google AI Pro | `antigravity` | `gemini-4-neon` | Gemini Neon |
 | Implementer | ChatGPT Plus | `codex` | `gpt-6.3-astra` | GPT 6.3 Astra |
-| UI and reviewer | Grok Plus | `cursor` | `grok-4.7` | Grok 4.7 |
+| UI owner | Claude Pro | `claudeAgent` | `claude-opus-5-6` | Claude Opus 5.6 |
+| Independent reviewer | Grok Plus | `cursor` | `grok-4.7` | Grok 4.7 |
 | Fast helper | OpenCode Free | `opencode` | `opencode/deepseek-v4.1-flash-free` | DeepSeek V4.1 Flash 1214 Free |
 
 Example call:
@@ -25,15 +26,16 @@ Example call:
 }
 ```
 
-- `target.options`: only when the user or the task explicitly needs a provider setting. Omit by default.
+- `target.options`: only when the user or the task explicitly needs a provider setting. Omit by default. Gemini Neon accepts `thought_level` (`low`, `medium`, `high`, `xhigh`; default `high`); leave it at the default unless the user asks otherwise.
+- Keep the orchestrator on `gemini-4-neon`; do not substitute `gemini-pro-orchestrator-neon` ("Orchestrator (Neon)"), which only works for other Gemini threads.
 - `runtimeMode`: omit to inherit the orchestrator's mode; never request a mode higher than your own.
-- Use `delegate_task` for every teammate, including Codex, because they sit on other providers than the Claude orchestrator. Do not substitute Claude-only subagents for team members.
+- Use `delegate_task` for every teammate because they sit on other providers than the Antigravity orchestrator. Do not substitute Antigravity-only subagents for team members.
 - Do not change the roster or silently fall back to another model when a provider is unavailable. Stop and report it to the user.
 - If T3 Code is unavailable and you are in another harness, keep the same role split and targets and use that harness's equivalent delegation tool; otherwise do the work yourself and say so.
 
 ## Orchestrator Responsibilities
 
-The Claude Opus 5.6 orchestrator keeps for itself:
+The Gemini Neon orchestrator keeps for itself:
 
 - Reading `docs/agents/v1.md` and selecting the next work package.
 - Product, scope, and PRD ambiguity (with `docs/agents/decisions.md` defaults). Ask the user only when no default exists.
@@ -42,7 +44,7 @@ The Claude Opus 5.6 orchestrator keeps for itself:
 - Reviewing every returned patch, running or trusting the required checks, and accepting or returning it.
 - Updating the status table in `v1.md` and the matching `CHECKLIST.md` checkboxes.
 - Committing (only when the user asks) and reporting to the user.
-- Security-sensitive changes in `lib/auth.ts`, sessions, CSRF, uploads, account deletion, and CSV formula protection: assign implementation to `codex` / `gpt-6.3-astra` or do it yourself, and never leave it to the free helper alone.
+- Security-sensitive changes in `lib/auth.ts`, sessions, CSRF, uploads, account deletion, and CSV formula protection: assign implementation to `codex` / `gpt-6.3-astra` or do it yourself, never leave it to the free helper alone, and get independent review from `cursor` / `grok-4.7`.
 
 ## Routing Cheat Sheet
 
@@ -52,9 +54,10 @@ The Claude Opus 5.6 orchestrator keeps for itself:
 | Implement or fix stock, batches, purchases, shopping-list domain logic, SQLite migrations, server actions, API routes, backup/import/export | `codex` / `gpt-6.3-astra` |
 | Write or extend domain tests (`tests/*.test.ts`), reproduce and fix failing checks | `codex` / `gpt-6.3-astra` |
 | Docker, compose, CI, build/deploy configuration | `codex` / `gpt-6.3-astra` |
-| Layout, CSS, theme, responsive, touch targets, accessibility, PWA shell, visual polish | `cursor` / `grok-4.7` |
-| Independent UI/UX or broad second-opinion review of a diff | `cursor` / `grok-4.7` |
-| Independent domain-logic or migration review of a diff | `codex` / `gpt-6.3-astra` (when not the implementer) |
+| Audit, review, and improve the project interface; layout, CSS, theme, responsive, touch targets, accessibility, PWA shell, visual polish | `claudeAgent` / `claude-opus-5-6` |
+| Independent review of non-UI diffs: domain logic, schema/migrations, stock mutations, security, cross-package architecture | `cursor` / `grok-4.7` (when not the implementer) |
+| Independent UI/UX second-opinion review when Claude Opus was the implementer | `cursor` / `grok-4.7` |
+| Independent UI/UX review when someone other than Claude Opus implemented the UI change | `claudeAgent` / `claude-opus-5-6` |
 | Read-only exploration: locate code, map a flow, summarize files, find call sites | `opencode` / `opencode/deepseek-v4.1-flash-free` |
 | Docs and bookkeeping: `README.md`, `v1.md` task ticks, `CHECKLIST.md`, guide updates, changelog drafts | `opencode` / `opencode/deepseek-v4.1-flash-free` |
 | Translations and copy drafts in `lib/i18n.ts` (both `en` and `pt-BR`), seed/sample data tweaks, mechanical renames, formatting-only edits | `opencode` / `opencode/deepseek-v4.1-flash-free` |
@@ -83,7 +86,7 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 
 - Read-only exploration and doc work that touches no contested files can use `isolation: "shared"` with `mode: "async"` to run alongside other work.
 - Any task that edits code uses `isolation: "worktree"`. Each child gets its own checkout from the parent commit; uncommitted edits are not copied, so commit or hand over a patch when the child must build on your edits.
-- Never let two children edit the same file or the same work package concurrently. Parallelize across independent packages or disjoint areas (for example domain code with `codex` while UI for another package runs on `cursor`).
+- Never let two children edit the same file or the same work package concurrently. Parallelize across independent packages or disjoint areas (for example domain code with `codex` while UI for another package runs on `claudeAgent`).
 - Prefer two or three concurrent children. Reuse an existing child thread with `t3_thread_send` for follow-up fixes to the same task so it keeps its context.
 - Cancel children that are no longer needed with `task_cancel`, and remove their leftover worktrees when the work is merged.
 
@@ -99,7 +102,7 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 ## Review And Integration Loop
 
 1. **First pass** - the orchestrator reads the returned summary and inspects the diff itself.
-2. **Independent review** - for non-trivial changes (schema, stock mutations, auth/security, broad UI work), send the diff or branch to a reviewer on a different model: `grok-4.7` for UI/UX and broad second opinions, `gpt-6.3-astra` for domain logic when it did not implement the change.
+2. **Independent review** - for non-trivial changes (schema, stock mutations, auth/security, broad UI work), send the diff or branch to a reviewer on a different model: `grok-4.7` for non-UI review (domain logic, schema/migrations, security, cross-package architecture) and for a UI second opinion when Claude Opus implemented the change; `claude-opus-5-6` for UI/UX review when someone else implemented the change. A reviewer never reviews their own implementation.
 3. **Return findings** - send review findings back to the original implementer with `t3_thread_send`; the implementer produces a new fix commit rather than the reviewer rewriting the work.
 4. **Verification** - run `bun run typecheck`, `bun run test`, and `bun run build` yourself on the integrated result. Do not trust a reported pass alone.
 5. **Docs** - have the fast helper draft the `v1.md`, `CHECKLIST.md`, `README.md`, and `ROADMAP.md` updates when user-visible, then review them. Tick boxes and flip the work-package status only after acceptance.
@@ -109,6 +112,6 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 ## Escalation Rules
 
 - A child is blocked, asks a product question, or proposes scope beyond `v1.md`: stop that task, decide with `docs/agents/decisions.md` defaults or ask the user, then send a new brief.
-- A child's fix fails the same check twice: take over the diagnosis or hand it to `codex` / `gpt-6.3-astra` with the failure log and prior attempts.
+- A child's fix fails the same check twice: take over the diagnosis or hand it to `codex` / `gpt-6.3-astra` with the failure log and prior attempts; for security, schema, or architecture uncertainty, ask `cursor` / `grok-4.7` for a focused review.
 - A task turns out to need schema or architecture changes: return it to the orchestrator; do not let a child improvise a migration or new abstraction.
-- Provider/model missing or changing: confirm the IDs with the T3 Code capabilities tool before delegating, update this guide if the roster changes.
+- Provider/model missing or changing: confirm the IDs with the T3 Code `orchestrator_capabilities` tool before delegating, update this guide if the roster changes.

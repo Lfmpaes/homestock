@@ -19,7 +19,7 @@ The original agent guidance was created without direct access to earlier chats. 
 - Lint tool: ESLint with `eslint-config-next` was approved for adoption in v1.0 WP12. Until WP12 lands, there is still no lint script.
 - Dependencies: small, focused runtime dependencies (for example `fflate` for backup archives) are allowed when clearly justified and listed in the change report. ORMs, UI kits, state managers, and styling frameworks still need explicit approval.
 - Commits during v1.0: one Conventional Commit per finished work package, after checks pass. No push without the user asking.
-- AI team (T3 Code): Claude Opus 5.6 orchestrates from Claude Pro; GPT 6.3 Astra (ChatGPT Plus, `codex`) implements; Grok 4.7 (Grok Plus, `cursor`) handles UI and review; DeepSeek V4.1 Flash 1214 Free (OpenCode Free, `opencode`) handles bounded docs, exploration, copy, and check-running work. Roster and routing live in `AGENTS.md`; the protocol lives in `docs/agents/orchestration.md`.
+- AI team (T3 Code): Gemini Neon (Google AI Pro, Antigravity, `antigravity`) orchestrates; GPT 6.3 Astra (ChatGPT Plus, `codex`) implements; Claude Opus 5.6 (Claude Pro, `claudeAgent`) owns UI/UX implementation, interface review, and visual improvements; Grok 4.7 (Grok Plus, `cursor`) handles independent review of non-UI diffs and UI second opinions; DeepSeek V4.1 Flash 1214 Free (OpenCode Free, `opencode`) handles bounded docs, exploration, copy, and check-running work. Roster, routing, and protocol live in `docs/agents/orchestration.md`, linked from `AGENTS.md`.
 
 ## v1.0 Default Assumptions
 

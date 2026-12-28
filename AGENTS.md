@@ -20,7 +20,7 @@ Core product docs:
 
 ## AI Team And Delegation
 
-Claude Opus 5.6 is the orchestrator and works from T3 Code. The roster, exact `delegate_task` targets, routing table, brief template, review loop, and escalation rules are in `docs/agents/orchestration.md`. Orchestrator: read it before delegating or reviewing another agent's work.
+Gemini Neon (Antigravity) is the orchestrator and works from T3 Code. The roster, exact `delegate_task` targets, routing table, brief template, review loop, and escalation rules are in `docs/agents/orchestration.md`. Orchestrator: read it before delegating or reviewing another agent's work.
 
 These rules apply to every agent:
 
