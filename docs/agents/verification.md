@@ -23,6 +23,17 @@ If a build fails because a generated `.next` manifest is temporarily missing, ch
 
 Prefer navigating to `http://localhost:3000` instead of `http://127.0.0.1:3000` when testing.
 
+## Always-On Development Server
+
+The home server runs `bun run dev`'s script as the `homestock-dev` systemd service from the main checkout (`~/projects/homestock`), on `127.0.0.1:3000`, and publishes it to the tailnet only. When working there:
+
+- It shows the main checkout live, including uncommitted edits. Work in other worktrees appears only after it is merged into that checkout.
+- Do not start a second dev server on port 3000. For a worktree, use another `PORT` and set `HOSTNAME=127.0.0.1`; the default binds every interface.
+- The service has its own private `.next`, so `bun run build` in the checkout does not disturb it. Build with a throwaway `DATABASE_PATH`.
+- Its `data/homestock.db` holds the user's real data. Use a temporary database for tests that write.
+- After dependency changes, run `bun install` and `sudo systemctl restart homestock-dev`. Logs: `journalctl -u homestock-dev -f`.
+- Never publish it on a public domain or through Tailscale Funnel.
+
 ## Stock Logic Checks
 
 - Inventory quantity changes.
