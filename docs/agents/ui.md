@@ -2,9 +2,20 @@
 
 Read this when touching UI, layout, styling, theme behavior, responsive behavior, or user-facing copy.
 
-HomeStock follows the "Organized Living" / "Mindful Utility" direction from `design/DESIGN.md`. Prefer existing CSS variables in `app/globals.css` over hardcoded colors so `light`, `dark`, and `system` theme modes stay consistent.
+HomeStock preserves its existing light/dark Teal-Sage color palette while moving to a modern component foundation: **Tailwind CSS v4**, **shadcn/ui (Base UI)** in `components/ui/`, **Lucide React** icons, **Sonner** toasts, and **`Plus Jakarta Sans` + `Inter`** via `next/font/google` (self-hosted at build time).
 
-Visual rules live in `.agents/skills/homestock-ui/SKILL.md`, which wins over this guide and `design/` where they differ. Read it before changing UI.
+The previous `homestock-ui` skill was archived under `docs/archive/skills/homestock-ui` and must not be used. Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
+
+## Anti-Slop Guardrails (Hard Rules)
+
+- Never use purple/indigo gradients, decorative glows, gratuitous glassmorphism, or background blobs.
+- Never ship uneven card heights in the same grid row; reserve consistent structure/slots and anchor footers (`mt-auto`).
+- Never use raw browser `<details>/<summary>` triangles in main product UI; use `Collapsible`, `Popover`, `Sheet`, or `Dialog` primitives from `components/ui/`.
+- Never invent hardcoded colors outside the preserved HomeStock palette tokens (light and dark must always stay in sync).
+- Always use `tabular-nums` on quantities, counts, deltas, prices, and dates, and `text-wrap: balance` on headings.
+- Apply concentric border radii on nested containers (`outerRadius = innerRadius + padding`), optical alignment on icon+text controls, and fast `ease-out` micro-interactions (`150–220ms`, GPU-only `transform`/`opacity`, respecting `prefers-reduced-motion`).
+- Keep touch targets at least `44×44px` on mobile, WCAG AA contrast (`≥ 4.5:1`), full keyboard support, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
+- Never duplicate CSS/component variants, add decorative overlines/eyebrows above every title, spam icons/emojis, or hardcode copy outside `lib/i18n.ts` (`en` and `pt-BR`).
 
 ## Design Preferences
 

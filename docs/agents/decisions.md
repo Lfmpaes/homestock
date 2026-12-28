@@ -14,7 +14,7 @@ The original agent guidance was created without direct access to earlier chats. 
 - Barcode scanning: planned, not implemented. v1.0 only stores barcodes as manual text.
 - Offline/PWA behavior: v1.0 covers installability and offline reading only (manifest, `public/sw.js`, offline indicator). Offline write queue and conflict handling remain planned, not implemented.
 - Advanced expiration workflows: planned, not fully implemented.
-- Component library: none selected; current UI is custom React plus global CSS.
+- Component library & styling: Tailwind CSS v4 + shadcn/ui (Base UI) + Lucide React + Sonner, with `Plus Jakarta Sans` (headings) and `Inter` (body) via `next/font/google`, preserving the existing light/dark Teal-Sage palette. Approved for the v1.0 UI redesign on the `dev` branch.
 - Languages: English and Brazilian Portuguese through `lib/i18n.ts` (see `docs/agents/ui.md`).
 - Lint tool: ESLint 9 with `eslint-config-next` (`bun run lint`, zero warnings allowed, enforced in `.github/workflows/ci.yml`).
 - Dependencies: small, focused runtime dependencies (for example `fflate` for backup archives) are allowed when clearly justified and listed in the change report. ORMs, UI kits, state managers, and styling frameworks still need explicit approval.
