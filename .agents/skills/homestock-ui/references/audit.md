@@ -20,7 +20,6 @@ Pass 1 covered the shared tokens and shapes, the app shell, the inventory card, 
 ## Other screens
 
 - Inventory: the item-count subtitle reads as filler ("12 items in your home."). WP6 owns the filter bar.
-- History: chips every delta, including normal changes (rule 6), and is fixed at 100 entries with no filters; covered by WP7 in `docs/agents/v1.md`.
 - Forms: the "Add to list", "Add item", and "Add purchase" subtitles restate their titles (`components/Forms.tsx`).
 - Household groups and storage spots: subtitles restate the titles, and every row shows an open edit form inside a nested card (`components/SettingsManagement.tsx`).
 

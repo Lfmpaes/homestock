@@ -240,11 +240,12 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### History and Reporting
 
-- [ ] History filters by item.
-- [ ] History filters by category.
-- [ ] History filters by movement type.
-- [ ] History filters by date range.
-- [ ] History pagination or incremental loading.
+- [x] History filters by item.
+- [x] History filters by category (including subcategories and archived categories).
+- [x] History filters by movement type (and detail edits).
+- [x] History filters by date range.
+- [x] History pagination (25 complete entries per page, URL-persisted).
+- [x] Bidirectional links between undone changes and their originals, plus responsible user display.
 - [ ] Movement detail view.
 - [ ] Inventory valuation or spending reports if price data becomes productized.
 - [ ] Consumption trend reports.

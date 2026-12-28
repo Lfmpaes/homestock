@@ -73,7 +73,7 @@ Currently implemented:
 - ✅ Purchase entries
 - ✅ Expiration tracking: expired and "expires soon" states, a dashboard "Use soon" section, and first-to-use purchase suggestions
 - ✅ Shopping list workflow
-- ✅ Movement history
+- ✅ Movement history with item, group, change-type, and date-range filters, pagination, responsible user, and undo links
 - ✅ Stock per purchase ("What you have"), exact-amount corrections, finish/thrown away/expired, moving stock between spots, undo, and item/brand change history
 - ✅ CSV export
 - ✅ Local image uploads

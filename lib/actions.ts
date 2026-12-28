@@ -1,5 +1,6 @@
 "use server";
 
+import { historyQuery, historyUndoCode, parseHistoryView } from "@/lib/history";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -703,10 +704,11 @@ export async function reverseHistoryEntryAction(formData: FormData) {
   const itemTypeId = numberValue(formData, "itemTypeId");
   const operationId = text(formData, "operationId");
   const movementId = numberValue(formData, "movementId");
+  const view = historyQuery(parseHistoryView(new URLSearchParams(text(formData, "view"))));
   const back = (name: "error" | "notice", value: string) =>
     itemTypeId > 0
       ? `/inventory/${itemTypeId}?${name === "error" ? "batchError" : "batchNotice"}=${encodeURIComponent(value)}`
-      : `/history?${name}=${encodeURIComponent(value)}`;
+      : `/history?${view ? view + "&" : ""}${name}=${name === "error" ? historyUndoCode(value) : encodeURIComponent(value)}`;
 
   try {
     if (operationId) reverseOperation(db, { operationId, userId: user.id });

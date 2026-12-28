@@ -72,6 +72,16 @@ Guides: `domain.md`, `ui.md`.
 
 Notes: domain logic is in `lib/shopping.ts` (rules in `domain.md`). No schema change: per-suggestion state uses the existing `shopping_list_items` table. Exports are `/api/export/shopping-list?format=txt|csv` and the print view is `/shopping-list/print`; both honor the `category` and `group` query parameters of the list page.
 
+### WP7 — History filters and pagination (FR-15)
+
+Guides: `ui.md`.
+
+- [x] Filters by item, category, movement type, and date range, kept in the URL.
+- [x] Pagination to replace the fixed `getMovements(100)` limit (25 complete entries per page, never splitting grouped operations).
+- [x] Show the responsible user (from WP1) and bidirectional links to related reversals/originals (from WP3) that work across pages and preserve navigation context.
+
+Notes: `getHistoryPage`, `parseHistoryView`, `historyQuery`, `historyChoices`, and allowlisted undo error codes (`historyUndoCode` / `historyUndoErrors`) live in `lib/history.ts`, covered by `tests/history.test.ts`.
+
 ### WP8 — Account and security (FR-01, PRD §13 security and privacy)
 
 Guides: `verification.md`, `docs/security.md`.

@@ -3,6 +3,11 @@ import type { HistoryEntry, HistoryEventEntry, HistoryMovementEntry } from "@/li
 import { getTranslator } from "@/lib/locale";
 import { roundQuantity } from "@/lib/inventory";
 
+// SQLite timestamps have no suffix but CURRENT_TIMESTAMP is UTC.
+function historyTimestamp(value: string) {
+  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? value.replace(" ", "T") + "Z" : value;
+}
+
 const dateFields = new Set(["purchaseDate", "expirationDate"]);
 const transferTypes = new Set(["transfer_out", "transfer_in"]);
 
@@ -12,33 +17,36 @@ const transferTypes = new Set(["transfer_out", "transfer_in"]);
 export async function HistoryEntryRow({
   entry,
   showItem = true,
+  view,
   returnItemId
 }: {
   entry: HistoryEntry;
   showItem?: boolean;
+  view?: string;
   returnItemId?: number;
 }) {
   return entry.kind === "movement" ? (
-    <MovementEntry entry={entry} returnItemId={returnItemId} showItem={showItem} />
+    <MovementEntry view={view} entry={entry} returnItemId={returnItemId} showItem={showItem} />
   ) : (
     <EventEntry entry={entry} showItem={showItem} />
   );
 }
 
-// Stored reasons written by older versions map to current wording; the result is translated at render time.
-function reasonLabel(reason: string) {
-  const labels: Record<string, string> = {
-    "Initial item registration": "Starting amount",
-    "Quick add": "Added by hand",
-    "Quick consume": "Used at home",
-    "Purchase entry": "Purchase",
-    "Confirmed from shopping list": "Marked as bought"
-  };
+// Older versions and sample data stored the action itself as a note.
+const defaultReasons: Record<string, string[]> = {
+  initial_stock: ["Initial item registration", "Starting amount"],
+  quick_add: ["Quick add", "Added by hand", "Quick update"],
+  quick_consume: ["Quick consume", "Used at home", "Quick update"],
+  purchase: ["Purchase entry", "Purchase", "Purchase recorded"],
+  shopping_confirmed: ["Confirmed from shopping list", "Marked as bought"]
+};
 
-  return labels[reason] ?? reason;
-}
-
-async function MovementEntry({ entry, showItem, returnItemId }: { entry: HistoryMovementEntry; showItem: boolean; returnItemId?: number }) {
+async function MovementEntry({ entry, showItem, returnItemId, view }: {
+  entry: HistoryMovementEntry;
+  showItem: boolean;
+  returnItemId?: number;
+  view?: string;
+}) {
   const { t, text, movementLabel, dateTime } = await getTranslator();
   const { rows } = entry;
   const isTransfer = rows.some((row) => transferTypes.has(row.movementType));
@@ -56,16 +64,18 @@ async function MovementEntry({ entry, showItem, returnItemId }: { entry: History
   const into = rows.find((row) => row.movementType === "transfer_in");
   const spot = (name: string | null | undefined) => (name ? text(name) : t.batches.noSpot);
   const reason = rows.find((row) => row.reason)?.reason ?? null;
-  const reasonText = reason ? text(reasonLabel(reason)) : null;
+  const reasonText = reason && !defaultReasons[entry.movementType]?.includes(reason) ? text(reason) : null;
+  const relatedKey = entry.reversesEntryKey ?? entry.reversedByEntryKey;
+  const relatedLabel = entry.reversesEntryKey ? t.history.viewOriginal : t.history.viewUndo;
   const undoTarget = `${label}${showItem ? `: ${entry.itemName}` : ""}`;
 
   return (
-    <article className="list-row history-row">
+    <article id={entry.key} className="list-row history-row">
       <div className="history-main">
-        {showItem ? <strong>{entry.itemName}</strong> : null}
+        {showItem ? <a className="history-item" href={`/inventory/${entry.itemTypeId}`}><strong>{entry.itemName}</strong></a> : null}
         <div className="muted">{products}</div>
         <div className="eyebrow">
-          {label} • {dateTime(entry.createdAt)}
+          {label} • {dateTime(historyTimestamp(entry.createdAt))}
           {entry.userDisplayName ? ` • ${t.history.by(entry.userDisplayName)}` : ""}
         </div>
         {isTransfer && out && into ? (
@@ -79,7 +89,7 @@ async function MovementEntry({ entry, showItem, returnItemId }: { entry: History
           <span className="eyebrow">{t.history.totalUnchanged}</span>
         ) : (
           <>
-            <span className={delta < 0 ? "chip out_of_stock" : "chip adequate"}>
+            <span className="history-delta">
               {delta > 0 ? "+" : ""}
               {delta}
             </span>
@@ -90,9 +100,19 @@ async function MovementEntry({ entry, showItem, returnItemId }: { entry: History
             </div>
           </>
         )}
-        {entry.reversed ? <span className="chip not_configured">{t.history.undoneChip}</span> : null}
+        {entry.reversed ? <span>{t.history.undoneChip}</span> : null}
+        {relatedKey ? (
+          <a
+            className="history-related"
+            aria-label={`${relatedLabel}: ${entry.itemName}`}
+            href={`/history?${view ? view + "&" : ""}entry=${encodeURIComponent(relatedKey)}`}
+          >
+            {relatedLabel}
+          </a>
+        ) : null}
         {entry.canUndo ? (
           <form action={reverseHistoryEntryAction} className="history-undo">
+            {view ? <input name="view" type="hidden" value={view} /> : null}
             {entry.operationId ? (
               <input name="operationId" type="hidden" value={entry.operationId} />
             ) : (
@@ -129,12 +149,12 @@ async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showI
   }
 
   return (
-    <article className="list-row history-row">
+    <article id={entry.key} className="list-row history-row">
       <div className="history-main">
-        {showItem ? <strong>{entry.itemName}</strong> : null}
+        {showItem ? <a className="history-item" href={`/inventory/${entry.itemTypeId}`}><strong>{entry.itemName}</strong></a> : null}
         {subject && subject !== entry.itemName ? <div className="muted">{subject}</div> : null}
         <div className="eyebrow">
-          {label} • {dateTime(entry.createdAt)}
+          {label} • {dateTime(historyTimestamp(entry.createdAt))}
           {entry.userDisplayName ? ` • ${t.history.by(entry.userDisplayName)}` : ""}
         </div>
         {entry.details.changes?.length ? (

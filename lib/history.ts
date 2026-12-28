@@ -10,7 +10,12 @@ import { parseEventDetails, type EventDetails, type InventoryEventType } from ".
 export type HistoryOptions = {
   limit?: number;
   offset?: number;
-  // Only entries about this item.
+  page?: number;
+  category?: number;
+  type?: typeof historyTypes[number];
+  from?: string;
+  to?: string;
+  entry?: string;
   itemTypeId?: number;
 };
 
@@ -47,6 +52,8 @@ export type HistoryMovementEntry = HistoryEntryBase & {
   rows: HistoryMovementRow[];
   // Every row was already reversed by a later compensating movement.
   reversed: boolean;
+  reversesEntryKey: string | null;
+  reversedByEntryKey: string | null;
   // Undo is offered for this entry. The undo itself can still be refused (for example when stock was used).
   canUndo: boolean;
 };
@@ -63,6 +70,8 @@ export type HistoryEntry = HistoryMovementEntry | HistoryEventEntry;
 
 type MovementQueryRow = HistoryMovementRow & {
   entryKey: string;
+  reversesEntryKey: string | null;
+  reversedByEntryKey: string | null;
   itemTypeId: number;
   itemName: string;
   userDisplayName: string | null;
@@ -82,30 +91,116 @@ type EventQueryRow = {
 
 const productNameSql = `TRIM(COALESCE(pv.brand || ' ', '') || pv.commercial_name || COALESCE(' ' || pv.variant_name, ''))`;
 
-export function getHistoryEntries(database: Database.Database, options: HistoryOptions = {}): HistoryEntry[] {
-  const limit = options.limit ?? 100;
-  const offset = options.offset ?? 0;
-  const itemTypeId = options.itemTypeId ?? null;
+export const historyUndoErrors = new Map([
+  ["undoFailed", "This change cannot be undone."],
+  ["alreadyUndone", "This change was already undone."],
+  ["insufficientStock", "Some of this stock was already used or moved, so this change cannot be undone."],
+  ["archivedItem", "Restore this item before changing its stock."],
+  ["archivedBrand", "Restore this brand or version before changing its stock."]
+]);
 
-  // Page by entry, newest first. A movement entry is a whole operation, so a page never cuts one in half.
+export function historyUndoCode(message: string) {
+  for (const [code, description] of historyUndoErrors) {
+    if (description === message) return code;
+  }
+  return "undoFailed";
+}
+
+export const historyTypes = [
+  "initial_stock", "purchase", "shopping_confirmed", "quick_add", "quick_consume", "correction",
+  "finished", "discarded", "expired", "transfer", "reversal", "events"
+] as const;
+
+function civilDate(value?: string) {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return;
+  const date = new Date(value + "T00:00:00Z");
+  if (Number.isFinite(date.getTime()) && date.toISOString().startsWith(value)) return value;
+}
+
+function positive(value?: number) {
+  return value && Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+export function parseHistoryView(query: URLSearchParams): HistoryOptions {
+  return {
+    itemTypeId: positive(Number(query.get("item"))),
+    category: positive(Number(query.get("category"))),
+    type: historyTypes.find((type) => type === query.get("type")),
+    from: civilDate(query.get("from") ?? undefined),
+    to: civilDate(query.get("to") ?? undefined),
+    entry: query.get("entry") || undefined,
+    page: positive(Number(query.get("page")))
+  };
+}
+
+export function historyQuery(view: HistoryOptions) {
+  const { itemTypeId: item, category, type, from, to, entry, page } = view;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries({ item, category, type, from, to, entry, page })) {
+    if (value && !(key === "page" && value === 1)) query.set(key, String(value));
+  }
+  return query.toString();
+}
+
+export function historyChoices(database: Database.Database) {
+  type Choice = { id: number; name: string };
+  return {
+    items: database.prepare("SELECT id, name FROM item_types ORDER BY name COLLATE NOCASE").all() as Choice[],
+    categories: database.prepare("SELECT id, name FROM categories ORDER BY name COLLATE NOCASE").all() as Choice[]
+  };
+}
+
+// Group first so filters, counts and offsets all refer to complete entries.
+// SQLite CURRENT_TIMESTAMP is UTC. Convert to the server's calendar before comparing dates.
+function entryQuery(options: HistoryOptions) {
+  const sql = `
+    SELECT h.* FROM (
+      SELECT 'movement' AS kind, COALESCE(im.operation_id, 'm' || im.id) AS entryKey,
+             MAX(im.created_at) AS created_at, MAX(im.id) AS sort_id, pv.item_type_id,
+             CASE WHEN im.movement_type IN ('transfer_in', 'transfer_out') THEN 'transfer'
+                  ELSE im.movement_type END AS activity
+      FROM inventory_movements im
+      JOIN product_variants pv ON pv.id = im.product_variant_id
+      WHERE (@item IS NULL OR pv.item_type_id = @item)
+      GROUP BY entryKey
+      UNION ALL
+      SELECT 'event', CAST(ie.id AS TEXT), ie.created_at, ie.id, ie.item_type_id, 'events'
+      FROM inventory_events ie
+      WHERE (@item IS NULL OR ie.item_type_id = @item)
+    ) h
+    JOIN item_types it ON it.id = h.item_type_id
+    JOIN categories c ON c.id = it.category_id
+    WHERE (@category IS NULL OR c.id = @category OR c.parent_category_id = @category)
+      AND (@type IS NULL OR h.activity = @type)
+      AND (@start IS NULL OR date(h.created_at, 'localtime') >= @start)
+      AND (@end IS NULL OR date(h.created_at, 'localtime') <= @end)
+      AND (@entry IS NULL OR h.kind || '-' || h.entryKey = @entry)`;
+  const params = {
+    item: options.itemTypeId ?? null, category: options.category ?? null,
+    type: options.type ?? null, entry: options.entry ?? null,
+    start: civilDate(options.from) ?? null, end: civilDate(options.to) ?? null
+  };
+  return { sql, params };
+}
+
+export function getHistoryPage(database: Database.Database, options: HistoryOptions = {}) {
+  const { sql, params } = entryQuery(options);
+  const totalCount = database.prepare(`SELECT COUNT(*) FROM (${sql})`).pluck().get(params) as number;
+  const limit = positive(options.limit) ?? 25;
+  const totalPages = Math.max(1, Math.ceil(totalCount / limit));
+  const page = Math.min(positive(options.page) ?? 1, totalPages);
+  const entries = getHistoryEntries(database, { ...options, limit, offset: (page - 1) * limit });
+  return { entries, totalCount, page, totalPages };
+}
+
+export function getHistoryEntries(database: Database.Database, options: HistoryOptions = {}): HistoryEntry[] {
+  const { sql, params } = entryQuery(options);
   const heads = database
-    .prepare(
-      `SELECT kind, entry_key as entryKey FROM (
-         SELECT 'movement' AS kind, COALESCE(im.operation_id, 'm' || im.id) AS entry_key,
-                MAX(im.created_at) AS created_at, MAX(im.id) AS sort_id
-         FROM inventory_movements im
-         JOIN product_variants pv ON pv.id = im.product_variant_id
-         WHERE (? IS NULL OR pv.item_type_id = ?)
-         GROUP BY entry_key
-         UNION ALL
-         SELECT 'event', CAST(ie.id AS TEXT), ie.created_at, ie.id
-         FROM inventory_events ie
-         WHERE (? IS NULL OR ie.item_type_id = ?)
-       )
-       ORDER BY created_at DESC, sort_id DESC, kind ASC
-       LIMIT ? OFFSET ?`
-    )
-    .all(itemTypeId, itemTypeId, itemTypeId, itemTypeId, limit, offset) as Array<{ kind: "movement" | "event"; entryKey: string }>;
+    .prepare(`${sql} ORDER BY h.created_at DESC, h.sort_id DESC, h.kind ASC LIMIT @limit OFFSET @offset`)
+    .all({ ...params, limit: options.limit ?? 100, offset: options.offset ?? 0 }) as Array<{
+      kind: "movement" | "event";
+      entryKey: string;
+    }>;
 
   const movementKeys = heads.filter((head) => head.kind === "movement").map((head) => head.entryKey);
   const eventIds = heads.filter((head) => head.kind === "event").map((head) => Number(head.entryKey));
@@ -129,7 +224,9 @@ export function getHistoryEntries(database: Database.Database, options: HistoryO
             im.reason,
             im.reverses_movement_id as reversesMovementId,
             original.movement_type as reversesType,
-            (SELECT reversal.id FROM inventory_movements reversal WHERE reversal.reverses_movement_id = im.id) as reversedByMovementId,
+            reversal.id as reversedByMovementId,
+            'movement-' || COALESCE(original.operation_id, 'm' || original.id) as reversesEntryKey,
+            'movement-' || COALESCE(reversal.operation_id, 'm' || reversal.id) as reversedByEntryKey,
             u.display_name as userDisplayName,
             im.created_at as createdAt
           FROM inventory_movements im
@@ -139,6 +236,7 @@ export function getHistoryEntries(database: Database.Database, options: HistoryO
           LEFT JOIN inventory_batches ib ON ib.id = im.batch_id
           LEFT JOIN storage_locations sl ON sl.id = ib.location_id
           LEFT JOIN inventory_movements original ON original.id = im.reverses_movement_id
+          LEFT JOIN inventory_movements reversal ON reversal.reverses_movement_id = im.id
           WHERE COALESCE(im.operation_id, 'm' || im.id) IN (${movementKeys.map(() => "?").join(", ")})
           ORDER BY im.id ASC`
         )
@@ -219,6 +317,8 @@ export function getHistoryEntries(database: Database.Database, options: HistoryO
         reversedByMovementId: row.reversedByMovementId
       })),
       reversed,
+      reversesEntryKey: first.reversesEntryKey,
+      reversedByEntryKey: first.reversedByEntryKey,
       canUndo: !reversed && rows.every((row) => row.movementType !== "reversal" && row.batchId !== null && row.reversedByMovementId === null)
     });
   }

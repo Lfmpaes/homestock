@@ -2349,3 +2349,112 @@ summary:focus-visible {
     border-bottom-color: #bbb;
   }
 }
+
+/* WP7: History filters and pagination */
+.history-panel {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.history-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.history-filters .field,
+.history-filters :is(input, select) {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.history-undo .btn {
+  min-height: 44px;
+}
+
+.history-actions,
+.history-pages {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.history-pages {
+  justify-content: space-between;
+  margin-top: 1rem;
+}
+
+.history-back,
+.history-row a,
+.history-actions a,
+.history-pages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.history-row a:is(:hover, :focus-visible),
+.history-actions a:is(:hover, :focus-visible),
+.history-pages a:is(:hover, :focus-visible) {
+  text-decoration-thickness: 2px;
+}
+
+.history-row .history-item {
+  color: inherit;
+  min-height: 0;
+  padding-block: 0.75rem;
+  margin-block: -0.6rem;
+}
+
+.history-row .history-related {
+  max-width: 12rem;
+  justify-content: end;
+}
+
+.history-filter-disclosure summary {
+  cursor: pointer;
+  line-height: 44px;
+  font-weight: 700;
+}
+
+.history-pages a {
+  min-width: 44px;
+  justify-content: center;
+}
+
+.history-row + .history-row {
+  border-top: 1px solid var(--outline-soft, var(--outline));
+}
+
+.history-delta {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (min-width: 65rem) {
+  .history-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, 11rem) auto;
+  }
+}
+
+@container (max-width: 36rem) {
+  .history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-filters > :nth-child(3),
+  .history-actions {
+    grid-column: 1 / -1;
+  }
+
+  .history-side {
+    max-width: 7.5rem;
+    overflow-wrap: anywhere;
+  }
+}
