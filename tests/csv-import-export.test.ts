@@ -1,8 +1,11 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { createTranslator } from "../lib/i18n.ts";
+import { getInventoryItems } from "../lib/inventory-query.ts";
 import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import Database from "better-sqlite3";
 import { importItemsCsv, parseCsv, maxCsvBytes } from "../lib/csv-import.ts";
-import { exportDataCsv, importTemplateCsv, itemColumns } from "../lib/data-export.ts";
+import { inventoryCsv, exportDataCsv, importTemplateCsv, itemColumns } from "../lib/data-export.ts";
 import { runMigrations } from "../lib/migrations.ts";
 import { seedDefaults } from "../lib/db-startup.ts";
 
@@ -89,4 +92,42 @@ test("rejects excess quantity precision while preserving price precision", t => 
   }
   assert.equal(importItemsCsv(db, 1, "name,current_quantity,unit_price\nMilk,1.001,1.0001").imported, 1);
   assert.deepEqual(db.prepare("SELECT quantity,unit_price FROM inventory_batches").all(), [{ quantity: 1.001, unit_price: 1.0001 }]);
+});
+
+test("inventory export translates headers and status, protects text and keeps quantities numeric", t => {
+  const db = fixture(t);
+  db.exec(`
+    INSERT INTO item_types(name,category_id,control_unit,target_quantity,minimum_quantity) VALUES ('=Coffee',1,'kg',4,1);
+    INSERT INTO product_variants(item_type_id,commercial_name) VALUES (1,'Roast');
+    INSERT INTO inventory_batches(product_variant_id,quantity) VALUES (1,2.5);
+  `);
+  const items = getInventoryItems(db);
+  for (const locale of ["en", "pt-BR"] as const) {
+    const translator = createTranslator(locale);
+    const csv = inventoryCsv(items, translator);
+    const [header, row] = parseCsv(csv);
+    assert.deepEqual(header, translator.t.csv.header);
+    assert.equal(header[2], locale === "en" ? "Current stock" : "Estoque atual");
+    assert.equal(row[0], "'=Coffee");
+    assert.equal(row[6], translator.t.status.below_target);
+    assert.match(csv, /,2\.5,4,1,/);
+  }
+});
+
+test("every export GET authenticates before exporting and prevents caching", () => {
+  const root = "app/api/export";
+  const routes = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(file => file.endsWith("route.ts"));
+  assert.ok(routes.length > 0);
+  const helpers = readFileSync("lib/data-export.ts", "utf8");
+  for (const file of routes) {
+    const source = readFileSync(`${root}/${file}`, "utf8");
+    assert.match(source, /export async function GET\([^)]*\)\s*\{\s*await requireUser\(\)/, file);
+    assert.match(source, /"Cache-Control": "no-store"/, file);
+    const helper = source.match(/\b(toCsv|inventoryCsv|exportDataCsv|importTemplateCsv)\(/)?.[1];
+    assert.ok(helper, file);
+    if (helper !== "toCsv") {
+      const body = helpers.split(`export function ${helper}(`)[1].split("\n}")[0];
+      assert.match(body, /return toCsv\(/, file);
+    }
+  }
 });

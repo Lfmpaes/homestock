@@ -428,15 +428,21 @@
       }
     });
 
+    test("item metadata authenticates before looking up the item name", () => {
+      const source = readFileSync(path.join(root, "app/inventory/[id]/page.tsx"), "utf8");
+      const metadata = source.split("export async function generateMetadata")[1].split("\n}")[0];
+      const guard = metadata.indexOf("await requireUser()");
+      assert.ok(guard >= 0 && guard < metadata.indexOf("getInventoryItemDetail("));
+    });
+
     test("every API route requires a signed-in user and has no side effects", () => {
       const routes = files(path.join(root, "app", "api"), "route.ts");
       assert.ok(routes.length > 0);
       for (const route of routes) {
         const source = readFileSync(route, "utf8");
-        assert.ok(/exportInventoryCsv|requireUser\(/.test(source), `${route} must be authenticated`);
+        assert.ok(/requireUser\(/.test(source), `${route} must be authenticated`);
         assert.ok(!/export (async )?function (POST|PUT|PATCH|DELETE)/.test(source), `${route} must be read-only`);
       }
-      assert.ok(readFileSync(path.join(root, "lib", "actions.ts"), "utf8").includes("export async function exportInventoryCsv() {\n  await requireUser();"));
     });
 
     test("every server action except setup, login, and logout requires a signed-in user", () => {

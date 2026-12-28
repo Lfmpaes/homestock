@@ -17,8 +17,7 @@ import {
 import { clearSession, createSession, getCurrentUser, getClientKey, getSessionToken, requireUser } from "./auth";
 import { maxBackupBytes, NewerBackupError, restoreBackup } from "./backup";
 import { importItemsCsv, maxCsvBytes, type ImportResult } from "./csv-import";
-import { toCsv } from "./csv";
-import { db, getInventoryItems, type CategoryKey } from "./db";
+import { db, type CategoryKey } from "./db";
 import { seedDefaults } from "./db-startup";
 import { isLocale, localeCookieName } from "./i18n";
 import {
@@ -34,13 +33,14 @@ import { inventoryQuery, parseInventoryView } from "./inventory-query";
 import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
 import {
   archiveItemType,
+  createItem,
   countImageReferences,
   ItemMutationError,
   restoreItemType,
   updateItemType
 } from "./items";
 import { getPreferences, PreferenceError, resolveCurrency, updatePreferences } from "./preferences";
-import { getLocale, getTranslator } from "./locale";
+import { getLocale } from "./locale";
 import {
   addManualItem,
   completeFreeFormItem,
@@ -276,37 +276,16 @@ export async function createItemAction(formData: FormData) {
     redirect(`/inventory/add?mode=item&error=${encodeURIComponent(message)}`);
   }
 
-  db.transaction(() => {
-    const itemResult = db
-      .prepare(
-        `INSERT INTO item_types
-          (category_id, name, control_unit, target_quantity, minimum_quantity, default_location_id, image_path, notes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(categoryId, name, unit, targetQuantity, minimumQuantity, locationId, imagePath, notes);
-
-    const itemTypeId = Number(itemResult.lastInsertRowid);
-    const variantResult = db
-      .prepare(
-        `INSERT INTO product_variants
-          (item_type_id, brand, commercial_name, package_size, package_unit, image_path, preferred)
-         VALUES (?, ?, ?, ?, ?, ?, 1)`
-      )
-      .run(itemTypeId, brand, commercialName, packageSize, packageUnit, imagePath);
-
-    const productVariantId = Number(variantResult.lastInsertRowid);
-    const batchResult = db
-      .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity) VALUES (?, ?, ?)")
-      .run(productVariantId, locationId, quantity);
-
-    if (quantity > 0) {
-      db.prepare(
-        `INSERT INTO inventory_movements
-          (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
-         VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Starting amount', ?)`
-      ).run(productVariantId, Number(batchResult.lastInsertRowid), quantity, quantity, user.id);
-    }
-  })();
+  try {
+    createItem(db, {
+      name, categoryId, unit, targetQuantity, minimumQuantity, defaultLocationId: locationId,
+      imagePath, notes, brand, commercialName, packageSize, packageUnit, quantity, userId: user.id
+    });
+  } catch (error) {
+    if (imagePath) await removeUploadedImage(imagePath).catch(() => undefined);
+    if (error instanceof ItemMutationError) redirect(`/inventory/add?mode=item&error=${encodeURIComponent(error.message)}`);
+    throw error;
+  }
 
   revalidateInventorySurfaces();
   redirect("/inventory");
@@ -1057,23 +1036,6 @@ export async function restoreLocationAction(formData: FormData) {
 
   revalidateManagementSurfaces();
   redirectToSettingsReturn(formData);
-}
-
-export async function exportInventoryCsv() {
-  await requireUser();
-  const { t, text: translate, unitLabel } = await getTranslator();
-  const rows = getInventoryItems();
-  const body = rows.map((row) => [
-    row.name,
-    translate(row.categoryName),
-    row.currentQuantity,
-    row.targetQuantity,
-    row.minimumQuantity,
-    unitLabel(row.unit),
-    t.status[row.status]
-  ]);
-
-  return toCsv([t.csv.header, ...body]);
 }
 
 // ---------------------------------------------------------------------------------------------------------

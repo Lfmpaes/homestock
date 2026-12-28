@@ -4,7 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { requireUser } from "@/lib/auth";
 import { db, getCategories, getLocations } from "@/lib/db";
-import { inventoryQuery, inventorySorts, inventorySummaries, parseInventoryView, queryInventory } from "@/lib/inventory-query";
+import { getInventoryPage, inventoryQuery, inventorySorts, parseInventoryView } from "@/lib/inventory-query";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
@@ -34,13 +34,17 @@ export default async function InventoryPage({
     view.subcategory = child.id;
   }
   const showArchived = view.archived;
-  const toggle = inventoryQuery({ ...view, archived: !showArchived });
-  const activeCount = new URLSearchParams(inventoryQuery({ ...view, q: undefined, archived: false })).size;
+  const toggle = inventoryQuery({ ...view, page: undefined, archived: !showArchived });
+  const activeCount = new URLSearchParams(inventoryQuery({ ...view, page: undefined, q: undefined, archived: false })).size;
   const filtered = activeCount > 0 || !!view.q;
   const parents = categories.filter(c => c.parentCategoryId === null);
   const category = typeof view.category === "number" ? view.category : parents.find(c => c.categoryKey === view.category)?.id;
-  const items = queryInventory(db, view);
-  const summaries = inventorySummaries(db, items.map(item => item.id));
+  const { items, summaries, page, totalPages } = getInventoryPage(db, view);
+  const pageUrl = (page: number) => {
+    const query = inventoryQuery({ ...view, page });
+    return query ? `/inventory?${query}` : "/inventory";
+  };
+  const currentView = inventoryQuery({ ...view, page });
   const { t, text } = await getTranslator();
   const labels = t.inventory;
   const error = typeof params.error === "string" && [
@@ -137,7 +141,7 @@ export default async function InventoryPage({
         {items.length ? (
           <div className="grid inventory-grid">
             {items.map((item) => (
-              <InventoryCard heading="h2" view={inventoryQuery(view)} summary={summaries.get(item.id)} item={item} key={item.id} />
+              <InventoryCard heading="h2" view={currentView} summary={summaries.get(item.id)} item={item} key={item.id} />
             ))}
           </div>
         ) : filtered ? (
@@ -149,6 +153,13 @@ export default async function InventoryPage({
               {showArchived ? t.inventory.viewActive : t.common.addItem}
             </Link>
           </div>
+        )}
+        {totalPages > 1 && (
+          <nav className="history-pages" aria-label={labels.pages}>
+            {page > 1 ? <Link href={pageUrl(page - 1)}>{t.history.previous}</Link> : <span />}
+            <span>{t.history.page(page, totalPages)}</span>
+            {page < totalPages ? <Link href={pageUrl(page + 1)}>{t.history.next}</Link> : <span />}
+          </nav>
         )}
       </section>
     </AppShell>

@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import { diffChanges, recordInventoryEvent } from "./events.ts";
+import { roundQuantity } from "./inventory.ts";
 
 export class ItemMutationError extends Error {}
 
@@ -17,6 +18,57 @@ export type UpdateItemTypeInput = {
   // User responsible for the change, recorded in the audit trail; null for system writes.
   userId: number | null;
 };
+
+type CreateItemInput = Omit<UpdateItemTypeInput, "itemTypeId" | "notificationsEnabled" | "imagePath"> & {
+  imagePath: string | null;
+  brand: string | null;
+  commercialName: string;
+  packageSize: string | null;
+  packageUnit: string | null;
+  quantity: number;
+};
+
+export function createItem(database: Database.Database, input: CreateItemInput) {
+  const { name, categoryId, unit, targetQuantity, minimumQuantity, defaultLocationId: locationId,
+    imagePath, notes, brand, commercialName, packageSize, packageUnit, quantity, userId } = input;
+  if (!Number.isFinite(quantity) || quantity < 0 || roundQuantity(quantity) !== quantity) {
+    throw new ItemMutationError("Invalid quantity.");
+  }
+  const roundedQuantity = roundQuantity(quantity);
+  return database.transaction(() => {
+    requireActiveCategory(database, categoryId);
+    requireActiveLocation(database, locationId);
+    const itemResult = database
+      .prepare(
+        `INSERT INTO item_types
+          (category_id, name, control_unit, target_quantity, minimum_quantity, default_location_id, image_path, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      )
+      .run(categoryId, name, unit, targetQuantity, minimumQuantity, locationId, imagePath, notes);
+
+    const itemTypeId = Number(itemResult.lastInsertRowid);
+    const variantResult = database
+      .prepare(
+        `INSERT INTO product_variants
+          (item_type_id, brand, commercial_name, package_size, package_unit, image_path, preferred)
+         VALUES (?, ?, ?, ?, ?, ?, 1)`
+      )
+      .run(itemTypeId, brand, commercialName, packageSize, packageUnit, imagePath);
+
+    const productVariantId = Number(variantResult.lastInsertRowid);
+    if (roundedQuantity === 0) return itemTypeId;
+    const batchResult = database
+      .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity) VALUES (?, ?, ?)")
+      .run(productVariantId, locationId, roundedQuantity);
+
+    database.prepare(
+      `INSERT INTO inventory_movements
+        (product_variant_id, batch_id, movement_type, quantity_delta, quantity_before, quantity_after, reason, user_id)
+       VALUES (?, ?, 'initial_stock', ?, 0, ?, 'Starting amount', ?)`
+    ).run(productVariantId, Number(batchResult.lastInsertRowid), roundedQuantity, roundedQuantity, userId);
+    return itemTypeId;
+  })();
+}
 
 type ItemState = {
   id: number;

@@ -4,16 +4,15 @@ Read this before browser checks or when touching UI workflows, auth, uploads, st
 
 ## Default Commands
 
-- Run `bun run test` for the current automated stock-calculation coverage.
+- Run `bun run lint` for ESLint checks (`eslint-config-next`, `--max-warnings=0`).
+- Run `bun run test` for the automated test suite.
 - Run `bun run typecheck` for standalone TypeScript checks.
 - Run `bun run build` for the production application/type integration check.
 - Use focused manual browser checks for UI workflows.
 
 Tests run under node with type stripping, which needs explicit extensions: a `lib/` module that tests import and that imports sibling modules by value must write `./inventory.ts` (allowed by `allowImportingTsExtensions` in `tsconfig.json`); `import type` needs no extension rule change.
 
-There is currently no `lint` script. Do not report lint as passing or required until a supported lint tool and script are added.
-
-The repository contains a GitHub Actions workflow using the package-pinned Bun version and Node.js 24 for frozen install, typecheck, tests, and build. Its presence does not prove that a remote run has passed or that branch protection requires it; verify those separately before making either claim.
+The repository contains a GitHub Actions workflow using the package-pinned Bun version and Node.js 24 for frozen install, lint, typecheck, tests, build, and Docker image build. Its presence does not prove that a remote run has passed or that branch protection requires it; verify those separately before making either claim.
 
 If `bun run build` runs while a dev server is active, restart `bun run dev` before final browser checks. The production build rewrites `.next`, which can leave the running dev server serving stale chunks.
 

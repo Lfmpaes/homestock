@@ -131,3 +131,14 @@ Guides: `ui.md`, `branding.md`.
 - [x] Web app manifest and icons built from the existing app icon.
 - [x] Installable on Android and iOS home screens.
 - [x] Service worker that caches the app shell and recently viewed pages for offline reading, with a clear offline indicator. No offline write queue in v1.0.
+
+### WP12 — Quality, accessibility, and test coverage
+
+Guides: `verification.md`, `ui.md`.
+
+- [x] Filled remaining automated test gaps: extracted transactional `createItem` with full opening-stock/rollback/precision tests (`tests/inventory.test.ts`), upload MIME/5 MB validation (`tests/uploads.test.ts`), CSV export route/helper coverage (`tests/csv-import-export.test.ts`), and `generateMetadata` auth guard (`tests/account.test.ts`).
+- [x] WCAG 2.2 AA accessibility review across all screens (784+ automated Playwright/axe checks across 320–1640px, light/dark, `en`/`pt-BR`, 1,180+ keyboard tab stops, skip-to-content visible focus, >=44px touch targets, >=5.00:1 text contrast, localized page titles and `app/not-found.tsx`).
+- [x] Responsive verification of every page on phone (320/390px), tablet (768/1024px), and desktop (1640px) with zero horizontal overflow.
+- [x] Confirmed zero hard-coded user-facing UI text outside `lib/i18n.ts` across all pages and components (including localized 404).
+- [x] Adopted ESLint 9 with `eslint-config-next` (`eslint.config.mjs`, `bun run lint` with `--max-warnings=0`, enforced in `.github/workflows/ci.yml`), recorded in `AGENTS.md`, `decisions.md`, and `verification.md`.
+- [x] Benchmarked scaled dataset (500 items, 750 variants, 1,500 batches, 3,000 movements) and added URL-persisted pagination (48 items/page) to `/inventory`.

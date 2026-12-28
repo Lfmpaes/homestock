@@ -67,20 +67,6 @@ export type ProductVariant = {
   nearestExpiration: string | null;
 };
 
-export type Movement = {
-  id: number;
-  itemName: string;
-  productName: string;
-  movementType: string;
-  quantityDelta: number;
-  quantityBefore: number;
-  quantityAfter: number;
-  reason: string | null;
-  userId: number | null;
-  userDisplayName: string | null;
-  createdAt: string;
-};
-
 export type PurchaseItemOption = {
   id: number;
   name: string;
@@ -313,31 +299,6 @@ export function getDashboardStats(): DashboardStats {
     shoppingItems: countOpenShoppingRows(db),
     movements: (db.prepare("SELECT COUNT(*) as count FROM inventory_movements").get() as CountRow).count
   };
-}
-
-export function getMovements(limit = 50) {
-  return db
-    .prepare(
-      `SELECT
-        im.id,
-        it.name as itemName,
-        TRIM(COALESCE(pv.brand || ' ', '') || pv.commercial_name || COALESCE(' ' || pv.variant_name, '')) as productName,
-        im.movement_type as movementType,
-        im.quantity_delta as quantityDelta,
-        im.quantity_before as quantityBefore,
-        im.quantity_after as quantityAfter,
-        im.reason,
-        im.user_id as userId,
-        u.display_name as userDisplayName,
-        im.created_at as createdAt
-      FROM inventory_movements im
-      LEFT JOIN users u ON u.id = im.user_id
-      JOIN product_variants pv ON pv.id = im.product_variant_id
-      JOIN item_types it ON it.id = pv.item_type_id
-      ORDER BY im.created_at DESC, im.id DESC
-      LIMIT ?`
-    )
-    .all(limit) as Movement[];
 }
 
 export const getHouseholdNotifications = cache(() => getNotifications(db));

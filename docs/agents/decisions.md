@@ -9,14 +9,14 @@ The original agent guidance was created without direct access to earlier chats. 
 ## Living Decisions
 
 - Testing framework: not selected yet.
-- Lint/format setup: not settled yet.
+- Lint/format setup: ESLint 9 with `eslint-config-next` (`eslint.config.mjs`, `bun run lint` with `--max-warnings=0`, enforced in CI).
 - Multi-user household model: planned, not implemented. Not part of v1.0.
 - Barcode scanning: planned, not implemented. v1.0 only stores barcodes as manual text.
 - Offline/PWA behavior: v1.0 covers installability and offline reading only (manifest, `public/sw.js`, offline indicator). Offline write queue and conflict handling remain planned, not implemented.
 - Advanced expiration workflows: planned, not fully implemented.
 - Component library: none selected; current UI is custom React plus global CSS.
 - Languages: English and Brazilian Portuguese through `lib/i18n.ts` (see `docs/agents/ui.md`).
-- Lint tool: ESLint with `eslint-config-next` was approved for adoption in v1.0 WP12. Until WP12 lands, there is still no lint script.
+- Lint tool: ESLint 9 with `eslint-config-next` (`bun run lint`, zero warnings allowed, enforced in `.github/workflows/ci.yml`).
 - Dependencies: small, focused runtime dependencies (for example `fflate` for backup archives) are allowed when clearly justified and listed in the change report. ORMs, UI kits, state managers, and styling frameworks still need explicit approval.
 - Commits during v1.0: one Conventional Commit per finished work package, after checks pass. No push without the user asking.
 - AI team (T3 Code): Gemini Neon (Google AI Pro, Antigravity, `antigravity`) orchestrates; GPT 6.3 Astra (ChatGPT Plus, `codex`) implements; Claude Opus 5.6 (Claude Pro, `claudeAgent`) owns UI/UX implementation, interface review, and visual improvements; Grok 4.7 (Grok Plus, `cursor`) handles independent review of non-UI diffs and UI second opinions; DeepSeek V4.1 Flash 1214 Free (OpenCode Free, `opencode`) handles bounded docs, exploration, copy, and check-running work. Roster, routing, and protocol live in `docs/agents/orchestration.md`, linked from `AGENTS.md`.

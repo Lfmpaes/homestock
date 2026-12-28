@@ -19,8 +19,9 @@ export async function processImage(input: Buffer) {
     .toBuffer();
 }
 
-export async function saveUploadedImage(file: File | null) {
-  if (!file || file.size === 0) return null;
+export async function saveUploadedImage(file: File | null, uploadDir = path.join(process.cwd(), "public", "uploads")) {
+  if (!file || (!file.name && file.size === 0)) return null;
+  if (file.size === 0) throw new Error("Unsupported image format.");
   if (!allowedTypes.has(file.type)) {
     throw new Error("Unsupported image format.");
   }
@@ -28,7 +29,6 @@ export async function saveUploadedImage(file: File | null) {
     throw new Error("Image must be 5 MB or smaller.");
   }
 
-  const uploadDir = path.join(process.cwd(), "public", "uploads");
   await mkdir(uploadDir, { recursive: true });
 
   const fileName = `${randomUUID()}.webp`;

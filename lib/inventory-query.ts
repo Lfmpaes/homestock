@@ -57,6 +57,7 @@ const statuses = ["adequate", "below_target", "low", "out_of_stock", "not_config
 const expirationFilters = ["soon", "expired", "any"] as const;
 
 export type InventoryView = {
+  page?: number;
   q?: string;
   category?: number | CategoryKey;
   subcategory?: number;
@@ -73,6 +74,7 @@ export function parseInventoryView(params: Record<string, string | string[] | un
     return typeof value === "string" && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? Number(value) : undefined;
   }
   return {
+    page: id(params.page),
     q: typeof params.q === "string" ? params.q.trim() || undefined : undefined,
     category: params.category === "food" || params.category === "cleaning" ? params.category : id(params.category),
     subcategory: id(params.subcategory),
@@ -88,6 +90,7 @@ export function parseInventoryView(params: Record<string, string | string[] | un
 export function inventoryQuery(view: InventoryView) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(view)) {
+    if (key === "page" && value === 1) continue;
     if (value && !(key === "sort" && value === "name")) params.set(key, value === true ? "1" : String(value));
   }
   return params.toString();
@@ -204,4 +207,16 @@ export function inventorySummaries(database: Database.Database, ids: number[], c
     result.set(row.itemId, entries);
   }
   return result;
+}
+
+const inventoryPageSize = 48;
+
+export function getInventoryPage(database: Database.Database, view: InventoryView, context = householdExpirationContext(database)) {
+  const matches = queryInventory(database, view, context);
+  const totalPages = Math.max(1, Math.ceil(matches.length / inventoryPageSize));
+  const page = Math.min(totalPages, Math.max(1, view.page ?? 1));
+  const start = (page - 1) * inventoryPageSize;
+  const items = matches.slice(start, start + inventoryPageSize);
+  const summaries = inventorySummaries(database, items.map(item => item.id), context);
+  return { items, summaries, page, totalPages };
 }

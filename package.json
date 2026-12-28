@@ -7,6 +7,7 @@
     "dev": "node scripts/dev-server.cjs",
     "build": "next build",
     "start": "next start",
+    "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "icons:pwa": "bun scripts/generate-pwa-icons.ts",
     "seed:sample": "node --experimental-strip-types scripts/seed-sample-data.ts",
@@ -25,5 +26,9 @@
     "sharp": "^0.34.5",
     "typescript": "^5.8.3"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.20"
+  }
 }

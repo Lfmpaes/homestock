@@ -3,7 +3,7 @@
   const { test } = require("node:test") as typeof import("node:test");
   const Database = require("better-sqlite3") as typeof import("better-sqlite3");
   const { runMigrations } = require("../lib/migrations.ts") as typeof import("../lib/migrations");
-  const { getInventoryItems, queryInventory, inventorySummaries, parseInventoryView, inventoryQuery } =
+  const { getInventoryPage, getInventoryItems, queryInventory, inventorySummaries, parseInventoryView, inventoryQuery } =
     require("../lib/inventory-query.ts") as typeof import("../lib/inventory-query");
 
   const context = { today: "2026-04-01", alertDays: 7 };
@@ -34,6 +34,31 @@
     const ids = (view: import("../lib/inventory-query").InventoryView) => items(view).map(item => item.id);
     return { db, items, ids };
   }
+  test("paginates filtered stock in sort order and loads summaries only for visible items", t => {
+    const { db } = fixture();
+    t.after(() => { db.close(); });
+    db.exec(`
+      WITH RECURSIVE n(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM n WHERE i<97)
+      INSERT INTO item_types(name,category_id) SELECT printf('Page %03d',i),1 FROM n;
+      INSERT INTO product_variants(item_type_id,commercial_name) SELECT id,name FROM item_types WHERE name LIKE 'Page %';
+      INSERT INTO inventory_batches(product_variant_id,quantity) SELECT id,id FROM product_variants WHERE commercial_name LIKE 'Page %';
+    `);
+    const view = parseInventoryView({ q: "Page", category: "1", sort: "lowest_stock", page: "2" });
+    assert.deepEqual(parseInventoryView(Object.fromEntries(new URLSearchParams(inventoryQuery(view)))), view);
+    const all = queryInventory(db, view, context);
+    for (const [requested, expected] of [[-1, 1], [2, 2], [999, 3]]) {
+      const result = getInventoryPage(db, { ...view, page: requested }, context);
+      assert.equal(result.totalPages, 3);
+      assert.equal(result.page, expected);
+      assert.deepEqual(result.items, all.slice((expected - 1) * 48, expected * 48));
+      assert.deepEqual(new Set(result.summaries.keys()), new Set(result.items.map(item => item.id)));
+    }
+    const empty = getInventoryPage(db, { q: "absent", page: 3 }, context);
+    assert.equal(empty.totalPages, 1);
+    assert.equal(empty.page, 1);
+    assert.equal(empty.items.length, 0);
+    assert.equal(inventoryQuery(parseInventoryView({ page: "1.5" })), "");
+  });
 
   test("search keeps one complete stock total across all matching fields", () => {
     const { db, items, ids } = fixture();

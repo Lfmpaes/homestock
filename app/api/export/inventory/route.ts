@@ -1,9 +1,13 @@
-import { exportInventoryCsv } from "@/lib/actions";
+import { requireUser } from "@/lib/auth";
+import { inventoryCsv } from "@/lib/data-export";
+import { getInventoryItems } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 
 export async function GET() {
-  const csv = await exportInventoryCsv();
-  const { t } = await getTranslator();
+  await requireUser();
+  const translator = await getTranslator();
+  const { t } = translator;
+  const csv = inventoryCsv(getInventoryItems(), translator);
   return new Response(csv, {
     headers: {
       "Cache-Control": "no-store",

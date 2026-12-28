@@ -27,7 +27,7 @@ These rules apply to every agent:
 - Only the orchestrator delegates. If you received a brief, do that task and return a report, without spawning delegates.
 - A reviewer never reviews their own implementation.
 - Security-sensitive changes (`lib/auth.ts`, sessions, CSRF, uploads, account deletion, CSV injection) never go to the free helper alone, and the orchestrator reviews them.
-- `bun run typecheck`, `bun run test`, and `bun run build` must pass on the integrated result before ticking `v1.md`.
+- `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` must pass on the integrated result before ticking `v1.md`.
 
 ## On-Demand Guides
 
@@ -69,11 +69,11 @@ Read only the guides relevant to the task:
 
 ## Commands
 
-Use Bun: `bun install`, `bun run dev`, `bun run typecheck`, `bun run test`, and `bun run build`.
+Use Bun: `bun install`, `bun run dev`, `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build`.
 
 `bun run dev` uses `scripts/dev-server.cjs` instead of plain `next dev`.
 
-No lint command is currently configured. Do not report lint as passing or required until the project adopts a supported lint setup.
+`bun run lint` runs ESLint 9 (`eslint.config.mjs`) with `eslint-config-next` (`--max-warnings=0`).
 
 ## Verification
 

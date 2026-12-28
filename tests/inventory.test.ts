@@ -1,4 +1,4 @@
-const assert = require("node:assert/strict") as typeof import("node:assert/strict");
+const assert: typeof import("node:assert/strict") = require("node:assert/strict");
 const { mkdtempSync, rmSync } = require("fs") as typeof import("fs");
 const { tmpdir } = require("os") as typeof import("os");
 const path = require("path") as typeof import("path");
@@ -457,5 +457,69 @@ describe("item detail mutations", () => {
 
     expect(message).toBe("Choose an active household group.");
     expect((db.prepare("SELECT is_archived as archived FROM item_types WHERE id = ?").get(itemTypeId) as { archived: number }).archived).toBe(1);
+  });
+});
+
+describe("item creation", () => {
+  const { createItem } = require("../lib/items.ts") as typeof import("../lib/items");
+  const input = {
+    name: "Coffee", categoryId: 1, defaultLocationId: 1, unit: "kg", targetQuantity: 4, minimumQuantity: 1,
+    brand: "Bean", commercialName: "Roast", packageSize: "500", packageUnit: "g", imagePath: "/uploads/a.webp",
+    notes: "Ground", quantity: 2.5, userId: 1
+  };
+
+  function fixture() {
+    const database = new Database(":memory:");
+    database.pragma("foreign_keys = ON");
+    schemaMigrations.runMigrations(database);
+    database.exec(`
+      INSERT INTO users(username,display_name,password_hash) VALUES ('tester','Test User','x');
+      INSERT INTO categories(name,is_archived) VALUES ('Food',0),('Old',1);
+      INSERT INTO categories(name,parent_category_id) VALUES ('Child',2);
+      INSERT INTO storage_locations(name,is_archived) VALUES ('Pantry',0),('Old',1);
+    `);
+    return database;
+  }
+
+  test("saves the item, preferred product, batch and attributed opening balance together", t => {
+    const database = fixture();
+    t.after(() => { database.close(); });
+    const id = createItem(database, input);
+    assert.deepEqual(database.prepare(`
+      SELECT i.name,i.category_id,i.control_unit,i.target_quantity,i.minimum_quantity,i.notes,i.default_location_id,
+        v.preferred,v.brand,v.commercial_name,v.package_size,v.package_unit,v.image_path,b.quantity,b.location_id,
+        m.movement_type,m.quantity_before,m.quantity_delta,m.quantity_after,m.user_id
+      FROM item_types i JOIN product_variants v ON v.item_type_id=i.id AND v.image_path=i.image_path
+      JOIN inventory_batches b ON b.product_variant_id=v.id
+      JOIN inventory_movements m ON m.batch_id=b.id AND m.product_variant_id=v.id WHERE i.id=?
+    `).all(id), [{
+      name: "Coffee", category_id: 1, control_unit: "kg", target_quantity: 4, minimum_quantity: 1, notes: "Ground",
+      default_location_id: 1, preferred: 1, brand: "Bean", commercial_name: "Roast", package_size: "500",
+      package_unit: "g", image_path: input.imagePath, quantity: 2.5, location_id: 1, movement_type: "initial_stock",
+      quantity_before: 0, quantity_delta: 2.5, quantity_after: 2.5, user_id: 1
+    }]);
+  });
+
+  test("zero stock still creates a preferred product without a batch or movement", t => {
+    const database = fixture();
+    t.after(() => { database.close(); });
+    const id = createItem(database, { ...input, quantity: 0, defaultLocationId: null });
+    assert.deepEqual(database.prepare("SELECT preferred FROM product_variants WHERE item_type_id=?").all(id), [{ preferred: 1 }]);
+    assert.equal(database.prepare("SELECT 1 FROM inventory_batches").get(), undefined);
+    assert.equal(database.prepare("SELECT 1 FROM inventory_movements").get(), undefined);
+  });
+
+  test("rejects inactive or missing references and rolls back when the final movement fails", t => {
+    const database = fixture();
+    t.after(() => { database.close(); });
+    for (const categoryId of [2, 3, 999]) assert.throws(() => createItem(database, { ...input, categoryId }), /active household group/);
+    for (const defaultLocationId of [2, 999]) assert.throws(() => createItem(database, { ...input, defaultLocationId }), /active storage spot/);
+    for (const quantity of [-1, Number.NaN, Number.POSITIVE_INFINITY, 1.0001]) {
+      assert.throws(() => createItem(database, { ...input, quantity }), /Invalid quantity/);
+    }
+    assert.throws(() => createItem(database, { ...input, userId: 999 }), /FOREIGN KEY/);
+    for (const table of ["item_types", "product_variants", "inventory_batches", "inventory_movements"]) {
+      assert.equal(database.prepare(`SELECT COUNT(*) FROM ${table}`).pluck().get(), 0);
+    }
   });
 });

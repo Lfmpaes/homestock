@@ -152,7 +152,9 @@ const en = {
     recentChanges: "Recent changes",
     noRecentChanges: "Changes appear here after you update stock."
   },
+  notFound: { title: "Page not found", back: "Back to dashboard" },
   inventory: {
+    pages: "Inventory pages",
     title: "Inventory",
     archivedTitle: "Archived items",
     showActive: "Show active items",
@@ -721,7 +723,9 @@ const ptBR: Dictionary = {
     recentChanges: "Alterações recentes",
     noRecentChanges: "As alterações aparecem aqui depois que você atualizar o estoque."
   },
+  notFound: { title: "Página não encontrada", back: "Voltar ao painel" },
   inventory: {
+    pages: "Páginas do estoque",
     title: "Estoque",
     archivedTitle: "Itens arquivados",
     showActive: "Mostrar itens ativos",

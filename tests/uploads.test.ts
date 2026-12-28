@@ -3,7 +3,7 @@
   const assert: typeof import("node:assert/strict") = require("node:assert/strict");
   const { describe, test } = require("node:test") as typeof import("node:test");
   const sharp = require("sharp") as typeof import("sharp");
-  const { processImage } = require("../lib/uploads.ts") as typeof import("../lib/uploads");
+  const { processImage, saveUploadedImage } = require("../lib/uploads.ts") as typeof import("../lib/uploads");
 
   async function photoWithLocation() {
     return sharp({ create: { width: 2400, height: 1200, channels: 3, background: { r: 200, g: 80, b: 40 } } })
@@ -21,6 +21,39 @@
   }
 
   describe("image uploads", () => {
+    test("accepts supported MIME labels and saves only normalized WebP files", async t => {
+      const fs = require("node:fs/promises") as typeof import("node:fs/promises");
+      const path = require("node:path") as typeof import("node:path");
+      const dir = await fs.mkdtemp(path.join(require("node:os").tmpdir(), "homestock-images-"));
+      t.after(() => fs.rm(dir, { recursive: true, force: true }));
+      const source = sharp({ create: { width: 8, height: 8, channels: 3, background: "#fff" } });
+      for (const format of ["jpeg", "png", "webp", "heic", "heif"] as const) {
+        // Use AV1 in a HEIF container because bundled sharp lacks an HEVC encoder.
+        const image = format === "heic" || format === "heif" ? source.clone().avif() : source.clone().toFormat(format);
+        const file = new File([new Uint8Array(await image.toBuffer())], "photo", { type: "image/" + format });
+        const saved = await saveUploadedImage(file, dir);
+        assert.ok(saved && /^\/uploads\/[a-f0-9-]+\.webp$/.test(saved));
+        assert.equal((await sharp(path.join(dir, path.basename(saved))).metadata()).format, "webp");
+      }
+      assert.equal((await fs.readdir(dir)).length, 5);
+    });
+
+    test("rejects unsupported, oversized, empty or unreadable uploads without writing files", async t => {
+      const fs = require("node:fs/promises") as typeof import("node:fs/promises");
+      const dir = await fs.mkdtemp(require("node:path").join(require("node:os").tmpdir(), "homestock-invalid-"));
+      t.after(() => fs.rm(dir, { recursive: true, force: true }));
+      const upload = (data: BlobPart, type = "image/png") => saveUploadedImage(new File([data], "photo", { type }), dir);
+      for (const type of ["image/svg+xml", "application/pdf", "text/plain", "text/html"]) {
+        await assert.rejects(upload("data", type), /Unsupported image format/);
+      }
+      await assert.rejects(upload(new Uint8Array(5 * 1024 * 1024 + 1)), /5 MB/);
+      await assert.rejects(upload(""), /Unsupported image format/);
+      await assert.rejects(upload("unreadable"));
+      assert.equal(await saveUploadedImage(new File([], ""), dir), null);
+      assert.equal(await saveUploadedImage(null, dir), null);
+      assert.deepEqual(await fs.readdir(dir), []);
+    });
+
     test("the test image really carries EXIF and GPS data", async () => {
       const source = await photoWithLocation();
       const metadata = await sharp(source).metadata();

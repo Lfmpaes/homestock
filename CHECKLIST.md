@@ -279,17 +279,17 @@ This checklist reflects the current repository implementation, not only the broa
 - [ ] Changelog, versioning policy, and `1.0.0` release.
 
 - [x] Automated tests for first-user setup, login, logout, protected routes, password change, lockout, session revocation, and account deletion.
-- [~] Database-backed tests cover stock aggregation across variants, variant archive/restore, preferred-variant uniqueness, and purchases into a chosen variant, but not the full item-creation action.
+- [x] Database-backed tests cover full transactional item creation (`createItem`), stock aggregation across variants, variant archive/restore, preferred-variant uniqueness, and purchases into a chosen variant.
 - [x] Database-backed tests cover item detail updates, archive/restore behavior, and stock/history preservation.
 - [x] Automated tests for transactional quick adjustments across variants and negative-stock prevention.
-- [~] Automated tests cover quick-adjustment, purchase, shopping-confirmation, correction, finish, disposal, transfer, and reversal movements (`tests/batches.test.ts`), but not the full item-creation action.
-- [~] Automated tests cover tracked manual-item quantities, purchase confirmation, and automatic-suggestion replay prevention; suggestion generation, hide/restore, editing, removal, and free-form completion remain uncovered.
-- [~] Automated tests cover image processing (resize, orientation, metadata stripping); file type and size validation remain uncovered.
-- [x] Automated tests for CSV escaping and formula neutralization; the export route itself is checked in the browser.
-- [ ] Responsive UI verification for dashboard, inventory, shopping list, history, settings, setup, and login.
-- [ ] Accessibility review for forms, navigation, contrast, keyboard usage, and screen-reader labels.
-- [~] A GitHub Actions workflow is present for frozen install, typecheck, tests, and build, but a successful remote run and branch protection have not been verified.
-- [ ] Choose and configure a supported lint tool before adding lint to local or CI acceptance checks.
+- [x] Automated tests cover initial-stock item creation, quick-adjustment, purchase, shopping-confirmation, correction, finish, disposal, transfer, and reversal movements (`tests/inventory.test.ts`, `tests/batches.test.ts`).
+- [x] Automated tests cover shopping suggestion generation, hide/restore, quantity override, manual edit/remove, free-form completion/unmark, tracked purchase confirmation, and replay prevention (`tests/shopping.test.ts`).
+- [x] Automated tests cover image processing (resize, orientation, metadata stripping) and upload file type and 5 MB size validation (`tests/uploads.test.ts`).
+- [x] Automated tests for CSV escaping, formula neutralization, full exports, import validation/round-trip, and authenticated export routes (`tests/csv.test.ts`, `tests/csv-import-export.test.ts`, `tests/account.test.ts`).
+- [x] Responsive UI verification for dashboard, inventory, item detail, add forms, shopping list, history, notifications, settings (all subpages), setup, login, and 404 across 320–1640px (`en`/`pt-BR`, light/dark).
+- [x] Accessibility review (WCAG 2.2 AA) for forms, navigation, contrast, keyboard usage, touch targets, and screen-reader labels.
+- [~] A GitHub Actions workflow is present for frozen install, lint, typecheck, tests, build, and Docker image build, but a successful remote run and branch protection have not been verified yet.
+- [x] ESLint 9 with `eslint-config-next` configured (`bun run lint`, `--max-warnings=0`, enforced in CI).
 
 ## Long-Term Deferred
 

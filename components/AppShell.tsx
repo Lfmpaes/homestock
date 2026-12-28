@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { getHouseholdNotifications } from "@/lib/db";
 import Link from "next/link";
 import type { SVGProps } from "react";
@@ -91,7 +92,7 @@ export async function AppShell({ active, children }: AppShellProps) {
       <aside className="sidebar">
         <Link aria-label="HomeStock" className="brand" href="/dashboard">
           <span className="brand-mark">
-            <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
+            <Image width={44} height={44} unoptimized className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
           <span className="brand-name">HomeStock</span>
         </Link>
@@ -119,7 +120,7 @@ export async function AppShell({ active, children }: AppShellProps) {
       <header className="mobile-topbar">
         <div className="brand">
           <span className="brand-mark">
-            <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
+            <Image width={44} height={44} unoptimized className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
           <span>HomeStock</span>
         </div>

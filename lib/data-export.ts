@@ -1,3 +1,5 @@
+import type { createTranslator } from "./i18n.ts";
+import type { InventoryItem } from "./inventory-query.ts";
 import type Database from "better-sqlite3";
 import { toCsv, type CsvCell } from "./csv.ts";
 
@@ -34,4 +36,18 @@ const queries = {
 export function exportDataCsv(database: Database.Database, kind: keyof typeof queries) {
   const statement = database.prepare(queries[kind]);
   return toCsv([statement.columns().map(column => column.name), ...statement.raw().all() as CsvCell[][]]);
+}
+
+export function inventoryCsv(rows: InventoryItem[], { t, text: translate, unitLabel }: ReturnType<typeof createTranslator>) {
+  const body = rows.map((row) => [
+    row.name,
+    translate(row.categoryName),
+    row.currentQuantity,
+    row.targetQuantity,
+    row.minimumQuantity,
+    unitLabel(row.unit),
+    t.status[row.status]
+  ]);
+
+  return toCsv([t.csv.header, ...body]);
 }
