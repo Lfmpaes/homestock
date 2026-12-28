@@ -88,7 +88,7 @@ const en = {
     noUsualSpot: "No usual spot",
     addItem: "Add item",
     addPurchase: "Add purchase",
-    buy: (quantity: number) => `Buy ${quantity}`
+    buy: (quantity: number | string) => `Buy ${quantity}`
   },
   status: {
     adequate: "Enough",
@@ -150,6 +150,7 @@ const en = {
     restockSoon: "Restock soon",
     noLowStock: "No low-stock items yet.",
     recentChanges: "Recent changes",
+    viewAll: "View all",
     noRecentChanges: "Changes appear here after you update stock."
   },
   notFound: { title: "Page not found", back: "Back to dashboard" },
@@ -165,6 +166,15 @@ const en = {
     search: "Search",
     apply: "Apply",
     filters: "Filters and sorting",
+    filtersButton: "Filters",
+    filtersActive: (count: number) => `${count} active`,
+    closeFilters: "Close filters",
+    quickFilters: "Quick filters",
+    clearSearch: "Clear search",
+    clearFilters: "Clear filters",
+    layout: "Layout",
+    gridView: "Grid view",
+    listView: "List view",
     clear: "Clear",
     category: "Group",
     subcategory: "Smaller group",
@@ -401,6 +411,7 @@ const en = {
     expiresToday: "Expires today",
     expiresTomorrow: "Expires tomorrow",
     expiresInDays: (days: number) => `Expires in ${days} days`,
+    daysShort: (days: number) => `${days}d`,
     expiredOn: (date: string) => `Expired on ${date}`,
     expiredYesterday: "Expired yesterday",
     expiredDaysAgo: (days: number) => `Expired ${days} days ago`,
@@ -412,8 +423,10 @@ const en = {
     sectionTitle: "Use soon",
     sectionSubtitle: (days: number) => `Expired, or expiring in the next ${days} days.`,
     expiredGroup: (count: number) => `Expired (${count})`,
+    allGroup: (count: number) => `All (${count})`,
     expiringSoonGroup: (count: number) => `Expires soon (${count})`,
     showMore: (count: number) => `Show ${count} more`,
+    showLess: "Show less",
     empty: "Nothing is close to its expiration date."
   },
   shopping: {
@@ -649,7 +662,7 @@ const ptBR: Dictionary = {
     noUsualSpot: "Sem local habitual",
     addItem: "Adicionar item",
     addPurchase: "Adicionar compra",
-    buy: (quantity: number) => `Comprar ${quantity}`
+    buy: (quantity: number | string) => `Comprar ${quantity}`
   },
   status: {
     adequate: "Suficiente",
@@ -721,6 +734,7 @@ const ptBR: Dictionary = {
     restockSoon: "Repor em breve",
     noLowStock: "Nenhum item com estoque baixo por enquanto.",
     recentChanges: "Alterações recentes",
+    viewAll: "Ver tudo",
     noRecentChanges: "As alterações aparecem aqui depois que você atualizar o estoque."
   },
   notFound: { title: "Página não encontrada", back: "Voltar ao painel" },
@@ -736,6 +750,15 @@ const ptBR: Dictionary = {
     search: "Buscar",
     apply: "Aplicar",
     filters: "Filtros e ordenação",
+    filtersButton: "Filtros",
+    filtersActive: (count: number) => `${count} ${count === 1 ? "ativo" : "ativos"}`,
+    closeFilters: "Fechar filtros",
+    quickFilters: "Filtros rápidos",
+    clearSearch: "Limpar busca",
+    clearFilters: "Limpar filtros",
+    layout: "Visualização",
+    gridView: "Ver em grade",
+    listView: "Ver em lista",
     clear: "Limpar",
     category: "Grupo",
     subcategory: "Subgrupo",
@@ -972,6 +995,7 @@ const ptBR: Dictionary = {
     expiresToday: "Vence hoje",
     expiresTomorrow: "Vence amanhã",
     expiresInDays: (days: number) => `Vence em ${days} ${days === 1 ? "dia" : "dias"}`,
+    daysShort: (days: number) => `${days}d`,
     expiredOn: (date: string) => `Venceu em ${date}`,
     expiredYesterday: "Venceu ontem",
     expiredDaysAgo: (days: number) => `Venceu há ${days} ${days === 1 ? "dia" : "dias"}`,
@@ -984,8 +1008,10 @@ const ptBR: Dictionary = {
     sectionSubtitle: (days: number) =>
       `Vencidos ou vencendo ${days === 1 ? "no próximo dia" : `nos próximos ${days} dias`}.`,
     expiredGroup: (count: number) => `Vencidos (${count})`,
+    allGroup: (count: number) => `Todos (${count})`,
     expiringSoonGroup: (count: number) => `Vence em breve (${count})`,
     showMore: (count: number) => `Mostrar mais ${count}`,
+    showLess: "Mostrar menos",
     empty: "Nada está perto da data de validade."
   },
   shopping: {

@@ -1,116 +1,96 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { ExpirationChip } from "@/components/ExpirationStatus";
+import { UseSoonMore, UseSoonTabs } from "@/components/UseSoonControls";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { db } from "@/lib/db";
 import { getExpiringItems, type ExpirationContext, type ExpiringItem } from "@/lib/expiration";
 import { getTranslator } from "@/lib/locale";
-import { expirationRelativeText } from "./ExpirationStatus";
 
 const VISIBLE_ROWS = 5;
 
 export async function UseSoonSection({ context }: { context: ExpirationContext }) {
   const { expired, expiringSoon } = getExpiringItems(db, context);
-  const { t, unitShort } = await getTranslator();
-  const bothEmpty = expired.length === 0 && expiringSoon.length === 0;
+  const { t } = await getTranslator();
+  const all = [...expired, ...expiringSoon];
+  const tabs = [
+    { value: "all", label: t.expiration.allGroup(all.length), items: all },
+    { value: "expired", label: t.expiration.expiredGroup(expired.length), items: expired },
+    { value: "expiring_soon", label: t.expiration.expiringSoonGroup(expiringSoon.length), items: expiringSoon }
+  ];
+  const header = (
+    <CardHeader>
+      <CardTitle>{t.expiration.sectionTitle}</CardTitle>
+      <CardDescription>{all.length ? t.expiration.sectionSubtitle(context.alertDays) : t.expiration.empty}</CardDescription>
+    </CardHeader>
+  );
 
+  if (!all.length) return <Card>{header}</Card>;
   return (
-    <section className="card card-pad use-soon-section">
-      <div>
-        <h2 className="section-title">{t.expiration.sectionTitle}</h2>
-        {bothEmpty ? null : <p className="subtitle">{t.expiration.sectionSubtitle(context.alertDays)}</p>}
-      </div>
-
-      {bothEmpty ? (
-        <p className="subtitle use-soon-empty">{t.expiration.empty}</p>
+    <Card className="pb-2">
+      {expired.length && expiringSoon.length ? (
+        <UseSoonTabs
+          header={header}
+          label={t.expiration.sectionTitle}
+          tabs={tabs.map(({ value, label, items }) => ({ value, label, content: <UseSoonList items={items} /> }))}
+        />
       ) : (
-        <div className="use-soon-groups">
-          {expired.length ? (
-            <UseSoonGroup
-              amount={(item) => {
-                const unit = unitShort(item.unit);
-                const expiredAmount = `${item.expiredQuantity} ${unit}`;
-                // An item is listed once, under its most urgent state, so mention what else is about to expire.
-                return item.expiringSoonQuantity > 0
-                  ? `${expiredAmount} · ${t.expiration.quantityExpiringSoon(`${item.expiringSoonQuantity} ${unit}`)}`
-                  : expiredAmount;
-              }}
-              heading={t.expiration.expiredGroup(expired.length)}
-              items={expired}
-              relative={(item) =>
-                item.daysUntilExpiration === null ? null : expirationRelativeText(item.daysUntilExpiration, t.expiration)
-              }
-              showMore={t.expiration.showMore}
-            />
-          ) : null}
-          {expiringSoon.length ? (
-            <UseSoonGroup
-              amount={(item) => `${item.expiringSoonQuantity} ${unitShort(item.unit)}`}
-              heading={t.expiration.expiringSoonGroup(expiringSoon.length)}
-              items={expiringSoon}
-              relative={(item) =>
-                item.daysUntilExpiration === null ? null : expirationRelativeText(item.daysUntilExpiration, t.expiration)
-              }
-              showMore={t.expiration.showMore}
-            />
-          ) : null}
-        </div>
+        <>
+          {header}
+          <UseSoonList items={all} />
+        </>
       )}
-    </section>
+    </Card>
   );
 }
 
-function UseSoonGroup({
-  heading,
-  items,
-  relative,
-  amount,
-  showMore
-}: {
-  heading: string;
-  items: ExpiringItem[];
-  relative: (item: ExpiringItem) => string | null;
-  amount: (item: ExpiringItem) => string;
-  showMore: (count: number) => string;
-}) {
-  const visible = items.slice(0, VISIBLE_ROWS);
+async function UseSoonList({ items }: { items: ExpiringItem[] }) {
+  const { t } = await getTranslator();
   const rest = items.slice(VISIBLE_ROWS);
+  const listClass = "mx-2 divide-y divide-border";
 
   return (
-    <div className="use-soon-group">
-      <h3>{heading}</h3>
-      <div>
-        {visible.map((item) => (
-          <UseSoonRow amount={amount(item)} item={item} key={item.itemTypeId} relative={relative(item)} />
-        ))}
-      </div>
+    <>
+      <ul className={listClass}>
+        {items.slice(0, VISIBLE_ROWS).map((item) => <UseSoonRow item={item} key={item.itemTypeId} />)}
+      </ul>
       {rest.length ? (
-        <details className="use-soon-more">
-          <summary>{showMore(rest.length)}</summary>
-          <div>
-            {rest.map((item) => (
-              <UseSoonRow amount={amount(item)} item={item} key={item.itemTypeId} relative={relative(item)} />
-            ))}
-          </div>
-        </details>
+        <UseSoonMore lessLabel={t.expiration.showLess} moreLabel={t.expiration.showMore(rest.length)}>
+          <ul className={`${listClass} border-t border-border`}>
+            {rest.map((item) => <UseSoonRow item={item} key={item.itemTypeId} />)}
+          </ul>
+        </UseSoonMore>
       ) : null}
-    </div>
+    </>
   );
 }
 
-function UseSoonRow({
-  item,
-  relative,
-  amount
-}: {
-  item: ExpiringItem;
-  relative: string | null;
-  amount: string;
-}) {
+async function UseSoonRow({ item }: { item: ExpiringItem }) {
+  const { locale, t, unitShort } = await getTranslator();
+  const quantity = (value: number) => `${value.toLocaleString(locale)} ${unitShort(item.unit)}`;
+  // An item is listed once, under its most urgent state, so mention what else is about to expire.
+  const alsoSoon = item.state === "expired" && item.expiringSoonQuantity > 0 ? t.expiration.quantityExpiringSoon(quantity(item.expiringSoonQuantity)) : null;
+
   return (
-    <Link className="use-soon-row" href={`/inventory/${item.itemTypeId}#stock`}>
-      <span>
-        <strong>{item.name}</strong>
-        <span className="muted">{relative ? `${relative} · ${amount}` : amount}</span>
-      </span>
-      <span className="settings-link-arrow" aria-hidden="true" />
-    </Link>
+    <li>
+      <Link
+        className="group grid min-h-12 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 rounded-lg px-3 py-2 transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2 sm:grid-cols-[11.5rem_minmax(0,1fr)_auto_auto]"
+        href={`/inventory/${item.itemTypeId}#stock`}
+      >
+        <span className="min-w-0 text-sm font-semibold wrap-anywhere sm:order-2">{item.name}</span>
+        <span className="flex sm:order-1 max-sm:col-start-1 max-sm:row-start-2">
+          <ExpirationChip days={item.daysUntilExpiration} state={item.state} />
+        </span>
+        <span className="text-right text-sm text-muted-foreground tabular-nums max-sm:row-span-2 max-sm:row-start-1 max-sm:max-w-32 sm:order-3">
+          {quantity(item.state === "expired" ? item.expiredQuantity : item.expiringSoonQuantity)}
+          {alsoSoon ? <span className="block text-xs">{alsoSoon}</span> : null}
+        </span>
+        <ChevronRight
+          aria-hidden="true"
+          className="size-4.5 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5 max-sm:row-span-2 max-sm:row-start-1 sm:order-4"
+          strokeWidth={1.75}
+        />
+      </Link>
+    </li>
   );
 }

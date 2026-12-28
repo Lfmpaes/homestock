@@ -1,5 +1,5 @@
 /*
- * Temporary home for page styles that Waves 2-4 have not migrated to Tailwind and components/ui yet.
+ * Temporary home for page styles that Waves 3-4 have not migrated to Tailwind and components/ui yet.
  * Do not add rules here. When a page is migrated:
  *   1. pass `legacyContent={false}` to its <AppShell>, which turns off the element defaults below;
  *   2. delete the rules only that page used.
@@ -109,11 +109,6 @@
     gap: 1rem;
   }
 
-  .home-summary {
-    margin-bottom: 1rem;
-    overflow: hidden;
-  }
-
   .stat-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -154,72 +149,6 @@
     font-weight: 500;
   }
 
-  .home-list-link {
-    min-height: 2.75rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.6rem 1rem;
-    border-top: 1px solid var(--outline-soft);
-  }
-
-  .home-list-link > .muted {
-    margin-left: auto;
-    font-size: 0.9rem;
-    text-align: right;
-  }
-
-  .home-list-link:hover {
-    background: var(--surface-low);
-  }
-
-  .home-list-link:focus-visible {
-    outline-offset: -2px;
-  }
-
-  .home-section {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-  }
-
-  .change-list {
-    display: grid;
-  }
-
-  .change-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 0;
-    overflow-wrap: anywhere;
-  }
-
-  .change-row > div {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .change-row:hover {
-    color: var(--primary);
-  }
-
-  .change-row + .change-row {
-    border-top: 1px solid var(--outline-soft);
-  }
-
-  .change-delta {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .inventory-grid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-    align-items: stretch;
-  }
-
   .two-col {
     grid-template-columns: 1.2fr 0.8fr;
   }
@@ -242,16 +171,6 @@
   }
 
   .header-actions {
-    justify-content: flex-end;
-  }
-
-  .inventory-header {
-    align-items: center;
-    margin-bottom: 1rem;
-  }
-
-  .inventory-actions {
-    flex-wrap: nowrap;
     justify-content: flex-end;
   }
 
@@ -291,10 +210,6 @@
     background: transparent;
     color: var(--on-surface-muted);
     border: 1px solid var(--outline);
-  }
-
-  .inventory-results {
-    margin-top: 0;
   }
 
   .empty-state {
@@ -768,56 +683,6 @@
     border-color: var(--primary);
   }
 
-  .item-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .item-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    min-width: 0;
-  }
-
-  .item-card:hover {
-    border-color: var(--primary);
-  }
-
-  /* The title link covers the card, so the whole card opens the item. Other controls sit above it. */
-  .item-title a::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius-panel);
-  }
-
-  .item-title a:focus-visible {
-    outline: none;
-  }
-
-  .item-title a:focus-visible::after {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-
-  .item-heading {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .item-head > .settings-link-arrow {
-    margin-top: 0.3rem;
-  }
-
-  .item-card:hover .settings-link-arrow {
-    color: var(--primary);
-  }
-
-  .item-head-chips,
   .item-detail-chips {
     display: flex;
     flex-wrap: wrap;
@@ -828,26 +693,15 @@
     max-width: 100%;
   }
 
-  .item-head-chips {
-    justify-content: flex-start;
-  }
-
   .item-detail-chips {
     justify-content: flex-start;
   }
 
-  .expiration-relative,
   .expiration-amounts,
   .batch-use-first,
   .batch-expired-help {
     margin: 0.15rem 0 0;
     overflow-wrap: anywhere;
-  }
-
-  .expiration-relative {
-    color: var(--warning);
-    font-size: 0.85rem;
-    font-weight: 600;
   }
 
   .expiration-amounts {
@@ -856,49 +710,6 @@
     color: var(--on-surface);
     font-size: 0.9rem;
     font-weight: 600;
-  }
-
-  .item-image {
-    width: 3rem;
-    height: 3rem;
-    flex: 0 0 auto;
-    border-radius: var(--radius-control);
-    object-fit: cover;
-    background: var(--surface-container);
-    border: 1px solid var(--outline-soft);
-  }
-
-  .item-title {
-    margin: 0;
-    font-size: 1.05rem;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-
-  .item-actions {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    min-height: 2.875rem;
-    margin-top: auto;
-  }
-
-  .item-stock {
-    min-width: 0;
-    display: grid;
-    gap: 0.1rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .item-stock .muted {
-    font-size: 0.85rem;
-  }
-
-  .item-actions .stepper {
-    position: relative;
-    z-index: 1;
-    flex: 0 0 auto;
   }
 
   .item-detail-layout {
@@ -1292,141 +1103,9 @@
     color: var(--warning);
   }
 
-  .chip.out_of_stock,
-  .chip.expired {
+  .chip.out_of_stock {
     background: var(--danger-bg);
     color: var(--danger);
-  }
-
-  .chip.expiring_soon {
-    background: var(--warning-bg);
-    color: var(--warning);
-  }
-
-  .chip.expiration-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .expiration-chip-icon {
-    width: 0.9rem;
-    height: 0.9rem;
-    flex: 0 0 auto;
-  }
-
-  .use-soon-section {
-    display: grid;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .use-soon-empty {
-    margin: 0;
-  }
-
-  .use-soon-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: 1rem 2rem;
-  }
-
-  .use-soon-group {
-    display: grid;
-    align-content: start;
-    min-width: 0;
-  }
-
-  .use-soon-group h3 {
-    margin: 0;
-    font-size: 1rem;
-  }
-
-  .use-soon-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--outline-soft);
-    overflow-wrap: anywhere;
-  }
-
-  .use-soon-group > :last-child > .use-soon-row:last-child {
-    border-bottom: 0;
-  }
-
-  .use-soon-row > span:first-child {
-    min-width: 0;
-    display: grid;
-    gap: 0.1rem;
-  }
-
-  .use-soon-row:hover {
-    color: var(--primary);
-  }
-
-  .use-soon-row:focus-visible,
-  .use-soon-more > summary:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-  }
-
-  .use-soon-more > summary {
-    cursor: pointer;
-    color: var(--primary);
-    font-weight: 700;
-    min-height: 2.75rem;
-    padding: 0.65rem 0;
-  }
-
-  .progress {
-    height: 0.4rem;
-    background: var(--surface-highest);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .progress-fill {
-    height: 100%;
-    border-radius: inherit;
-    background: var(--primary);
-  }
-
-  .stepper {
-    display: inline-flex;
-    align-items: center;
-    border: 1px solid var(--outline-soft);
-    border-radius: var(--radius-control);
-    overflow: hidden;
-    background: var(--surface-low);
-  }
-
-  .stepper button {
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    border: 0;
-    background: transparent;
-    font-size: 1.15rem;
-    cursor: pointer;
-    color: var(--primary);
-    font-weight: 700;
-  }
-
-  .stepper form + form {
-    border-left: 1px solid var(--outline-soft);
-  }
-
-  .stepper button:hover {
-    background: var(--surface-container);
-  }
-
-  .stepper button:focus-visible {
-    outline-offset: -2px;
   }
 
   .list {
@@ -1586,7 +1265,6 @@
       grid-template-columns: 1fr;
     }
 
-    .inventory-grid,
     .two-col,
     .settings-overview,
     .form-row {
@@ -1666,19 +1344,6 @@
 
     .header-actions {
       align-self: auto;
-      margin-left: auto;
-    }
-
-    .inventory-header {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    .inventory-actions {
-      justify-content: flex-end;
-      justify-self: end;
       margin-left: auto;
     }
 
@@ -2137,99 +1802,6 @@
     .history-side {
       max-width: 7.5rem;
       overflow-wrap: anywhere;
-    }
-  }
-
-  /* WP6: Inventory filters, sorting, and card summary */
-  .inventory-controls {
-    margin-bottom: 0.75rem;
-  }
-
-  .inventory-search-row {
-    display: flex;
-    gap: 0.5rem;
-    max-width: 44rem;
-  }
-
-  .inventory-search-row input {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .inventory-results .inventory-grid {
-    align-items: start;
-  }
-
-  .item-card .stepper button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    background: transparent;
-  }
-
-  .inventory-fields label,
-  .inventory-fields select {
-    min-width: 0;
-  }
-
-  .inventory-fields {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
-    gap: 0.75rem;
-    align-items: end;
-    font-size: 0.875rem;
-  }
-
-  .inventory-fields select {
-    display: block;
-    margin-top: 0.25rem;
-    text-overflow: ellipsis;
-  }
-
-  .inventory-missing {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 46px;
-  }
-
-  .inventory-options summary,
-  .item-summary-disclosure summary {
-    cursor: pointer;
-    width: fit-content;
-    min-height: 44px;
-    line-height: 44px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--primary);
-  }
-
-  .inventory-options summary:hover,
-  .item-summary-disclosure summary:hover {
-    text-decoration: underline;
-  }
-
-  .item-summary-disclosure {
-    position: relative;
-    z-index: 1;
-    margin-block: -0.375rem -0.625rem;
-    overflow-wrap: anywhere;
-  }
-
-  .item-summary-entry {
-    display: grid;
-    gap: 0.25rem;
-    border-top: 1px solid var(--outline);
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-  }
-
-  @media (max-width: 480px) {
-    .inventory-fields .inventory-wide {
-      grid-column: 1 / -1;
-    }
-
-    .inventory-fields {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

@@ -11,6 +11,9 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 - When migrating a page from `app/legacy.css` to Tailwind + `components/ui/*`, pass `legacyContent={false}` to its `<AppShell>` and delete any selectors in `app/legacy.css` that are no longer used.
 - `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so Next 15's font loader always fetches valid font URLs.
 - `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
+- Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonControls.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
+- Migrated pages use `mx-auto w-full max-w-7xl space-y-6` inside `<AppShell>`, and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
+- The inventory grid/list choice is a per-device cookie (`lib/inventory-layout.ts`), so the server renders the right layout without a shift.
 
 ## Anti-Slop Guardrails (Hard Rules)
 

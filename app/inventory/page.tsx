@@ -1,11 +1,19 @@
+import { Archive, ChevronLeft, ChevronRight, CircleAlert, Package, Plus, ShoppingBag } from "lucide-react";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
-import { InventoryCard } from "@/components/InventoryCard";
+import { HeaderAction } from "@/components/HeaderAction";
+import { InventoryCard, InventoryRow } from "@/components/InventoryCard";
+import { InventoryFilters, inventoryHref } from "@/components/InventoryFilters";
+import { Alert } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { db, getCategories, getLocations } from "@/lib/db";
-import { getInventoryPage, inventoryQuery, inventorySorts, parseInventoryView } from "@/lib/inventory-query";
+import { inventoryLayoutCookie, inventoryLayoutFrom } from "@/lib/inventory-layout";
+import { getInventoryPage, inventoryQuery, parseInventoryView } from "@/lib/inventory-query";
 import { getTranslator } from "@/lib/locale";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -34,17 +42,13 @@ export default async function InventoryPage({
     view.subcategory = child.id;
   }
   const showArchived = view.archived;
-  const toggle = inventoryQuery({ ...view, page: undefined, archived: !showArchived });
   const activeCount = new URLSearchParams(inventoryQuery({ ...view, page: undefined, q: undefined, archived: false })).size;
   const filtered = activeCount > 0 || !!view.q;
   const parents = categories.filter(c => c.parentCategoryId === null);
   const category = typeof view.category === "number" ? view.category : parents.find(c => c.categoryKey === view.category)?.id;
   const { items, summaries, page, totalPages } = getInventoryPage(db, view);
-  const pageUrl = (page: number) => {
-    const query = inventoryQuery({ ...view, page });
-    return query ? `/inventory?${query}` : "/inventory";
-  };
   const currentView = inventoryQuery({ ...view, page });
+  const layout = inventoryLayoutFrom((await cookies()).get(inventoryLayoutCookie)?.value);
   const { t, text } = await getTranslator();
   const labels = t.inventory;
   const error = typeof params.error === "string" && [
@@ -53,146 +57,76 @@ export default async function InventoryPage({
     : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
 
   return (
-    <AppShell active="inventory">
-      <section className="page-header inventory-header">
-        <div>
-          <h1 className="title">{showArchived ? t.inventory.archivedTitle : t.inventory.title}</h1>
-        </div>
-        <div className="toolbar inventory-actions">
-          <Link
-            aria-label={showArchived ? t.inventory.showActive : t.inventory.showArchived}
-            className="btn secondary icon-responsive"
-            href={toggle ? `/inventory?${toggle}` : "/inventory"}
-          >
-            <ArchiveIcon className="action-icon" aria-hidden="true" />
-            <span>{showArchived ? t.inventory.activeItems : t.inventory.archived}</span>
-          </Link>
-          <Link className="btn secondary icon-responsive" href="/inventory/add?mode=purchase" aria-label={t.common.addPurchase}>
-            <PurchaseIcon className="action-icon" aria-hidden="true" />
-            <span>{t.common.addPurchase}</span>
-          </Link>
-          <Link className="btn icon-responsive" href="/inventory/add?mode=item" aria-label={t.common.addItem}>
-            <PlusIcon className="action-icon" aria-hidden="true" />
-            <span>{t.common.addItem}</span>
-          </Link>
-        </div>
-      </section>
-
-      <form className="inventory-controls" method="get" key={inventoryQuery(view)}>
-        {showArchived && <input name="archived" type="hidden" value="1" />}
-        <div className="inventory-search-row">
-          <input className="input" type="search" name="q" aria-label={labels.searchPlaceholder} placeholder={labels.searchPlaceholder} defaultValue={view.q} />
-          <button className="btn secondary" type="submit">{labels.search}</button>
-          {filtered && <Link className="btn ghost" href={showArchived ? "/inventory?archived=1" : "/inventory"}>{labels.clear}</Link>}
-        </div>
-        <details className="inventory-options">
-          <summary>{labels.filters}{activeCount > 0 && ` (${activeCount})`}</summary>
-          <div className="inventory-fields">
-            <label>{labels.category}
-              <select className="select" name="category" defaultValue={category ?? ""}>
-                <option value="">{labels.all}</option>
-                {parents.map(c => <option key={c.id} value={c.id}>{text(c.name)}</option>)}
-              </select>
-            </label>
-            <label className="inventory-wide">{labels.subcategory}
-              <select className="select" name="subcategory" defaultValue={view.subcategory ?? ""}>
-                <option value="">{labels.all}</option>
-                {parents.map(parent => categories.filter(c => c.parentCategoryId === parent.id).map(c =>
-                  <option key={c.id} value={c.id}>{text(parent.name)} / {text(c.name)}</option>
-                ))}
-              </select>
-            </label>
-            <label>{labels.location}
-              <select className="select" name="location" defaultValue={view.location ?? ""}>
-                <option value="">{labels.all}</option>
-                {getLocations().map(l => <option key={l.id} value={l.id}>{text(l.name)}</option>)}
-              </select>
-            </label>
-            <label>{labels.stock}
-              <select className="select" name="status" defaultValue={view.status ?? ""}>
-                <option value="">{labels.all}</option>
-                {Object.entries(t.status).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
-            </label>
-            <label className="inventory-wide">{labels.expiry}
-              <select className="select" name="expiring" defaultValue={view.expiring ?? ""}>
-                <option value="">{labels.all}</option>
-                <option value="soon">{t.expiration.expiringSoon}</option>
-                <option value="expired">{t.expiration.expired}</option>
-                <option value="any">{labels.alerts}</option>
-              </select>
-            </label>
-            <label className="inventory-wide">{labels.sort}
-              <select className="select" name="sort" defaultValue={view.sort}>
-                {inventorySorts.map(key => <option key={key} value={key}>{labels[key]}</option>)}
-              </select>
-            </label>
-            <label className="inventory-missing">
-              <input type="checkbox" name="missingImage" value="1" defaultChecked={view.missingImage} /> {labels.missing}
-            </label>
-            <button type="submit" className="btn">{labels.apply}</button>
+    <AppShell active="inventory" legacyContent={false}>
+      <div className="mx-auto w-full max-w-7xl space-y-6">
+        <header className="flex min-h-11 items-center justify-between gap-3">
+          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{showArchived ? labels.archivedTitle : labels.title}</h1>
+          <div className="flex shrink-0 gap-2">
+            <HeaderAction
+              accessibleLabel={showArchived ? labels.showActive : labels.showArchived}
+              href={inventoryHref({ ...view, page: undefined, archived: !showArchived })}
+              icon={showArchived ? Package : Archive}
+              label={showArchived ? labels.activeItems : labels.archived}
+              variant="ghost"
+            />
+            <HeaderAction href="/inventory/add?mode=purchase" icon={ShoppingBag} label={t.common.addPurchase} variant="outline" />
+            <HeaderAction href="/inventory/add?mode=item" icon={Plus} label={t.common.addItem} />
           </div>
-        </details>
-      </form>
+        </header>
 
-      {error && <p className="error" role="alert">{error}</p>}
+        <InventoryFilters
+          activeCount={activeCount}
+          categories={categories}
+          layout={layout}
+          locations={getLocations()}
+          view={{ ...view, category }}
+        />
 
-      <section className="inventory-results">
-        {items.length ? (
-          <div className="grid inventory-grid">
-            {items.map((item) => (
-              <InventoryCard heading="h2" view={currentView} summary={summaries.get(item.id)} item={item} key={item.id} />
-            ))}
-          </div>
-        ) : filtered ? (
-          <p className="muted">{labels.noMatches}</p>
+        {error ? <Alert role="alert"><CircleAlert aria-hidden="true" strokeWidth={1.75} />{error}</Alert> : null}
+
+        {items.length === 0 ? (
+          <Card className="items-center gap-4 px-5 py-12 text-center">
+            <p className="max-w-prose text-pretty text-muted-foreground">
+              {filtered ? labels.noMatches : showArchived ? labels.noArchived : labels.emptyState}
+            </p>
+            {filtered ? (
+              <Link className={buttonVariants({ variant: "outline" })} href={inventoryHref({ archived: showArchived })}>{labels.clearFilters}</Link>
+            ) : (
+              <Link className={buttonVariants()} href={showArchived ? "/inventory" : "/inventory/add?mode=item"}>
+                {showArchived ? labels.viewActive : t.common.addItem}
+              </Link>
+            )}
+          </Card>
+        ) : layout === "list" ? (
+          <Card className="@container block py-0">
+            <ul className="divide-y divide-border">
+              {items.map((item) => <InventoryRow item={item} key={item.id} summary={summaries.get(item.id)} view={currentView} />)}
+            </ul>
+          </Card>
         ) : (
-          <div className="card card-pad empty-state">
-            <p className="subtitle">{showArchived ? t.inventory.noArchived : t.inventory.emptyState}</p>
-            <Link className="btn" href={showArchived ? "/inventory" : "/inventory/add?mode=item"}>
-              {showArchived ? t.inventory.viewActive : t.common.addItem}
-            </Link>
+          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {items.map((item) => <InventoryCard heading="h2" item={item} key={item.id} summary={summaries.get(item.id)} view={currentView} />)}
           </div>
         )}
-        {totalPages > 1 && (
-          <nav className="history-pages" aria-label={labels.pages}>
-            {page > 1 ? <Link href={pageUrl(page - 1)}>{t.history.previous}</Link> : <span />}
-            <span>{t.history.page(page, totalPages)}</span>
-            {page < totalPages ? <Link href={pageUrl(page + 1)}>{t.history.next}</Link> : <span />}
+
+        {totalPages > 1 ? (
+          <nav aria-label={labels.pages} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+            {page > 1 ? (
+              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-start pl-3")} href={inventoryHref({ ...view, page: page - 1 })}>
+                <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
+                {t.history.previous}
+              </Link>
+            ) : <span />}
+            <span className="text-center text-sm text-muted-foreground tabular-nums">{t.history.page(page, totalPages)}</span>
+            {page < totalPages ? (
+              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-end pr-3")} href={inventoryHref({ ...view, page: page + 1 })}>
+                {t.history.next}
+                <ChevronRight aria-hidden="true" strokeWidth={1.75} />
+              </Link>
+            ) : null}
           </nav>
-        )}
-      </section>
+        ) : null}
+      </div>
     </AppShell>
-  );
-}
-
-type IconProps = SVGProps<SVGSVGElement>;
-
-function PlusIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 5v14" />
-      <path d="M5 12h14" />
-    </svg>
-  );
-}
-
-function PurchaseIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M5.2 8.5h13.6l-1.2 10.1a1.6 1.6 0 0 1-1.6 1.4H8a1.6 1.6 0 0 1-1.6-1.4L5.2 8.5Z" />
-      <path d="M8.8 8.5a3.2 3.2 0 0 1 6.4 0" />
-      <path d="M9.2 12.7h5.6" />
-    </svg>
-  );
-}
-
-function ArchiveIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M4.5 7.5h15v11a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8v-11Z" />
-      <path d="M3.5 4.2h17v3.3h-17z" />
-      <path d="M9.3 11.2h5.4" />
-    </svg>
   );
 }

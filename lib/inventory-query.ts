@@ -53,8 +53,10 @@ export function mapInventoryItem(row: {
 }
 
 export const inventorySorts = ["updated", "name", "lowest_stock", "largest_gap", "nearest_expiration"] as const;
-const statuses = ["adequate", "below_target", "low", "out_of_stock", "not_configured"] as const;
+const statuses = ["adequate", "below_target", "low", "out_of_stock", "not_configured", "running_low"] as const;
 const expirationFilters = ["soon", "expired", "any"] as const;
+
+export type InventoryStatusFilter = StockStatus | "running_low";
 
 export type InventoryView = {
   page?: number;
@@ -62,7 +64,7 @@ export type InventoryView = {
   category?: number | CategoryKey;
   subcategory?: number;
   location?: number;
-  status?: StockStatus;
+  status?: InventoryStatusFilter;
   expiring?: typeof expirationFilters[number];
   missingImage?: boolean;
   archived?: boolean;
@@ -158,7 +160,11 @@ function selectInventory(database: Database.Database, view: InventoryView, conte
   const expirations = getItemExpirations(database, context);
   const items = rows.map(row => ({ ...mapInventoryItem(row, expirations), lastUpdatedAt: row.lastUpdatedAt }))
     .filter(item => {
-      if (view.status && item.status !== view.status) return false;
+      if (view.status === "running_low") {
+        if (item.status !== "low" && item.status !== "below_target") return false;
+      } else if (view.status && item.status !== view.status) {
+        return false;
+      }
       const state = item.expiration.state;
       if (view.expiring === "any") return state === "expired" || state === "expiring_soon";
       return !view.expiring || state === (view.expiring === "soon" ? "expiring_soon" : "expired");
