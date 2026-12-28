@@ -1,8 +1,10 @@
-import Link from "next/link";
+import { ShoppingBag } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
+import { HeaderAction } from "@/components/HeaderAction";
 import { ItemDetails } from "@/components/ItemDetails";
+import { VariantMessage } from "@/components/VariantMessage";
 import { requireUser } from "@/lib/auth";
 import { getItemBatches } from "@/lib/batches";
 import { db, getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
@@ -54,44 +56,43 @@ export default async function InventoryItemPage({
   const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
 
   return (
-    <AppShell active="inventory">
-      <section className="page-header add-page-header item-detail-header">
-        <div>
-          <h1 className="title">{item.name}</h1>
-          <p className="subtitle">
-            {text(item.categoryName)}
-            {item.locationName ? ` • ${text(item.locationName)}` : ""}
-          </p>
-        </div>
-        <div className="toolbar item-detail-header-actions">
-          {!item.isArchived ? (
-            <Link className="btn secondary" href={`/inventory/add?mode=purchase&item=${item.id}`}>
-              {t.common.addPurchase}
-            </Link>
-          ) : null}
-          <BackLink href={backHref} label={t.common.back} />
-        </div>
-      </section>
+    <AppShell active="inventory" legacyContent={false}>
+      <div className="mx-auto w-full max-w-7xl space-y-6">
+        <header className="flex min-h-11 items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl leading-tight wrap-anywhere md:text-[1.75rem]">{item.name}</h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">
+              {[item.categoryName, item.locationName].filter((value) => value !== null).map(text).join(" · ")}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            {item.isArchived ? null : (
+              <HeaderAction href={`/inventory/add?mode=purchase&item=${item.id}`} icon={ShoppingBag} label={t.common.addPurchase} />
+            )}
+            <BackLink href={backHref} label={t.common.back} />
+          </div>
+        </header>
 
-      {query.error ? <p className="error" role="alert">{text(query.error)}</p> : null}
-      {query.updated === "1" ? <p className="notice" role="status">{t.itemDetail.saved}</p> : null}
-      {query.restored === "1" ? <p className="notice" role="status">{t.itemDetail.restored}</p> : null}
+        {query.error ? <VariantMessage kind="error">{text(query.error)}</VariantMessage> : null}
+        {query.updated === "1" ? <VariantMessage kind="notice">{t.itemDetail.saved}</VariantMessage> : null}
+        {query.restored === "1" ? <VariantMessage kind="notice">{t.itemDetail.restored}</VariantMessage> : null}
 
-      <ItemDetails
-        categories={categories}
-        item={item}
-        locations={locations}
-        batchError={query.batchError}
-        batchNotice={query.batchNotice}
-        batches={batches}
-        finishedBatchCount={finishedCount}
-        recentChanges={recentChanges}
-        showFinishedBatches={showFinishedBatches}
-        variantError={query.variantError}
-        variantNotice={query.variantNotice}
-        variants={variants}
-        expirationContext={expirationContext}
-      />
+        <ItemDetails
+          categories={categories}
+          item={item}
+          locations={locations}
+          batchError={query.batchError}
+          batchNotice={query.batchNotice}
+          batches={batches}
+          finishedBatchCount={finishedCount}
+          recentChanges={recentChanges}
+          showFinishedBatches={showFinishedBatches}
+          variantError={query.variantError}
+          variantNotice={query.variantNotice}
+          variants={variants}
+          expirationContext={expirationContext}
+        />
+      </div>
     </AppShell>
   );
 }

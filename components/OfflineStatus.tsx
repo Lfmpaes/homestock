@@ -38,7 +38,9 @@ export function OfflineStatus({ title, message }: OfflineStatusProps) {
 
     function blockChanges(event: SubmitEvent) {
       const form = event.target;
-      if (form instanceof HTMLFormElement && form.method.toLowerCase() === "post") {
+      // Server action forms rendered in the browser (inside sheets, for example) carry no method attribute,
+      // so everything that is not an explicit GET form counts as a change.
+      if (form instanceof HTMLFormElement && form.getAttribute("method")?.toLowerCase() !== "get") {
         event.preventDefault();
         event.stopPropagation();
       }

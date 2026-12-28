@@ -1,3 +1,15 @@
+import { Check, EyeOff, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { Field, FormRow } from "@/components/FormField";
+import { LocationOptions, type LocationOption } from "@/components/FormOptions";
+import { FormSheet } from "@/components/FormSheet";
+import { PurchaseProductFields } from "@/components/PurchaseProductFields";
+import { SectionCollapsible } from "@/components/SectionCollapsible";
+import { SubmitButton } from "@/components/SubmitButton";
+import { VariantFormFields } from "@/components/VariantFormFields";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import {
   completeShoppingItemAction,
   confirmShoppingItemAction,
@@ -10,9 +22,8 @@ import {
 } from "@/lib/actions";
 import type { PurchaseItemOption } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
-import { type BoughtRow, type HiddenSuggestion, type ShoppingRow } from "@/lib/shopping";
-import { PurchaseProductFields } from "./PurchaseProductFields";
-import { VariantFormFields } from "./VariantFormFields";
+import type { BoughtRow, HiddenSuggestion, ShoppingRow } from "@/lib/shopping";
+import { cn } from "@/lib/utils";
 
 type SharedProps = {
   // Query string of the current filter and grouping; posted back so errors return to the same view.
@@ -21,30 +32,120 @@ type SharedProps = {
 
 type SavedItem = { id: number; name: string };
 
+type RowProps = SharedProps & {
+  row: ShoppingRow;
+  purchaseItem: PurchaseItemOption | undefined;
+  locations: LocationOption[];
+  savedItems: SavedItem[];
+};
+
 function ViewField({ view }: SharedProps) {
   return <input name="view" type="hidden" value={view} />;
 }
 
-// One entry to buy. Saved items confirm with the stock details; free-form entries just get checked off.
-export async function ShoppingRowCard({
-  row,
-  view,
-  purchaseItem,
-  locations,
-  savedItems,
-  heading: Heading
-}: SharedProps & {
-  heading: "h2" | "h3";
-  row: ShoppingRow;
-  purchaseItem: PurchaseItemOption | undefined;
-  locations: Array<{ id: number; name: string }>;
-  savedItems: SavedItem[];
-}) {
+/**
+ * One entry to buy. The button on the left checks it off in one tap, with the suggested amount and the usual
+ * brand; everything else is in the options sheet.
+ */
+export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps & { heading: "h2" | "h3" }) {
+  const { row, view, purchaseItem } = props;
   const { t, text } = await getTranslator();
-  const isSuggestion = row.source === "auto";
   const isSaved = row.itemTypeId !== null;
   // Rows repeat the same buttons, so each one is described by the name of its item.
   const nameId = `row-${row.id}`;
+  const stock = isSaved
+    ? `${t.shopping.youHave(row.currentQuantity)}${row.targetQuantity !== null ? t.shopping.keep(row.targetQuantity) : ""}`
+    : null;
+  const details = [
+    // Under a group heading the category would only repeat it. The stock part never breaks in the middle.
+    [row.categoryName && Heading === "h2" ? text(row.categoryName) : null, stock?.replaceAll(" ", "\u00a0")].filter(Boolean).join(" · "),
+    row.preferredProduct ? t.shopping.usuallyBuy(row.preferredProduct) : null,
+    row.isAdjusted && row.neededQuantity !== null ? t.shopping.amountChanged(row.neededQuantity) : null,
+    row.notes
+  ].filter((line): line is string => Boolean(line));
+  const usualVariant = purchaseItem?.variants.find((variant) => variant.preferred) ?? purchaseItem?.variants[0];
+
+  return (
+    <li className="flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
+      <form action={isSaved ? confirmShoppingItemAction : completeShoppingItemAction} className="shrink-0 print:hidden">
+        <ViewField view={view} />
+        <input name="listId" type="hidden" value={row.id} />
+        {isSaved ? (
+          <>
+            {/* The same values the full form in the sheet starts with. */}
+            <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />
+            <input name="expectedQuantity" type="hidden" value={row.requestedQuantity} />
+            <input name="quantity" type="hidden" value={row.requestedQuantity} />
+            {purchaseItem ? <input name="productVariantId" type="hidden" value={usualVariant?.id ?? "new"} /> : null}
+          </>
+        ) : null}
+        <SubmitButton
+          aria-describedby={nameId}
+          className="max-sm:min-h-13 max-sm:w-15 max-sm:flex-col max-sm:gap-0.5 max-sm:px-0 max-sm:py-1 max-sm:text-xs sm:w-30 sm:px-3"
+          icon={<Check aria-hidden="true" strokeWidth={2.25} />}
+        >
+          {isSaved ? t.shopping.bought : t.shopping.done}
+        </SubmitButton>
+      </form>
+
+      <div className="min-w-0 flex-1">
+        <Heading className="line-clamp-2 font-heading text-[15px] leading-5 font-semibold wrap-anywhere" id={nameId} title={row.name}>
+          {row.name}
+        </Heading>
+        {/* On phones the first line may wrap: it says how many are left at home. */}
+        {details.map((line, index) => (
+          <p className={cn("truncate text-xs leading-4.5 text-muted-foreground tabular-nums", index === 0 && isSaved && "max-sm:line-clamp-2 max-sm:whitespace-normal")} key={line} title={line}>
+            {line}
+          </p>
+        ))}
+      </div>
+
+      {/* Stacked on phones, which leaves the item name the width it needs. */}
+      <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2">
+        <Badge className="px-2.5 text-[13px] whitespace-nowrap sm:py-1 sm:text-sm" variant="secondary">
+          {t.common.buy(row.requestedQuantity)}
+        </Badge>
+        <ShoppingRowSheet {...props} />
+      </div>
+    </li>
+  );
+}
+
+async function ShoppingRowSheet(props: RowProps) {
+  const { row } = props;
+  const { t } = await getTranslator();
+  const isSuggestion = row.source === "auto";
+  const isSaved = row.itemTypeId !== null;
+  const shared = {
+    trigger: {
+      className: "print:hidden",
+      content: <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />,
+      label: t.shopping.optionsLabel(row.name),
+      size: "icon" as const,
+      variant: "ghost" as const
+    },
+    title: row.name,
+    description: t.common.buy(row.requestedQuantity),
+    closeLabel: t.common.close
+  };
+  const changes = isSuggestion ? <SuggestionForms {...props} /> : <EntryForms {...props} />;
+
+  return isSaved ? (
+    <FormSheet
+      {...shared}
+      tabs={[
+        { value: "purchase", label: t.shopping.purchaseTab, content: <PurchaseDetailsForm {...props} /> },
+        { value: "change", label: t.shopping.changeTab, content: changes }
+      ]}
+    />
+  ) : (
+    <FormSheet {...shared}>{changes}</FormSheet>
+  );
+}
+
+/** Marks a saved item as bought with its brand, spot, dates, and price. */
+async function PurchaseDetailsForm({ row, view, purchaseItem, locations }: RowProps) {
+  const { t } = await getTranslator();
   const purchaseOption = purchaseItem
     ? {
         ...purchaseItem,
@@ -55,178 +156,130 @@ export async function ShoppingRowCard({
       }
     : null;
 
-  const info = (
-    <div className="shopping-row-info">
-      <Heading className="shopping-row-name" id={nameId}>{row.name}</Heading>
-      {isSaved ? (
-        <div className="muted">
-          {row.categoryName ? text(row.categoryName) : null}
-          {row.categoryName ? " • " : ""}
-          {t.shopping.youHave(row.currentQuantity)}
-          {row.targetQuantity !== null ? t.shopping.keep(row.targetQuantity) : ""}
+  return (
+    <form action={confirmShoppingItemAction} className="grid gap-4">
+      <ViewField view={view} />
+      <input name="listId" type="hidden" value={row.id} />
+      {purchaseOption ? null : <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />}
+      <input name="expectedQuantity" type="hidden" value={row.requestedQuantity} />
+      <FormRow short>
+        <Field label={t.shopping.boughtQuantity}>
+          <Input defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
+        </Field>
+        <Field label={t.purchaseForm.unitPrice}>
+          <Input inputMode="decimal" min="0" name="unitPrice" step="0.01" type="number" />
+        </Field>
+      </FormRow>
+      {purchaseOption ? (
+        <PurchaseProductFields
+          fixedItem
+          initialItemId={purchaseOption.id}
+          itemLabel={t.common.item}
+          items={[purchaseOption]}
+          makeUsualLabel={t.purchaseForm.makeUsual}
+          newVariantFields={<VariantFormFields prefix="new" showNotes={false} />}
+          newVariantHint={t.purchaseForm.newHint}
+          newVariantLabel={t.purchaseForm.newBrandOrVersion}
+          variantLabel={t.purchaseForm.brandOrVersion}
+        />
+      ) : null}
+      <Field label={t.common.location}>
+        <Select name="locationId">
+          <option value="">{t.purchaseForm.usualSpot}</option>
+          <LocationOptions locations={locations} />
+        </Select>
+      </Field>
+      <FormRow short>
+        <Field label={t.purchaseForm.purchaseDate}>
+          <Input name="purchaseDate" type="date" />
+        </Field>
+        <Field label={t.purchaseForm.expirationDate}>
+          <Input name="expirationDate" type="date" />
+        </Field>
+      </FormRow>
+      <Field label={t.common.notes}>
+        <Input maxLength={500} name="notes" placeholder={t.common.optional} />
+      </Field>
+      <SubmitButton className="mt-1" icon={<Check aria-hidden="true" strokeWidth={2.25} />}>
+        {t.shopping.bought}
+      </SubmitButton>
+    </form>
+  );
+}
+
+/** Changes the amount of an automatic suggestion, or hides it. */
+async function SuggestionForms({ row, view }: RowProps) {
+  const { t } = await getTranslator();
+  return (
+    <div className="grid gap-6">
+      <form action={setShoppingSuggestionQuantityAction} className="grid gap-4">
+        <ViewField view={view} />
+        <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />
+        <div className="grid gap-1.5">
+          <Field label={t.shopping.amountToBuy}>
+            <Input
+              aria-describedby={`amount-help-${row.id}`}
+              defaultValue={row.requestedQuantity}
+              min="0.01"
+              name="quantity"
+              required
+              step="any"
+              type="number"
+            />
+          </Field>
+          <p className="text-sm text-pretty text-muted-foreground tabular-nums" id={`amount-help-${row.id}`}>
+            {t.shopping.amountHelp(row.neededQuantity ?? row.requestedQuantity)}
+          </p>
         </div>
-      ) : null}
-      {row.preferredProduct ? <div className="muted">{t.shopping.usuallyBuy(row.preferredProduct)}</div> : null}
-      {isSuggestion && row.isAdjusted && row.neededQuantity !== null ? (
-        <div className="muted">{t.shopping.amountChanged(row.neededQuantity)}</div>
-      ) : null}
-      {row.notes ? <div className="muted">{row.notes}</div> : null}
+        <SubmitButton>{t.common.save}</SubmitButton>
+      </form>
+      <form action={hideShoppingSuggestionAction} className="grid gap-3 border-t border-border pt-5">
+        <ViewField view={view} />
+        <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />
+        <p className="text-sm text-pretty text-muted-foreground">{t.shopping.hideHelp}</p>
+        <SubmitButton icon={<EyeOff aria-hidden="true" strokeWidth={1.75} />} variant="outline">
+          {t.shopping.hideTitle}
+        </SubmitButton>
+      </form>
     </div>
   );
+}
 
+/** Edits or removes an entry the household added. */
+async function EntryForms({ row, view, savedItems }: RowProps) {
+  const { t } = await getTranslator();
+  const isSaved = row.itemTypeId !== null;
   return (
-    <article className="card shopping-row">
-      {isSaved ? (
-        <form action={confirmShoppingItemAction} className="shopping-row-form">
-          <ViewField view={view} />
-          <input name="listId" type="hidden" value={row.id} />
-          {purchaseOption ? null : <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />}
-          <input name="expectedQuantity" type="hidden" value={row.requestedQuantity} />
-          <div className="shopping-row-main">
-            {info}
-            <strong className="shopping-row-amount">{t.common.buy(row.requestedQuantity)}</strong>
-          </div>
-
-          <div className="shopping-row-actions">
-            <button aria-describedby={nameId} className="btn shopping-primary-action" type="submit">
-              {t.shopping.bought}
-            </button>
-            {isSuggestion ? (
-              <button aria-describedby={nameId} className="btn secondary" formAction={hideShoppingSuggestionAction} formNoValidate type="submit">
-                {t.shopping.hide}
-              </button>
-            ) : null}
-          </div>
-
-          <details className="shopping-details">
-            <summary aria-describedby={nameId}>{t.shopping.detailsSummary}</summary>
-            <div className="form-grid shopping-details-body">
-              <label className="field">
-                <span className="label">{t.shopping.boughtQuantity}</span>
-                <input className="input" defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
-              </label>
-              {purchaseOption ? (
-                <PurchaseProductFields
-                  fixedItem
-                  initialItemId={purchaseOption.id}
-                  itemLabel={t.common.item}
-                  items={[purchaseOption]}
-                  makeUsualLabel={t.purchaseForm.makeUsual}
-                  newVariantFields={<VariantFormFields prefix="new" showNotes={false} />}
-                  newVariantHint={t.purchaseForm.newHint}
-                  newVariantLabel={t.purchaseForm.newBrandOrVersion}
-                  variantLabel={t.purchaseForm.brandOrVersion}
-                />
-              ) : null}
-              <div className="form-row">
-                <label className="field">
-                  <span className="label">{t.common.location}</span>
-                  <select className="select" name="locationId">
-                    <option value="">{t.purchaseForm.usualSpot}</option>
-                    {locations.map((location) => (
-                      <option key={location.id} value={location.id}>
-                        {text(location.name)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  <span className="label">{t.purchaseForm.unitPrice}</span>
-                  <input className="input" inputMode="decimal" min="0" name="unitPrice" step="0.01" type="number" />
-                </label>
-              </div>
-              <div className="form-row">
-                <label className="field">
-                  <span className="label">{t.purchaseForm.purchaseDate}</span>
-                  <input className="input" name="purchaseDate" type="date" />
-                </label>
-                <label className="field">
-                  <span className="label">{t.purchaseForm.expirationDate}</span>
-                  <input className="input" name="expirationDate" type="date" />
-                </label>
-              </div>
-              <label className="field">
-                <span className="label">{t.common.notes}</span>
-                <input className="input" maxLength={500} name="notes" placeholder={t.common.optional} />
-              </label>
-              {/* The main button is above these fields, so repeat it where the form ends. */}
-              <button aria-describedby={nameId} className="btn" type="submit">
-                {t.shopping.bought}
-              </button>
-            </div>
-          </details>
-        </form>
-      ) : (
-        <>
-          <div className="shopping-row-main">
-            {info}
-            <strong className="shopping-row-amount">{t.common.buy(row.requestedQuantity)}</strong>
-          </div>
-          <form action={completeShoppingItemAction} className="shopping-row-actions">
-            <ViewField view={view} />
-            <input name="listId" type="hidden" value={row.id} />
-            <button aria-describedby={nameId} className="btn shopping-primary-action" type="submit">
-              {t.shopping.done}
-            </button>
-          </form>
-        </>
-      )}
-
-      {isSuggestion ? (
-        <details className="shopping-details">
-          <summary aria-describedby={nameId}>{t.shopping.changeAmount}</summary>
-          <form action={setShoppingSuggestionQuantityAction} className="form-grid shopping-details-body">
-            <ViewField view={view} />
-            <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />
-            <label className="field">
-              <span className="label">{t.shopping.amountToBuy}</span>
-              <input className="input" defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
-            </label>
-            <p className="field-hint">{t.shopping.amountHelp(row.neededQuantity ?? row.requestedQuantity)}</p>
-            <button aria-describedby={nameId} className="btn secondary" type="submit">
-              {t.common.save}
-            </button>
-          </form>
-        </details>
-      ) : (
-        <details className="shopping-details">
-          <summary aria-label={t.shopping.editItemLabel(row.name)}>{t.shopping.editSummary}</summary>
-          <form action={updateShoppingItemAction} className="form-grid shopping-details-body">
-            <ViewField view={view} />
-            <input name="listId" type="hidden" value={row.id} />
-            <label className="field">
-              <span className="label">{t.shoppingForm.savedItem}</span>
-              <select className="select" defaultValue={row.itemTypeId ?? ""} name="itemTypeId">
-                <option value="">{t.shoppingForm.noSavedItem}</option>
-                {savedItems.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="form-row">
-              <label className="field">
-                <span className="label">{t.common.quantity}</span>
-                <input className="input" defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
-              </label>
-              <label className="field">
-                <span className="label">{isSaved ? t.common.note : t.shopping.noteOrName}</span>
-                <input className="input" defaultValue={row.notes ?? (isSaved ? "" : row.name)} maxLength={500} name="notes" />
-              </label>
-            </div>
-            <div className="shopping-row-actions">
-              <button aria-describedby={nameId} className="btn secondary" type="submit">
-                {t.common.save}
-              </button>
-              <button aria-describedby={nameId} className="btn warning" formAction={removeShoppingItemAction} formNoValidate type="submit">
-                {t.shopping.remove}
-              </button>
-            </div>
-          </form>
-        </details>
-      )}
-    </article>
+    <div className="grid gap-6">
+      <form action={updateShoppingItemAction} className="grid gap-4">
+        <ViewField view={view} />
+        <input name="listId" type="hidden" value={row.id} />
+        <Field label={t.shoppingForm.savedItem}>
+          <Select defaultValue={row.itemTypeId ?? ""} name="itemTypeId">
+            <option value="">{t.shoppingForm.noSavedItem}</option>
+            {savedItems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field label={t.common.quantity}>
+          <Input defaultValue={row.requestedQuantity} min="0.01" name="quantity" required step="any" type="number" />
+        </Field>
+        <Field label={isSaved ? t.common.note : t.shopping.noteOrName}>
+          <Input defaultValue={row.notes ?? (isSaved ? "" : row.name)} maxLength={500} name="notes" />
+        </Field>
+        <SubmitButton>{t.common.save}</SubmitButton>
+      </form>
+      <form action={removeShoppingItemAction} className="grid border-t border-border pt-5">
+        <ViewField view={view} />
+        <input name="listId" type="hidden" value={row.id} />
+        <SubmitButton icon={<Trash2 aria-hidden="true" strokeWidth={1.75} />} variant="warning">
+          {t.shopping.remove}
+        </SubmitButton>
+      </form>
+    </div>
   );
 }
 
@@ -235,26 +288,32 @@ export async function HiddenSuggestions({ hidden, view }: SharedProps & { hidden
   if (!hidden.length) return null;
 
   return (
-    <details className="card card-pad shopping-section">
-      <summary>
-        {t.shopping.hiddenTitle} ({hidden.length})
-      </summary>
-      <div className="list">
-        {hidden.map((suggestion) => (
-          <form action={restoreShoppingSuggestionAction} className="shopping-compact-row" key={suggestion.itemTypeId}>
-            <ViewField view={view} />
-            <input name="itemTypeId" type="hidden" value={suggestion.itemTypeId} />
-            <div className="shopping-row-info">
-              <strong className="shopping-row-name" id={`hidden-${suggestion.itemTypeId}`}>{suggestion.name}</strong>
-              <div className="muted">{t.common.buy(suggestion.neededQuantity)}</div>
-            </div>
-            <button aria-describedby={`hidden-${suggestion.itemTypeId}`} className="btn secondary" type="submit">
-              {t.shopping.restore}
-            </button>
-          </form>
-        ))}
-      </div>
-    </details>
+    <Card className="block py-0">
+      <SectionCollapsible count={hidden.length} title={t.shopping.hiddenTitle}>
+        <ul className="divide-y divide-border">
+          {hidden.map((suggestion) => (
+            <li key={suggestion.itemTypeId}>
+              <form action={restoreShoppingSuggestionAction} className="flex items-center gap-3 py-2">
+                <ViewField view={view} />
+                <input name="itemTypeId" type="hidden" value={suggestion.itemTypeId} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold wrap-anywhere" id={`hidden-${suggestion.itemTypeId}`}>{suggestion.name}</p>
+                  <p className="text-xs leading-5 text-muted-foreground tabular-nums">{t.common.buy(suggestion.neededQuantity)}</p>
+                </div>
+                <SubmitButton
+                  aria-describedby={`hidden-${suggestion.itemTypeId}`}
+                  icon={<RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.75} />}
+                  size="sm"
+                  variant="outline"
+                >
+                  {t.shopping.restore}
+                </SubmitButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </SectionCollapsible>
+    </Card>
   );
 }
 
@@ -263,28 +322,37 @@ export async function BoughtSection({ bought, view }: SharedProps & { bought: Bo
   if (!bought.length) return null;
 
   return (
-    <details className="card card-pad shopping-section">
-      <summary>
-        {t.shopping.boughtTitle} ({bought.length})
-      </summary>
-      <div className="list">
-        {bought.map((entry) => (
-          <form action={unmarkShoppingItemAction} className="shopping-compact-row" key={entry.id}>
-            <ViewField view={view} />
-            <input name="listId" type="hidden" value={entry.id} />
-            <div className="shopping-row-info">
-              <strong className="shopping-row-name" id={`bought-${entry.id}`}>{entry.name}</strong>
-              <div className="muted">
-                {t.shopping.boughtQuantityLine(entry.quantity)} • {date(entry.boughtAt.slice(0, 10))}
-              </div>
-              {entry.addedStock ? <div className="field-hint">{t.shopping.stockStays}</div> : null}
-            </div>
-            <button aria-describedby={`bought-${entry.id}`} className="btn secondary" type="submit">
-              {t.shopping.putBack}
-            </button>
-          </form>
-        ))}
-      </div>
-    </details>
+    <Card className="block py-0">
+      <SectionCollapsible count={bought.length} title={t.shopping.boughtTitle}>
+        {/* The same note applies to every saved item, so it is said once. */}
+        {bought.some((entry) => entry.addedStock) ? (
+          <p className="pb-2 text-sm text-pretty text-muted-foreground">{t.shopping.stockStays}</p>
+        ) : null}
+        <ul className="divide-y divide-border">
+          {bought.map((entry) => (
+            <li key={entry.id}>
+              <form action={unmarkShoppingItemAction} className="flex items-center gap-3 py-2">
+                <ViewField view={view} />
+                <input name="listId" type="hidden" value={entry.id} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold wrap-anywhere" id={`bought-${entry.id}`}>{entry.name}</p>
+                  <p className="text-xs leading-5 text-muted-foreground tabular-nums">
+                    {t.shopping.boughtQuantityLine(entry.quantity)} · {date(entry.boughtAt.slice(0, 10))}
+                  </p>
+                </div>
+                <SubmitButton
+                  aria-describedby={`bought-${entry.id}`}
+                  icon={<Undo2 aria-hidden="true" className="size-4" strokeWidth={1.75} />}
+                  size="sm"
+                  variant="outline"
+                >
+                  {t.shopping.putBack}
+                </SubmitButton>
+              </form>
+            </li>
+          ))}
+        </ul>
+      </SectionCollapsible>
+    </Card>
   );
 }

@@ -1,7 +1,12 @@
+import { ArrowRight, Undo2 } from "lucide-react";
+import Link from "next/link";
+import { SubmitButton } from "@/components/SubmitButton";
+import { Badge } from "@/components/ui/badge";
 import { reverseHistoryEntryAction } from "@/lib/actions";
 import type { HistoryEntry, HistoryEventEntry, HistoryMovementEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 import { roundQuantity } from "@/lib/inventory";
+import { cn } from "@/lib/utils";
 
 // SQLite timestamps have no suffix but CURRENT_TIMESTAMP is UTC.
 function historyTimestamp(value: string) {
@@ -47,7 +52,7 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
   returnItemId?: number;
   view?: string;
 }) {
-  const { t, text, movementLabel, dateTime } = await getTranslator();
+  const { locale, t, text, movementLabel } = await getTranslator();
   const { rows } = entry;
   const isTransfer = rows.some((row) => transferTypes.has(row.movementType));
   const isReversal = rows[0].movementType === "reversal";
@@ -70,67 +75,114 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
   const undoTarget = `${label}${showItem ? `: ${entry.itemName}` : ""}`;
 
   return (
-    <article id={entry.key} className="list-row history-row">
-      <div className="history-main">
-        {showItem ? <a className="history-item" href={`/inventory/${entry.itemTypeId}`}><strong>{entry.itemName}</strong></a> : null}
-        <div className="muted">{products}</div>
-        <div className="eyebrow">
-          {label} • {dateTime(historyTimestamp(entry.createdAt))}
-          {entry.userDisplayName ? ` • ${t.history.by(entry.userDisplayName)}` : ""}
-        </div>
-        {isTransfer && out && into ? (
-          <div className="muted">{t.history.moveLine(Math.abs(out.quantityDelta), spot(out.locationName), spot(into.locationName))}</div>
-        ) : null}
-        {undoneType ? <div className="muted">{t.history.undoes(movementLabel(undoesTransfer ? "transfer" : undoneType))}</div> : null}
-        {reasonText && !isTransfer ? <div className="muted">{reasonText}</div> : null}
-      </div>
-      <div className="history-side">
-        {net ? (
-          <span className="eyebrow">{t.history.totalUnchanged}</span>
-        ) : (
-          <>
-            <span className="history-delta">
-              {delta > 0 ? "+" : ""}
-              {delta}
-            </span>
-            <div className="eyebrow">
-              {before}
-              {` ${t.history.to} `}
-              {after}
-            </div>
-          </>
-        )}
-        {entry.reversed ? <span>{t.history.undoneChip}</span> : null}
-        {relatedKey ? (
-          <a
-            className="history-related"
-            aria-label={`${relatedLabel}: ${entry.itemName}`}
-            href={`/history?${view ? view + "&" : ""}entry=${encodeURIComponent(relatedKey)}`}
+    <HistoryRow
+      entry={entry}
+      label={label}
+      showItem={showItem}
+      side={
+        <>
+          {net ? (
+            <span className="max-w-28 text-xs leading-5 text-muted-foreground">{t.history.totalUnchanged}</span>
+          ) : (
+            <p className="m-0 tabular-nums">
+              <span className={cn("block font-heading text-base leading-6 font-semibold", delta > 0 && "text-success")}>
+                {delta.toLocaleString(locale, { signDisplay: "always" })}
+              </span>
+              <span className="flex items-center justify-end gap-1 text-xs leading-5 text-muted-foreground">
+                {before.toLocaleString(locale)}
+                <span className="sr-only"> {t.history.to} </span>
+                <ArrowRight aria-hidden="true" className="size-3" strokeWidth={2} />
+                {after.toLocaleString(locale)}
+              </span>
+            </p>
+          )}
+          {entry.reversed ? <Badge variant="outline">{t.history.undoneChip}</Badge> : null}
+          {relatedKey ? (
+            <Link
+              aria-label={`${relatedLabel}: ${entry.itemName}`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              href={`/history?${view ? view + "&" : ""}entry=${encodeURIComponent(relatedKey)}`}
+            >
+              {relatedLabel}
+            </Link>
+          ) : null}
+          {entry.canUndo ? (
+            <form action={reverseHistoryEntryAction}>
+              {view ? <input name="view" type="hidden" value={view} /> : null}
+              {entry.operationId ? (
+                <input name="operationId" type="hidden" value={entry.operationId} />
+              ) : (
+                <input name="movementId" type="hidden" value={rows[0].id} />
+              )}
+              {returnItemId ? <input name="itemTypeId" type="hidden" value={returnItemId} /> : null}
+              <SubmitButton
+                aria-label={t.history.undoLabel(undoTarget)}
+                icon={<Undo2 aria-hidden="true" className="size-4" strokeWidth={1.75} />}
+                size="sm"
+                title={t.history.undoHelp}
+                variant="outline"
+              >
+                {t.history.undo}
+              </SubmitButton>
+            </form>
+          ) : null}
+        </>
+      }
+      subject={products}
+    >
+      {isTransfer && out && into ? (
+        <p className="m-0">{t.history.moveLine(Math.abs(out.quantityDelta), spot(out.locationName), spot(into.locationName))}</p>
+      ) : null}
+      {undoneType ? <p className="m-0">{t.history.undoes(movementLabel(undoesTransfer ? "transfer" : undoneType))}</p> : null}
+      {reasonText && !isTransfer ? <p className="m-0">{reasonText}</p> : null}
+    </HistoryRow>
+  );
+}
+
+/**
+ * Shared layout of both entry kinds: what happened on the left, amounts and Undo on the right.
+ * History is not migrated yet, so margins and lists reset the element defaults of app/legacy.css.
+ */
+async function HistoryRow({ entry, label, showItem, subject, side, children }: {
+  entry: HistoryEntry;
+  label: string;
+  showItem: boolean;
+  /** Brand or size the change is about. */
+  subject: string | null | undefined;
+  side?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
+  const { t, dateTime } = await getTranslator();
+  const meta = [
+    showItem ? label : null,
+    dateTime(historyTimestamp(entry.createdAt)),
+    entry.userDisplayName ? t.history.by(entry.userDisplayName) : null
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <article className="flex items-start justify-between gap-4 border-t border-border py-3 text-sm leading-5 first:border-t-0" id={entry.key}>
+      <div className="min-w-0 flex-1 text-muted-foreground wrap-anywhere">
+        {showItem ? (
+          <Link
+            className="relative inline-block font-semibold text-foreground underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-3 hover:text-primary hover:underline"
+            href={`/inventory/${entry.itemTypeId}`}
           >
-            {relatedLabel}
-          </a>
-        ) : null}
-        {entry.canUndo ? (
-          <form action={reverseHistoryEntryAction} className="history-undo">
-            {view ? <input name="view" type="hidden" value={view} /> : null}
-            {entry.operationId ? (
-              <input name="operationId" type="hidden" value={entry.operationId} />
-            ) : (
-              <input name="movementId" type="hidden" value={rows[0].id} />
-            )}
-            {returnItemId ? <input name="itemTypeId" type="hidden" value={returnItemId} /> : null}
-            <button aria-label={t.history.undoLabel(undoTarget)} className="btn secondary" title={t.history.undoHelp} type="submit">
-              {t.history.undo}
-            </button>
-          </form>
-        ) : null}
+            {entry.itemName}
+          </Link>
+        ) : (
+          <p className="m-0 font-semibold text-foreground">{label}</p>
+        )}
+        {subject && subject !== entry.itemName ? <p className="m-0">{subject}</p> : null}
+        {children}
+        <p className="m-0 text-xs leading-5 tabular-nums">{meta}</p>
       </div>
+      {side ? <div className="flex shrink-0 flex-col items-end gap-1.5 text-right sm:flex-row sm:items-center sm:gap-4">{side}</div> : null}
     </article>
   );
 }
 
 async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showItem: boolean }) {
-  const { t, text, unitLabel, date, dateTime, money } = await getTranslator();
+  const { t, text, unitLabel, date, money } = await getTranslator();
   const label = t.history.events[entry.eventType] ?? t.history.events.fallback;
   const subject = entry.details.subject ?? entry.productName;
 
@@ -153,25 +205,13 @@ async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showI
   }
 
   return (
-    <article id={entry.key} className="list-row history-row">
-      <div className="history-main">
-        {showItem ? <a className="history-item" href={`/inventory/${entry.itemTypeId}`}><strong>{entry.itemName}</strong></a> : null}
-        {subject && subject !== entry.itemName ? <div className="muted">{subject}</div> : null}
-        <div className="eyebrow">
-          {label} • {dateTime(historyTimestamp(entry.createdAt))}
-          {entry.userDisplayName ? ` • ${t.history.by(entry.userDisplayName)}` : ""}
-        </div>
-        {entry.details.changes?.length ? (
-          <ul className="history-changes">
-            {entry.details.changes.map((item) => (
-              <li className="muted" key={item.field}>
-                {change(item.field, item.from, item.to)}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {entry.details.automatic ? <div className="muted">{t.history.automatic}</div> : null}
-      </div>
-    </article>
+    <HistoryRow entry={entry} label={label} showItem={showItem} subject={subject}>
+      {entry.details.changes?.length ? (
+        <ul className="m-0 list-none p-0 tabular-nums">
+          {entry.details.changes.map((item) => <li key={item.field}>{change(item.field, item.from, item.to)}</li>)}
+        </ul>
+      ) : null}
+      {entry.details.automatic ? <p className="m-0">{t.history.automatic}</p> : null}
+    </HistoryRow>
   );
 }

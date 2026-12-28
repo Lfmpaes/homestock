@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/BackLink";
 import { PrintButton } from "@/components/PrintButton";
 import { requireUser } from "@/lib/auth";
 import { getPreferences } from "@/lib/preferences";
@@ -30,34 +30,33 @@ export default async function ShoppingListPrintPage({
   const today = date(localToday(new Date(), getPreferences(db).timeZone ?? undefined));
 
   return (
-    <main className="print-sheet">
-      <div className="print-toolbar no-print">
-        <Link className="btn secondary" href={query ? `/shopping-list?${query}` : "/shopping-list"}>
-          {t.shopping.backToList}
-        </Link>
+    // Printed text is black in both themes: the page behind it is always white paper.
+    <main className="mx-auto max-w-2xl px-4 pt-6 pb-12 print:max-w-none print:p-0 print:text-black">
+      <div className="mb-8 flex items-center justify-between gap-3 print:hidden">
+        <BackLink href={query ? `/shopping-list?${query}` : "/shopping-list"} label={t.shopping.backToList} />
         <PrintButton label={t.shopping.printNow} />
       </div>
 
-      <header className="print-header">
-        <h1>{t.shopping.title}</h1>
-        <p>
+      <header className="mb-4 border-b-2 border-current pb-3">
+        <h1 className="text-2xl leading-tight">{t.shopping.title}</h1>
+        <p className="text-sm text-muted-foreground tabular-nums print:text-black">
           {today} • {t.shopping.itemCount(rows.length)}
         </p>
       </header>
 
       {rows.length ? (
         groups.map((group) => (
-          <section className="print-group" key={group.key}>
-            {view.grouped ? <h2>{group.label}</h2> : null}
-            <ul className="print-list">
+          <section className="mt-5 first-of-type:mt-0" key={group.key}>
+            {view.grouped ? <h2 className="break-after-avoid text-base leading-snug">{group.label}</h2> : null}
+            <ul className="divide-y divide-border print:divide-black/25">
               {group.rows.map((row) => (
-                <li key={row.id}>
-                  <span aria-hidden="true" className="print-box" />
-                  <span className="print-quantity">{row.requestedQuantity} ×</span>
-                  <span>
-                    <strong>{row.name}</strong>
-                    {row.preferredProduct ? <span className="print-detail"> ({row.preferredProduct})</span> : null}
-                    {row.notes ? <span className="print-detail"> — {row.notes}</span> : null}
+                <li className="flex break-inside-avoid items-start gap-3 py-2.5 text-base leading-6" key={row.id}>
+                  <span aria-hidden="true" className="mt-0.5 size-5 shrink-0 rounded-[5px] border-2 border-current" />
+                  <span className="min-w-12 shrink-0 font-semibold whitespace-nowrap tabular-nums">{row.requestedQuantity} ×</span>
+                  <span className="min-w-0 wrap-anywhere">
+                    <strong className="font-semibold">{row.name}</strong>
+                    {row.preferredProduct ? <span className="text-muted-foreground print:text-black"> ({row.preferredProduct})</span> : null}
+                    {row.notes ? <span className="text-muted-foreground print:text-black"> — {row.notes}</span> : null}
                   </span>
                 </li>
               ))}
@@ -65,7 +64,7 @@ export default async function ShoppingListPrintPage({
           </section>
         ))
       ) : (
-        <p>{t.shopping.empty}</p>
+        <p className="text-muted-foreground print:text-black">{t.shopping.empty}</p>
       )}
     </main>
   );

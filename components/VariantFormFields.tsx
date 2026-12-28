@@ -1,3 +1,6 @@
+import { Field, FormRow } from "@/components/FormField";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import type { ProductVariant } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 
@@ -17,74 +20,36 @@ export async function VariantFormFields({
 
   return (
     <>
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.variants.brand}</span>
-          <input className="input" defaultValue={variant?.brand ?? ""} maxLength={120} name={name("brand")} placeholder={t.common.optional} />
-        </label>
-        <label className="field">
-          <span className="label">{t.variants.nameOnPackage}</span>
-          <input
-            className="input"
-            defaultValue={variant?.commercialName ?? ""}
-            maxLength={120}
-            name={name("commercialName")}
-            placeholder={t.variants.namePlaceholder}
-          />
-        </label>
-      </div>
+      <FormRow>
+        <Field label={t.variants.brand}>
+          <Input defaultValue={variant?.brand ?? ""} maxLength={120} name={name("brand")} placeholder={t.common.optional} />
+        </Field>
+        <Field label={t.variants.nameOnPackage}>
+          <Input defaultValue={variant?.commercialName ?? ""} maxLength={120} name={name("commercialName")} placeholder={t.variants.namePlaceholder} />
+        </Field>
+      </FormRow>
 
-      <label className="field">
-        <span className="label">{t.variants.versionName}</span>
-        <input
-          className="input"
-          defaultValue={variant?.variantName ?? ""}
-          maxLength={120}
-          name={name("variantName")}
-          placeholder={t.variants.versionPlaceholder}
-        />
-      </label>
+      <Field label={t.variants.versionName}>
+        <Input defaultValue={variant?.variantName ?? ""} maxLength={120} name={name("variantName")} placeholder={t.variants.versionPlaceholder} />
+      </Field>
 
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.itemForm.packageSize}</span>
-          <input
-            className="input"
-            defaultValue={variant?.packageSize ?? ""}
-            maxLength={120}
-            name={name("packageSize")}
-            placeholder={t.itemForm.packageSizePlaceholder}
-          />
-        </label>
-        <label className="field">
-          <span className="label">{t.itemForm.packageUnit}</span>
-          <input
-            className="input"
-            defaultValue={variant?.packageUnit ?? ""}
-            maxLength={120}
-            name={name("packageUnit")}
-            placeholder={t.itemForm.packageUnitPlaceholder}
-          />
-        </label>
-      </div>
+      <FormRow short>
+        <Field label={t.itemForm.packageSize}>
+          <Input defaultValue={variant?.packageSize ?? ""} maxLength={120} name={name("packageSize")} placeholder={t.itemForm.packageSizePlaceholder} />
+        </Field>
+        <Field label={t.itemForm.packageUnit}>
+          <Input defaultValue={variant?.packageUnit ?? ""} maxLength={120} name={name("packageUnit")} placeholder={t.itemForm.packageUnitPlaceholder} />
+        </Field>
+      </FormRow>
 
-      <label className="field">
-        <span className="label">{t.variants.barcode}</span>
-        <input
-          className="input"
-          defaultValue={variant?.barcode ?? ""}
-          inputMode="numeric"
-          maxLength={64}
-          name={name("barcode")}
-          placeholder={t.variants.barcodePlaceholder}
-        />
-      </label>
+      <Field label={t.variants.barcode}>
+        <Input defaultValue={variant?.barcode ?? ""} inputMode="numeric" maxLength={64} name={name("barcode")} placeholder={t.variants.barcodePlaceholder} />
+      </Field>
 
       {showNotes ? (
-        <label className="field">
-          <span className="label">{t.common.notes}</span>
-          <textarea className="textarea" defaultValue={variant?.notes ?? ""} maxLength={1000} name={name("notes")} rows={2} />
-        </label>
+        <Field label={t.common.notes}>
+          <Textarea defaultValue={variant?.notes ?? ""} maxLength={1000} name={name("notes")} rows={2} />
+        </Field>
       ) : null}
     </>
   );

@@ -1,5 +1,7 @@
 import { Search, X } from "lucide-react";
 import Link from "next/link";
+import { FilterPills } from "@/components/FilterPills";
+import { Field } from "@/components/FormField";
 import { InventoryFilterSheet } from "@/components/InventoryFilterSheet";
 import { InventorySearchCarry } from "@/components/InventorySearchCarry";
 import { InventoryViewSwitch } from "@/components/InventoryViewSwitch";
@@ -159,36 +161,13 @@ export async function InventoryFilters({ view, activeCount, categories, location
       <div className="flex items-center justify-between gap-3">
         {/* Alerts only exist for active items, so archived ones have nothing to narrow down here. */}
         {view.archived ? <span /> : (
-          <nav
-            aria-label={labels.quickFilters}
-            className="-my-1 -ml-1 flex min-w-0 gap-1.5 overflow-x-auto p-1 [scrollbar-width:none] max-sm:pr-6 max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-1.5rem),transparent)]"
-          >
-            {quickFilters.map(({ label, active, change }) => (
-              <Link
-                aria-current={active ? "true" : undefined}
-                className={cn(
-                  "inline-flex h-9 shrink-0 items-center rounded-full border border-input/50 bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:border-input hover:text-foreground pointer-coarse:h-11",
-                  "aria-[current=true]:border-primary aria-[current=true]:bg-primary/10 aria-[current=true]:font-semibold aria-[current=true]:text-primary"
-                )}
-                href={inventoryHref({ ...firstPage, ...change })}
-                key={label}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+          <FilterPills
+            label={labels.quickFilters}
+            pills={quickFilters.map(({ label, active, change }) => ({ key: label, label, active, href: inventoryHref({ ...firstPage, ...change }) }))}
+          />
         )}
         <InventoryViewSwitch label={labels.layout} labels={{ grid: labels.gridView, list: labels.listView }} layout={layout} />
       </div>
     </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <Label className="grid gap-1.5">
-      {label}
-      {children}
-    </Label>
   );
 }

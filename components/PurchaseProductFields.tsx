@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { CheckboxField, Field, FormRow } from "@/components/FormField";
+import { Select } from "@/components/ui/select";
 
 export type PurchaseFieldsItem = {
   id: number;
@@ -45,15 +47,30 @@ export function PurchaseProductFields({
   const [choice, setChoice] = useState(defaultChoice(initialItem));
   const item = items.find((candidate) => candidate.id === itemId);
 
+  const variantField = (
+    <Field label={variantLabel}>
+      <Select name="productVariantId" onChange={(event) => setChoice(event.target.value)} value={choice}>
+        {item?.variants.map((variant) => (
+          <option key={variant.id} value={variant.id}>
+            {variant.label}
+          </option>
+        ))}
+        <option value="new">{newVariantLabel}</option>
+      </Select>
+    </Field>
+  );
+
   return (
     <>
-      {fixedItem ? <input name="itemTypeId" type="hidden" value={itemId} /> : null}
-      <div className={fixedItem ? undefined : "form-row"}>
-        {fixedItem ? null : (
-          <label className="field">
-            <span className="label">{itemLabel}</span>
-            <select
-              className="select"
+      {fixedItem ? (
+        <>
+          <input name="itemTypeId" type="hidden" value={itemId} />
+          {variantField}
+        </>
+      ) : (
+        <FormRow>
+          <Field label={itemLabel}>
+            <Select
               name="itemTypeId"
               onChange={(event) => {
                 const nextId = Number(event.target.value);
@@ -68,30 +85,18 @@ export function PurchaseProductFields({
                   {candidate.name}
                 </option>
               ))}
-            </select>
-          </label>
-        )}
-        <label className="field">
-          <span className="label">{variantLabel}</span>
-          <select className="select" name="productVariantId" onChange={(event) => setChoice(event.target.value)} value={choice}>
-            {item?.variants.map((variant) => (
-              <option key={variant.id} value={variant.id}>
-                {variant.label}
-              </option>
-            ))}
-            <option value="new">{newVariantLabel}</option>
-          </select>
-        </label>
-      </div>
+            </Select>
+          </Field>
+          {variantField}
+        </FormRow>
+      )}
 
       {choice === "new" ? (
-        <fieldset className="variant-new-fields form-grid">
-          <legend>{newVariantHint}</legend>
+        // 12px corners around 8px controls; the floated legend takes part in the grid.
+        <fieldset className="grid min-w-0 gap-4 rounded-xl border border-border bg-surface-low p-4">
+          <legend className="float-left text-sm text-pretty text-muted-foreground">{newVariantHint}</legend>
           {newVariantFields}
-          <label className="checkbox-field">
-            <input name="newPreferred" type="checkbox" value="yes" />
-            <span>{makeUsualLabel}</span>
-          </label>
+          <CheckboxField label={makeUsualLabel} name="newPreferred" />
         </fieldset>
       ) : null}
     </>

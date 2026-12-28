@@ -1,145 +1,106 @@
-import type { SVGProps } from "react";
+import { CategoryOptions, LocationOptions } from "@/components/FormOptions";
+import { Field, FormRow, FormSection } from "@/components/FormField";
+import { FileUploadField } from "@/components/FileUploadField";
+import { PurchaseProductFields } from "@/components/PurchaseProductFields";
+import { SubmitButton } from "@/components/SubmitButton";
+import { VariantFormFields } from "@/components/VariantFormFields";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { addManualShoppingItemAction, addPurchaseAction, createItemAction } from "@/lib/actions";
 import { getCategories, getInventoryItems, getLocations, getPurchaseItemOptions } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { trackingUnits } from "@/lib/units";
-import { PurchaseProductFields } from "./PurchaseProductFields";
-import { VariantFormFields } from "./VariantFormFields";
 
 export async function ItemForm() {
-  const { t, text, unitLabel } = await getTranslator();
+  const { t, unitLabel } = await getTranslator();
   const categories = getCategories();
-  const locations = getLocations();
-  const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
+  const firstGroup = categories.find((category) => !category.parentCategoryId);
 
   return (
-    <form action={createItemAction} aria-label={t.common.addItem} className="card card-pad form-grid">
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.common.item}</span>
-          <input className="input" name="name" placeholder={t.itemForm.namePlaceholder} required />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.category}</span>
-          <select className="select" name="categoryId" required defaultValue={topLevelCategories[0]?.id ?? ""}>
-            {topLevelCategories.map((category) => {
-              const children = categories.filter((child) => child.parentCategoryId === category.id);
+    <Card>
+      <CardContent>
+        <form action={createItemAction} aria-label={t.common.addItem} className="grid gap-6">
+          <FormSection title={t.itemForm.basics}>
+            <Field label={t.common.item}>
+              <Input name="name" placeholder={t.itemForm.namePlaceholder} required />
+            </Field>
+            <FormRow>
+              <Field label={t.common.category}>
+                <Select defaultValue={firstGroup?.id ?? ""} name="categoryId" required>
+                  <CategoryOptions categories={categories} />
+                </Select>
+              </Field>
+              <Field label={t.common.location}>
+                <Select name="locationId">
+                  <option value="">{t.common.noUsualSpot}</option>
+                  <LocationOptions locations={getLocations()} />
+                </Select>
+              </Field>
+            </FormRow>
+          </FormSection>
 
-              return (
-                <optgroup key={category.id} label={text(category.name)}>
-                  <option value={category.id}>{text(category.name)}</option>
-                  {children.map((child) => (
-                    <option key={child.id} value={child.id}>
-                      {text(child.name)}
+          <FormSection title={t.itemForm.stock}>
+            <FormRow short>
+              <Field label={t.itemForm.initialQuantity}>
+                <Input defaultValue="1" min="0" name="quantity" step="1" type="number" />
+              </Field>
+              <Field label={t.common.unit}>
+                <Select name="unit">
+                  {trackingUnits.map((unit) => (
+                    <option key={unit.value} value={unit.value}>
+                      {unitLabel(unit.value)}
                     </option>
                   ))}
-                </optgroup>
-              );
-            })}
-          </select>
-        </label>
-      </div>
+                </Select>
+              </Field>
+            </FormRow>
+            <FormRow short>
+              <Field label={t.common.keepOnHand}>
+                <Input min="0" name="targetQuantity" step="1" type="number" />
+              </Field>
+              <Field label={t.common.restockAt}>
+                <Input min="0" name="minimumQuantity" step="1" type="number" />
+              </Field>
+            </FormRow>
+          </FormSection>
 
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.itemForm.brand}</span>
-          <input className="input" name="brand" placeholder={t.common.optional} />
-        </label>
-        <label className="field">
-          <span className="label">{t.itemForm.nameOnPackage}</span>
-          <input className="input" name="commercialName" placeholder={t.itemForm.nameOnPackagePlaceholder} />
-        </label>
-      </div>
+          <FormSection title={t.itemForm.packageAndPhoto}>
+            <FormRow>
+              <Field label={t.itemForm.brand}>
+                <Input name="brand" placeholder={t.common.optional} />
+              </Field>
+              <Field label={t.itemForm.nameOnPackage}>
+                <Input name="commercialName" placeholder={t.itemForm.nameOnPackagePlaceholder} />
+              </Field>
+            </FormRow>
+            <FormRow short>
+              <Field label={t.itemForm.packageSize}>
+                <Input name="packageSize" placeholder={t.itemForm.packageSizePlaceholder} />
+              </Field>
+              <Field label={t.itemForm.packageUnit}>
+                <Input name="packageUnit" placeholder={t.itemForm.packageUnitPlaceholder} />
+              </Field>
+            </FormRow>
+            <FileUploadField dropHint={t.common.dropPhoto} label={t.itemForm.image} prompt={t.itemForm.choosePhoto} />
+          </FormSection>
 
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.itemForm.initialQuantity}</span>
-          <input className="input" min="0" name="quantity" step="1" type="number" defaultValue="1" />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.unit}</span>
-          <select className="select" name="unit">
-            {trackingUnits.map((unit) => (
-              <option key={unit.value} value={unit.value}>
-                {unitLabel(unit.value)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
+          <div className="border-t border-border pt-5">
+            <Field label={t.common.notes}>
+              <Textarea name="notes" rows={3} />
+            </Field>
+          </div>
 
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.common.keepOnHand}</span>
-          <input className="input" min="0" name="targetQuantity" step="1" type="number" />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.restockAt}</span>
-          <input className="input" min="0" name="minimumQuantity" step="1" type="number" />
-        </label>
-      </div>
-
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.common.location}</span>
-          <select className="select" name="locationId">
-            <option value="">{t.common.noUsualSpot}</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {text(location.name)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span className="label">{t.itemForm.image}</span>
-          <span className="file-upload">
-            <input accept="image/*" capture="environment" className="file-input" name="image" type="file" />
-            <span className="file-upload-button">
-              <UploadIcon className="action-icon" aria-hidden="true" />
-              <span>{t.itemForm.choosePhoto}</span>
-            </span>
-          </span>
-        </label>
-      </div>
-
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.itemForm.packageSize}</span>
-          <input className="input" name="packageSize" placeholder={t.itemForm.packageSizePlaceholder} />
-        </label>
-        <label className="field">
-          <span className="label">{t.itemForm.packageUnit}</span>
-          <input className="input" name="packageUnit" placeholder={t.itemForm.packageUnitPlaceholder} />
-        </label>
-      </div>
-
-      <label className="field">
-        <span className="label">{t.common.notes}</span>
-        <textarea className="textarea" name="notes" rows={3} />
-      </label>
-
-      <button className="btn" type="submit">
-        {t.itemForm.saveItem}
-      </button>
-    </form>
-  );
-}
-
-type IconProps = SVGProps<SVGSVGElement>;
-
-function UploadIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M12 15.5V4.8" />
-      <path d="m7.8 8.9 4.2-4.1 4.2 4.1" />
-      <path d="M5.2 15.7v2.6a1.7 1.7 0 0 0 1.7 1.7h10.2a1.7 1.7 0 0 0 1.7-1.7v-2.6" />
-    </svg>
+          <SubmitButton className="sm:justify-self-end sm:px-6">{t.itemForm.saveItem}</SubmitButton>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
 export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number }) {
-  const { t, text } = await getTranslator();
+  const { t } = await getTranslator();
   const items = getPurchaseItemOptions().map((item) => ({
     ...item,
     variants: item.variants.map((variant) => ({
@@ -147,96 +108,87 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
       label: variant.preferred ? t.purchaseForm.usualOption(variant.label) : variant.label
     }))
   }));
-  const locations = getLocations();
 
   return (
-    <form action={addPurchaseAction} aria-label={t.common.addPurchase} className="card card-pad form-grid">
-      <PurchaseProductFields
-        initialItemId={selectedItemId}
-        itemLabel={t.common.item}
-        items={items}
-        makeUsualLabel={t.purchaseForm.makeUsual}
-        newVariantFields={<VariantFormFields prefix="new" showNotes={false} />}
-        newVariantHint={t.purchaseForm.newHint}
-        newVariantLabel={t.purchaseForm.newBrandOrVersion}
-        variantLabel={t.purchaseForm.brandOrVersion}
-      />
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.common.quantity}</span>
-          <input className="input" min="1" name="quantity" step="1" type="number" defaultValue="1" required />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.location}</span>
-          <select className="select" name="locationId">
-            <option value="">{t.purchaseForm.usualSpot}</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>
-                {text(location.name)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.purchaseForm.purchaseDate}</span>
-          <input className="input" name="purchaseDate" type="date" />
-        </label>
-        <label className="field">
-          <span className="label">{t.purchaseForm.expirationDate}</span>
-          <input className="input" name="expirationDate" type="date" />
-        </label>
-      </div>
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.purchaseForm.unitPrice}</span>
-          <input className="input" min="0" name="unitPrice" step="0.01" type="number" />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.notes}</span>
-          <input className="input" name="notes" placeholder={t.common.optional} />
-        </label>
-      </div>
-      <button className="btn" type="submit">
-        {t.common.addPurchase}
-      </button>
-    </form>
+    <Card>
+      <CardContent>
+        <form action={addPurchaseAction} aria-label={t.common.addPurchase} className="grid gap-4">
+          <PurchaseProductFields
+            initialItemId={selectedItemId}
+            itemLabel={t.common.item}
+            items={items}
+            makeUsualLabel={t.purchaseForm.makeUsual}
+            newVariantFields={<VariantFormFields prefix="new" showNotes={false} />}
+            newVariantHint={t.purchaseForm.newHint}
+            newVariantLabel={t.purchaseForm.newBrandOrVersion}
+            variantLabel={t.purchaseForm.brandOrVersion}
+          />
+          <FormRow>
+            <Field label={t.common.quantity}>
+              <Input defaultValue="1" min="1" name="quantity" required step="1" type="number" />
+            </Field>
+            <Field label={t.common.location}>
+              <Select name="locationId">
+                <option value="">{t.purchaseForm.usualSpot}</option>
+                <LocationOptions locations={getLocations()} />
+              </Select>
+            </Field>
+          </FormRow>
+          <FormRow short>
+            <Field label={t.purchaseForm.purchaseDate}>
+              <Input name="purchaseDate" type="date" />
+            </Field>
+            <Field label={t.purchaseForm.expirationDate}>
+              <Input name="expirationDate" type="date" />
+            </Field>
+          </FormRow>
+          <FormRow>
+            <Field label={t.purchaseForm.unitPrice}>
+              <Input min="0" name="unitPrice" step="0.01" type="number" />
+            </Field>
+            <Field label={t.common.notes}>
+              <Input name="notes" placeholder={t.common.optional} />
+            </Field>
+          </FormRow>
+          <SubmitButton className="mt-2 sm:justify-self-end sm:px-6">{t.common.addPurchase}</SubmitButton>
+        </form>
+      </CardContent>
+    </Card>
   );
 }
 
 export async function ManualShoppingForm({ view = "" }: { view?: string }) {
   const { t } = await getTranslator();
-  const items = getInventoryItems();
 
   return (
-    <form action={addManualShoppingItemAction} className="card card-pad form-grid">
-      <input name="view" type="hidden" value={view} />
-      <h2 className="section-title">{t.shoppingForm.title}</h2>
-      <label className="field">
-        <span className="label">{t.shoppingForm.savedItem}</span>
-        <select className="select" name="itemTypeId">
-          <option value="">{t.shoppingForm.noSavedItem}</option>
-          {items.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="form-row">
-        <label className="field">
-          <span className="label">{t.common.quantity}</span>
-          <input className="input" min="0.01" name="quantity" step="any" type="number" defaultValue="1" />
-        </label>
-        <label className="field">
-          <span className="label">{t.common.note}</span>
-          <input className="input" name="notes" placeholder={t.shoppingForm.notePlaceholder} />
-        </label>
-      </div>
-      <button className="btn" type="submit">
-        {t.shoppingForm.submit}
-      </button>
-    </form>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t.shoppingForm.title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form action={addManualShoppingItemAction} className="grid gap-4">
+          <input name="view" type="hidden" value={view} />
+          <Field label={t.shoppingForm.savedItem}>
+            <Select name="itemTypeId">
+              <option value="">{t.shoppingForm.noSavedItem}</option>
+              {getInventoryItems().map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-end gap-3">
+            <Field label={t.common.quantity}>
+              <Input defaultValue="1" min="0.01" name="quantity" step="any" type="number" />
+            </Field>
+            <Field label={t.common.note}>
+              <Input name="notes" placeholder={t.shoppingForm.notePlaceholder} />
+            </Field>
+          </div>
+          <SubmitButton>{t.shoppingForm.submit}</SubmitButton>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

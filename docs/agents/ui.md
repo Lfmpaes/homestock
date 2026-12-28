@@ -12,6 +12,7 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 - `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so Next 15's font loader always fetches valid font URLs.
 - `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
 - Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonControls.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
+- Put forms in a sheet with `components/FormSheet.tsx` (optional tabs) and submit them with `components/SubmitButton.tsx`, which shows the pending state and closes the sheet once the action finishes. Build fields from `components/FormField.tsx` and photo inputs from `components/FileUploadField.tsx`.
 - Migrated pages use `mx-auto w-full max-w-7xl space-y-6` inside `<AppShell>`, and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
 - The inventory grid/list choice is a per-device cookie (`lib/inventory-layout.ts`), so the server renders the right layout without a shift.
 
@@ -70,8 +71,8 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 
 ## Shopping list
 
-- The list is used in the supermarket on a phone: the primary action of a row is one large "Bought" button; brand, spot, dates, and price sit behind a collapsible "Brand, spot, dates, and price" disclosure whose fields default sensibly. Secondary rows (hidden suggestions, recently bought) are collapsed `<details class="shopping-section">` cards.
-- Row actions that share a form use `formAction` buttons (Hide, Remove) instead of nested forms. Forms carry a hidden `view` field so an error redirect keeps the category filter and grouping.
+- The list is used in the supermarket on a phone: rows stay compact (about 80–96px) and the button on the left checks an entry off in one tap with the suggested amount and usual brand ("Bought", or "Done" for free-form entries). Brand, spot, dates, price, amount changes, hiding, and removing sit in the row's options sheet. Secondary sections (hidden suggestions, recently bought, share) are closed `SectionCollapsible` cards.
+- Every form carries a hidden `view` field so an error redirect keeps the category filter and grouping.
 - Free-form entries are named by their note. Copy: "Hidden suggestions", "Recently bought", "Put back on list", "Change amount".
 
 ## Languages

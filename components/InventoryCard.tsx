@@ -90,7 +90,7 @@ export async function InventoryRow({ item, summary, view, heading: Heading = "h2
   );
 }
 
-const categoryTiles = {
+export const categoryTiles = {
   food: { Icon: Utensils, className: "bg-food/10 text-food" },
   cleaning: { Icon: SprayCan, className: "bg-cleaning/10 text-cleaning" },
   custom: { Icon: Package, className: "bg-primary/10 text-primary" }

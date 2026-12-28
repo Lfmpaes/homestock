@@ -1,6 +1,17 @@
-import { db } from "@/lib/db";
-import { getPreferences } from "@/lib/preferences";
+import { Settings2 } from "lucide-react";
 import Link from "next/link";
+import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "@/components/ExpirationStatus";
+import { Field, FormRow } from "@/components/FormField";
+import { LocationOptions, type LocationOption } from "@/components/FormOptions";
+import { FormSheet } from "@/components/FormSheet";
+import { HistoryEntryRow } from "@/components/HistoryEntryRow";
+import { SubmitButton } from "@/components/SubmitButton";
+import { VariantMessage } from "@/components/VariantMessage";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import {
   disposeBatchAction,
   finishBatchAction,
@@ -9,26 +20,20 @@ import {
   updateBatchDetailsAction
 } from "@/lib/actions";
 import type { ItemBatch } from "@/lib/batches";
-import type { InventoryItemDetail } from "@/lib/db";
-import {
-  daysUntil,
-  expirationStateFor,
-  findUseFirstBatchId,
-  type ExpirationContext
-} from "@/lib/expiration";
+import { db, type InventoryItemDetail } from "@/lib/db";
+import { daysUntil, expirationStateFor, findUseFirstBatchId, type ExpirationContext } from "@/lib/expiration";
 import type { HistoryEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
+import { getPreferences } from "@/lib/preferences";
+import { cn } from "@/lib/utils";
 import { variantLabel } from "@/lib/variants";
-import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "./ExpirationStatus";
-import { HistoryEntryRow } from "./HistoryEntryRow";
-import { VariantMessage } from "./VariantMessage";
-
-type LocationOption = { id: number; name: string };
 
 const batchNotices = ["amountSet", "finished", "discarded", "expired", "moved", "detailsSaved", "undone"] as const;
 
-// "What you have": the batches of one item (one purchase or count each), with per-row actions in a compact
-// disclosure. Empty batches stay behind the "show finished" link so the list stays short.
+const footerLink = "inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-primary tabular-nums underline-offset-4 hover:underline";
+
+// "What you have": the batches of one item (one purchase or count each), with their actions in a sheet.
+// Empty batches stay behind the "show finished" link so the list stays short.
 export async function ItemBatches({
   item,
   batches,
@@ -48,228 +53,260 @@ export async function ItemBatches({
   error?: string;
   expirationContext: ExpirationContext;
 }) {
-  const { t, text, unitShort, date, money } = await getTranslator();
-  const { requireCorrectionReason } = getPreferences(db);
+  const { t, text } = await getTranslator();
   const noticeKey = batchNotices.find((key) => key === notice);
-  const unit = unitShort(item.unit);
   const toggleHref = showFinished ? `/inventory/${item.id}` : `/inventory/${item.id}?finished=1`;
-  const showFinishedValue = showFinished ? "1" : "";
   const useFirstBatchId = item.isArchived ? null : findUseFirstBatchId(batches, expirationContext);
 
   return (
-    <section className="card card-pad item-batches-panel" id="stock">
-      <h2 className="section-title">{t.batches.title}</h2>
+    <section aria-labelledby="stock-title" id="stock">
+      <Card>
+        <CardHeader>
+          <CardTitle id="stock-title">{t.batches.title}</CardTitle>
+          {item.isArchived && batches.length ? <CardDescription>{t.batches.itemArchivedNote}</CardDescription> : null}
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
+          {noticeKey ? <VariantMessage kind="notice">{t.batches.notices[noticeKey]}</VariantMessage> : null}
 
-      {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
-      {noticeKey ? <VariantMessage kind="notice">{t.batches.notices[noticeKey]}</VariantMessage> : null}
+          {batches.length ? (
+            <ul className="divide-y divide-border">
+              {batches.map((batch) => (
+                <BatchRow
+                  batch={batch}
+                  expirationContext={expirationContext}
+                  isUseFirst={useFirstBatchId === batch.id}
+                  item={item}
+                  key={batch.id}
+                  locations={locations}
+                  showFinished={showFinished}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">{t.batches.empty}</p>
+          )}
 
-      {batches.length ? (
-        <div className="batch-list">
-          {batches.map((batch) => {
-            const name = variantLabel(batch);
-            const finished = batch.quantity <= 0;
-            const canChange = !item.isArchived && !batch.variantArchived;
-            const expirationState = expirationStateFor(batch.expirationDate, expirationContext);
-            const days = daysUntil(batch.expirationDate, expirationContext.today);
-            const showExpiration =
-              canChange && !finished && hasExpirationAlert(expirationState);
-            const relative =
-              showExpiration && days !== null ? expirationRelativeText(days, t.expiration) : null;
-            const isUseFirst = useFirstBatchId === batch.id && expirationState !== "expired";
-            const isExpiredRow = showExpiration && expirationState === "expired";
-            const otherLocations = locations.filter((location) => location.id !== batch.locationId);
-            const hidden = (
-              <>
-                <input name="itemTypeId" type="hidden" value={item.id} />
-                <input name="batchId" type="hidden" value={batch.id} />
-                <input name="showFinished" type="hidden" value={showFinishedValue} />
-              </>
-            );
-
-            return (
-              <article className="batch-row" key={batch.id}>
-                <div className="batch-summary">
-                  <div className="batch-info">
-                    <div className="item-product-heading">
-                      <h3>{name}</h3>
-                      {finished ? <span className="chip not_configured">{t.batches.finishedChip}</span> : null}
-                      {batch.variantArchived ? <span className="chip not_configured">{t.batches.archivedChip}</span> : null}
-                      {showExpiration ? <ExpirationChip state={expirationState} /> : null}
-                    </div>
-                    {isUseFirst ? (
-                      <p className="batch-use-first">
-                        <strong>{t.expiration.useFirst}</strong>
-                        <span>{t.expiration.useFirstHelp}</span>
-                      </p>
-                    ) : null}
-                    {isExpiredRow ? <p className="muted batch-expired-help">{t.expiration.expiredHelp}</p> : null}
-                    <p className="muted">{batch.locationName ? text(batch.locationName) : t.batches.noSpot}</p>
-                    <p className="muted batch-meta">
-                      {batch.purchaseDate ? <span>{t.batches.bought(date(batch.purchaseDate))}</span> : null}
-                      {batch.expirationDate && days !== null ? (
-                        <span className="batch-expiration-date">
-                          {isExpiredRow ? t.expiration.expiredOn(date(batch.expirationDate)) : t.batches.expires(date(batch.expirationDate))}
-                          {relative ? ` · ${relative}` : ""}
-                        </span>
-                      ) : null}
-                      {batch.unitPrice !== null ? (
-                        <span>
-                          {t.batches.price(money(batch.unitPrice, batch.currency))}
-                        </span>
-                      ) : null}
-                    </p>
-                    {batch.notes ? <p className="muted">{batch.notes}</p> : null}
-                  </div>
-                  <strong className="batch-quantity">
-                    {batch.quantity} {unit}
-                  </strong>
-                </div>
-
-                {canChange ? (
-                  <details className="variant-edit batch-actions">
-                    <summary aria-label={t.batches.changeLabel(name)}>{t.batches.change}</summary>
-                    <div className="batch-forms">
-                      <form action={setBatchQuantityAction} className="form-grid batch-form">
-                        <h4>{t.batches.setAmountTitle}</h4>
-                        {hidden}
-                        <div className="form-row">
-                          <label className="field">
-                            <span className="label">{t.batches.amountNow}</span>
-                            <input className="input" defaultValue={batch.quantity} min="0" name="quantity" required step="1" type="number" />
-                          </label>
-                          <label className="field">
-                            <span className="label">{t.batches.reason} ({requireCorrectionReason ? t.preferences.required : t.preferences.optional})</span>
-                            <input className="input" maxLength={200} name="reason" placeholder={t.batches.reasonPlaceholder} required={requireCorrectionReason} />
-                          </label>
-                        </div>
-                        <button className="btn secondary" type="submit">
-                          {t.batches.saveAmount}
-                        </button>
-                      </form>
-
-                      {finished ? null : (
-                        <>
-                          <form action={finishBatchAction} className="form-grid batch-form">
-                            <h4>{t.batches.finishTitle}</h4>
-                            <p className="muted">{t.batches.finishHelp}</p>
-                            {hidden}
-                            <button className="btn secondary" type="submit">
-                              {t.batches.finish}
-                            </button>
-                          </form>
-
-                          <form action={disposeBatchAction} className="form-grid batch-form">
-                            <h4>{t.batches.disposeTitle}</h4>
-                            {hidden}
-                            <div className="form-row">
-                              <label className="field">
-                                <span className="label">{t.batches.disposeKind}</span>
-                                <select className="select" defaultValue={isExpiredRow ? "expired" : "discarded"} name="kind">
-                                  <option value="discarded">{t.batches.thrownAway}</option>
-                                  <option value="expired">{t.batches.expiredOption}</option>
-                                </select>
-                              </label>
-                              <label className="field">
-                                <span className="label">{t.batches.howMany}</span>
-                                <input className="input" defaultValue={1} max={batch.quantity} min="1" name="quantity" required step="1" type="number" />
-                              </label>
-                            </div>
-                            <label className="field">
-                              <span className="label">{t.batches.noteOptional}</span>
-                              <input className="input" maxLength={200} name="reason" />
-                            </label>
-                            <button className="btn warning" type="submit">
-                              {t.batches.disposeSubmit}
-                            </button>
-                          </form>
-
-                          {otherLocations.length ? (
-                            <form action={transferBatchAction} className="form-grid batch-form">
-                              <h4>{t.batches.moveTitle}</h4>
-                              {hidden}
-                              <div className="form-row">
-                                <label className="field">
-                                  <span className="label">{t.batches.moveTo}</span>
-                                  <select className="select" defaultValue="" name="toLocationId" required>
-                                    <option disabled value="">
-                                      {t.batches.chooseSpot}
-                                    </option>
-                                    {otherLocations.map((location) => (
-                                      <option key={location.id} value={location.id}>
-                                        {text(location.name)}
-                                      </option>
-                                    ))}
-                                  </select>
-                                </label>
-                                <label className="field">
-                                  <span className="label">{t.batches.howMany}</span>
-                                  <input
-                                    className="input"
-                                    defaultValue={batch.quantity}
-                                    max={batch.quantity}
-                                    min="1"
-                                    name="quantity"
-                                    required
-                                    step="1"
-                                    type="number"
-                                  />
-                                </label>
-                              </div>
-                              <button className="btn secondary" type="submit">
-                                {t.batches.move}
-                              </button>
-                            </form>
-                          ) : (
-                            <p className="muted">{t.batches.noOtherSpot}</p>
-                          )}
-                        </>
-                      )}
-
-                      <form action={updateBatchDetailsAction} className="form-grid batch-form">
-                        <h4>{t.batches.editTitle}</h4>
-                        <p className="muted">{t.batches.detailsHelp}</p>
-                        {hidden}
-                        <div className="form-row">
-                          <label className="field">
-                            <span className="label">{t.purchaseForm.purchaseDate}</span>
-                            <input className="input" defaultValue={batch.purchaseDate ?? ""} name="purchaseDate" type="date" />
-                          </label>
-                          <label className="field">
-                            <span className="label">{t.purchaseForm.expirationDate}</span>
-                            <input className="input" defaultValue={batch.expirationDate ?? ""} name="expirationDate" type="date" />
-                          </label>
-                        </div>
-                        <label className="field">
-                          <span className="label">{t.history.fields.unitPrice}</span>
-                          <input className="input" defaultValue={batch.unitPrice ?? ""} min="0" name="unitPrice" step="0.01" type="number" />
-                        </label>
-                        <label className="field">
-                          <span className="label">{t.common.notes}</span>
-                          <textarea className="textarea" defaultValue={batch.notes ?? ""} maxLength={1000} name="notes" rows={2} />
-                        </label>
-                        <button className="btn" type="submit">
-                          {t.batches.saveDetails}
-                        </button>
-                      </form>
-                    </div>
-                  </details>
-                ) : (
-                  <p className="muted variant-help">{item.isArchived ? t.batches.itemArchivedNote : t.batches.archivedNote}</p>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      ) : (
-        <p className="subtitle">{t.batches.empty}</p>
-      )}
-
-      {finishedCount > 0 ? (
-        <Link className="batch-toggle" href={toggleHref} scroll={false}>
-          {showFinished ? t.batches.hideFinished : t.batches.showFinished(finishedCount)}
-        </Link>
-      ) : null}
+          {finishedCount > 0 ? (
+            <div className="-mb-3 border-t border-border pt-1">
+              <Link className={footerLink} href={toggleHref} scroll={false}>
+                {showFinished ? t.batches.hideFinished : t.batches.showFinished(finishedCount)}
+              </Link>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
     </section>
+  );
+}
+
+async function BatchRow({ item, batch, expirationContext, isUseFirst, locations, showFinished }: {
+  item: InventoryItemDetail;
+  batch: ItemBatch;
+  expirationContext: ExpirationContext;
+  isUseFirst: boolean;
+  locations: LocationOption[];
+  showFinished: boolean;
+}) {
+  const { locale, t, text, unitShort, date, money } = await getTranslator();
+  const finished = batch.quantity <= 0;
+  const canChange = !item.isArchived && !batch.variantArchived;
+  const state = expirationStateFor(batch.expirationDate, expirationContext);
+  const days = daysUntil(batch.expirationDate, expirationContext.today);
+  const showExpiration = canChange && !finished && hasExpirationAlert(state);
+  const isExpired = showExpiration && state === "expired";
+  const relative = showExpiration && days !== null ? expirationRelativeText(days, t.expiration) : null;
+
+  return (
+    <li className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
+      <div className="grid min-w-0 flex-1 gap-1.5 text-sm leading-5 text-muted-foreground wrap-anywhere">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h3 className="text-[15px] leading-snug text-foreground">{variantLabel(batch)}</h3>
+          {finished ? <Badge variant="outline">{t.batches.finishedChip}</Badge> : null}
+          {batch.variantArchived ? <Badge variant="outline">{t.batches.archivedChip}</Badge> : null}
+          {showExpiration ? <ExpirationChip state={state} /> : null}
+        </div>
+        {isUseFirst && state !== "expired" ? (
+          <p className="w-fit rounded-md bg-primary/10 px-2.5 py-1 text-foreground">
+            <strong className="font-semibold text-primary">{t.expiration.useFirst}</strong>
+            {" · "}
+            {t.expiration.useFirstHelp}
+          </p>
+        ) : null}
+        {isExpired ? <p className="text-pretty">{t.expiration.expiredHelp}</p> : null}
+        <p className="flex flex-wrap gap-x-4 gap-y-0.5 tabular-nums">
+          <span>{batch.locationName ? text(batch.locationName) : t.batches.noSpot}</span>
+          {batch.purchaseDate ? <span>{t.batches.bought(date(batch.purchaseDate))}</span> : null}
+          {batch.expirationDate && days !== null ? (
+            <span className={cn(showExpiration && "font-medium", isExpired ? "text-danger" : showExpiration && "text-warning")}>
+              {isExpired ? t.expiration.expiredOn(date(batch.expirationDate)) : t.batches.expires(date(batch.expirationDate))}
+              {relative ? ` · ${relative}` : ""}
+            </span>
+          ) : null}
+          {batch.unitPrice !== null ? <span>{t.batches.price(money(batch.unitPrice, batch.currency))}</span> : null}
+        </p>
+        {batch.notes ? <p className="whitespace-pre-line">{batch.notes}</p> : null}
+        {batch.variantArchived && !item.isArchived ? <p>{t.batches.archivedNote}</p> : null}
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-2">
+        <strong className="font-heading text-base leading-snug font-semibold whitespace-nowrap tabular-nums">
+          {batch.quantity.toLocaleString(locale)} {unitShort(item.unit)}
+        </strong>
+        {canChange ? (
+          <BatchSheet batch={batch} isExpired={isExpired} item={item} locations={locations} showFinished={showFinished} />
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+/** Everything that can happen to one batch, one tab per action. */
+async function BatchSheet({ item, batch, isExpired, locations, showFinished }: {
+  item: InventoryItemDetail;
+  batch: ItemBatch;
+  isExpired: boolean;
+  locations: LocationOption[];
+  showFinished: boolean;
+}) {
+  const { locale, t, text, unitShort } = await getTranslator();
+  const { requireCorrectionReason } = getPreferences(db);
+  const name = variantLabel(batch);
+  const finished = batch.quantity <= 0;
+  const otherLocations = locations.filter((location) => location.id !== batch.locationId);
+  const spot = batch.locationName ? text(batch.locationName) : t.batches.noSpot;
+  const hidden = (
+    <>
+      <input name="itemTypeId" type="hidden" value={item.id} />
+      <input name="batchId" type="hidden" value={batch.id} />
+      <input name="showFinished" type="hidden" value={showFinished ? "1" : ""} />
+    </>
+  );
+
+  const quantityTab = {
+    value: "quantity",
+    label: t.common.quantity,
+    content: (
+      <div className="grid gap-6">
+        <form action={setBatchQuantityAction} className="grid gap-4">
+          <h3 className="text-base leading-snug">{t.batches.setAmountTitle}</h3>
+          {hidden}
+          <Field label={t.batches.amountNow}>
+            <Input defaultValue={batch.quantity} min="0" name="quantity" required step="1" type="number" />
+          </Field>
+          <Field label={`${t.batches.reason} (${requireCorrectionReason ? t.preferences.required : t.preferences.optional})`}>
+            <Input maxLength={200} name="reason" placeholder={t.batches.reasonPlaceholder} required={requireCorrectionReason} />
+          </Field>
+          <SubmitButton>{t.batches.saveAmount}</SubmitButton>
+        </form>
+        {finished ? null : (
+          <form action={finishBatchAction} className="grid gap-3 border-t border-border pt-5">
+            {hidden}
+            <p className="text-sm text-pretty text-muted-foreground">{t.batches.finishHelp}</p>
+            <SubmitButton variant="outline">{t.batches.finish}</SubmitButton>
+          </form>
+        )}
+      </div>
+    )
+  };
+
+  const moveTab = {
+    value: "move",
+    label: t.batches.move,
+    content: otherLocations.length ? (
+      <form action={transferBatchAction} className="grid gap-4">
+        <h3 className="text-base leading-snug">{t.batches.moveTitle}</h3>
+        {hidden}
+        <Field label={t.batches.moveTo}>
+          <Select defaultValue="" name="toLocationId" required>
+            <option disabled value="">
+              {t.batches.chooseSpot}
+            </option>
+            <LocationOptions locations={otherLocations} />
+          </Select>
+        </Field>
+        <Field label={t.batches.howMany}>
+          <Input defaultValue={batch.quantity} max={batch.quantity} min="1" name="quantity" required step="1" type="number" />
+        </Field>
+        <SubmitButton>{t.batches.move}</SubmitButton>
+      </form>
+    ) : (
+      <p className="text-sm text-pretty text-muted-foreground">{t.batches.noOtherSpot}</p>
+    )
+  };
+
+  const discardTab = {
+    value: "discard",
+    label: t.batches.discardTab,
+    content: (
+      <form action={disposeBatchAction} className="grid gap-4">
+        <h3 className="text-base leading-snug">{t.batches.disposeTitle}</h3>
+        {hidden}
+        <FormRow short>
+          <Field label={t.batches.disposeKind}>
+            <Select defaultValue={isExpired ? "expired" : "discarded"} name="kind">
+              <option value="discarded">{t.batches.thrownAway}</option>
+              <option value="expired">{t.batches.expiredOption}</option>
+            </Select>
+          </Field>
+          <Field label={t.batches.howMany}>
+            <Input defaultValue={1} max={batch.quantity} min="1" name="quantity" required step="1" type="number" />
+          </Field>
+        </FormRow>
+        <Field label={t.batches.noteOptional}>
+          <Input maxLength={200} name="reason" />
+        </Field>
+        <SubmitButton variant="warning">{t.batches.disposeSubmit}</SubmitButton>
+      </form>
+    )
+  };
+
+  const detailsTab = {
+    value: "details",
+    label: t.batches.detailsTab,
+    content: (
+      <form action={updateBatchDetailsAction} className="grid gap-4">
+        <div className="grid gap-1">
+          <h3 className="text-base leading-snug">{t.batches.editTitle}</h3>
+          <p className="text-sm text-pretty text-muted-foreground">{t.batches.detailsHelp}</p>
+        </div>
+        {hidden}
+        <FormRow short>
+          <Field label={t.purchaseForm.purchaseDate}>
+            <Input defaultValue={batch.purchaseDate ?? ""} name="purchaseDate" type="date" />
+          </Field>
+          <Field label={t.purchaseForm.expirationDate}>
+            <Input defaultValue={batch.expirationDate ?? ""} name="expirationDate" type="date" />
+          </Field>
+        </FormRow>
+        <Field label={t.history.fields.unitPrice}>
+          <Input defaultValue={batch.unitPrice ?? ""} min="0" name="unitPrice" step="0.01" type="number" />
+        </Field>
+        <Field label={t.common.notes}>
+          <Textarea defaultValue={batch.notes ?? ""} maxLength={1000} name="notes" rows={2} />
+        </Field>
+        <SubmitButton>{t.batches.saveDetails}</SubmitButton>
+      </form>
+    )
+  };
+
+  return (
+    <FormSheet
+      closeLabel={t.common.close}
+      description={`${batch.quantity.toLocaleString(locale)} ${unitShort(item.unit)} · ${spot}`}
+      tabs={finished ? [quantityTab, detailsTab] : [quantityTab, moveTab, discardTab, detailsTab]}
+      title={name}
+      trigger={{
+        content: (
+          <>
+            <Settings2 aria-hidden="true" className="size-4" strokeWidth={1.75} />
+            {t.batches.manage}
+          </>
+        ),
+        label: t.batches.manageLabel(name),
+        size: "sm",
+        variant: "outline"
+      }}
+    />
   );
 }
 
@@ -279,19 +316,23 @@ export async function RecentChanges({ item, entries }: { item: InventoryItemDeta
   if (entries.length === 0) return null;
 
   return (
-    <section className="card card-pad item-recent-panel">
-      <div>
-        <h2 className="section-title">{t.batches.recentTitle}</h2>
-        <p className="subtitle">{t.batches.recentSubtitle}</p>
-      </div>
-      <div className="list">
-        {entries.map((entry) => (
-          <HistoryEntryRow entry={entry} key={entry.key} returnItemId={item.isArchived ? undefined : item.id} showItem={false} />
-        ))}
-      </div>
-      <Link className="batch-toggle" href="/history">
-        {t.batches.viewHistory}
-      </Link>
+    <section aria-labelledby="changes-title">
+      <Card>
+        <CardHeader>
+          <CardTitle id="changes-title">{t.batches.recentTitle}</CardTitle>
+          <CardDescription>{t.batches.recentSubtitle}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="-mt-3">
+            {entries.map((entry) => (
+              <HistoryEntryRow entry={entry} key={entry.key} returnItemId={item.isArchived ? undefined : item.id} showItem={false} />
+            ))}
+          </div>
+          <div className="-mb-3 border-t border-border pt-1">
+            <Link className={footerLink} href="/history">{t.batches.viewHistory}</Link>
+          </div>
+        </CardContent>
+      </Card>
     </section>
   );
 }
