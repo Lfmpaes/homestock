@@ -5,9 +5,9 @@
 
   **🏠 A local-first household inventory manager for groceries, pantry staples, cleaning supplies, and everyday consumables.**
 
-  ![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=nextdotjs)
+  ![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=nextdotjs)
   ![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
-  ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
+  ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
   ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
   ![Version](https://img.shields.io/badge/version-0.1.0-f59e0b?style=for-the-badge)
   ![License](https://img.shields.io/badge/license-GPLv3-2f855a?style=for-the-badge)

@@ -12,7 +12,7 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 
 ## [0.1.0] - 2026-12-28
 
-First feature-complete, self-hostable release of HomeStock for a single local household (`v1.0.0` awaits a dedicated UI design review and overhaul).
+First feature-complete, self-hostable release of HomeStock for a single local household, featuring the rebuilt Tailwind CSS v4 + shadcn/ui (Base UI) interface on Next.js 16 (`v1.0.0` awaits real-world validation and final release hardening).
 
 ### Added
 
@@ -27,5 +27,5 @@ First feature-complete, self-hostable release of HomeStock for a single local ho
 - **Backup, import, and export (WP9):** full local ZIP backup (consistent SQLite snapshot + `public/uploads`), password-confirmed live-safe restore with ZIP32/zip-bomb/path-traversal validation and automatic schema migrations, authenticated CSV exports (inventory, variants, batches, movements, audit events, shopping list), and validated CSV item import with downloadable template.
 - **Preferences and in-app notifications (WP10):** household preferences (`/settings/preferences`) for currency, IANA time zone, expiration alert window (`0–365` days), and optional/required correction reasons; locale- and preference-aware date/currency formatting; local in-app notification center (`/notifications`) with responsive Alerts indicator and per-item mute toggles.
 - **Installable PWA (WP11):** web app manifest, maskable and Apple touch icons, localized `/offline` fallback, and network-first service worker for offline reading (cleared on sign-out).
-- **UI passes, accessibility, and quality (WP12):** WCAG 2.2 AA accessibility audit, responsive verification across desktop, tablet, and smartphone (light/dark, English and Brazilian Portuguese), local native font stack, localized 404 page, ESLint 9 (`eslint-config-next`, `--max-warnings=0`), and 194 automated tests.
+- **UI redesign, accessibility, and quality (WP12 + UI overhaul):** rebuilt every screen on Tailwind CSS v4, shadcn/ui (Base UI), Lucide icons, Sonner toasts, and self-hosted `Plus Jakarta Sans` + `Inter` fonts while preserving the light/dark Teal-Sage palette; uniform-height inventory cards with grid/list toggle and filter/batch drawers; compact mobile-first shopping list rows with one-tap confirmation and options sheets; WCAG 2.2 AA accessibility across desktop, tablet, and smartphone (`en` and `pt-BR`), localized 404 page, Next.js 16.5.3 (Turbopack), React 19.3, `better-sqlite3` 13, `sharp` 0.35, ESLint (`eslint-config-next`, `--max-warnings=0`), and 194 automated tests.
 - **Deployment and operator docs (WP13):** `Dockerfile`, `compose.yaml`, production deployment and reverse-proxy guide (`docs/deployment.md`), in-app and manual backup/restore guide (`docs/backup-restore.md`), browser compatibility notes, and README screenshots.
