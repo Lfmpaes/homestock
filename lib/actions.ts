@@ -8,12 +8,15 @@ import {
   AccountError,
   authenticate,
   changePassword,
+  confirmPassword,
   createFirstUser,
   deleteAccount,
   revokeOtherSessions,
   revokeSession
 } from "./account";
-import { clearSession, createSession, getClientKey, getSessionToken, requireUser } from "./auth";
+import { clearSession, createSession, getCurrentUser, getClientKey, getSessionToken, requireUser } from "./auth";
+import { maxBackupBytes, NewerBackupError, restoreBackup } from "./backup";
+import { importItemsCsv, maxCsvBytes, type ImportResult } from "./csv-import";
 import { toCsv } from "./csv";
 import { db, getInventoryItems, type CategoryKey } from "./db";
 import { seedDefaults } from "./db-startup";
@@ -1152,4 +1155,44 @@ export async function deleteAccountAction(formData: FormData) {
   await clearSession();
   revalidatePath("/", "layout");
   redirect("/setup");
+}
+
+export async function restoreBackupAction(formData: FormData) {
+  const user = await requireUser();
+  const file = formData.get("archive");
+  if (formData.get("confirm") !== "yes" || !(file instanceof File) || !file.size || file.size > maxBackupBytes) {
+    redirect("/settings/data?error=invalid#restore");
+  }
+  const archive = new Uint8Array(await file.arrayBuffer());
+  const clientKey = await getClientKey();
+  try {
+    confirmPassword(db, { userId: user.id, password: String(formData.get("currentPassword") ?? ""), clientKey });
+    restoreBackup(db, "public/uploads", archive);
+  } catch (error) {
+    const code = error instanceof AccountError ? error.code : error instanceof NewerBackupError ? "newer" : "invalid";
+    redirect(`/settings/data?error=${code}#restore`);
+  }
+  revalidatePath("/", "layout");
+  if (!(await getCurrentUser())) {
+    await clearSession();
+    redirect("/login?notice=restored");
+  }
+  redirect("/settings/data?saved=restored");
+}
+
+export async function importItemsCsvAction(_previous: ImportResult, formData: FormData): Promise<ImportResult> {
+  const user = await requireUser();
+  const file = formData.get("csv");
+  if (!(file instanceof File) || !file.size || file.size > maxCsvBytes) {
+    return { imported: 0, errors: [{ row: 1, field: "CSV", message: "limit" }] };
+  }
+  let result: ImportResult;
+  try {
+    const input = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+    result = importItemsCsv(db, user.id, input);
+  } catch {
+    return { imported: 0, errors: [{ row: 1, field: "CSV", message: "format" }] };
+  }
+  if (result.imported) revalidatePath("/", "layout");
+  return result;
 }

@@ -127,11 +127,13 @@ export default async function AccountSettingsPage({
             <p className="subtitle">{t.account.deleteSubtitle}</p>
           </div>
           <div>
-            {/* WP9 hook: add the full backup download link here, next to the CSV export. */}
             <p className="subtitle">{t.account.exportFirst}</p>
-            <a className="btn btn-secondary" href="/api/export/inventory">
-              {t.account.downloadList}
-            </a>
+            <div className="data-links">
+              <a className="btn btn-secondary" href="/api/backup">{t.data.backup}</a>
+              <a className="btn btn-secondary" href="/api/export/inventory">
+                {t.account.downloadList}
+              </a>
+            </div>
           </div>
           <details>
             <summary className="btn btn-danger">{t.account.deleteOpen}</summary>

@@ -75,7 +75,7 @@ Currently implemented:
 - ✅ Shopping list workflow
 - ✅ Movement history with item, group, change-type, and date-range filters, pagination, responsible user, and undo links
 - ✅ Stock per purchase ("What you have"), exact-amount corrections, finish/thrown away/expired, moving stock between spots, undo, and item/brand change history
-- ✅ CSV export
+- ✅ Full local ZIP backup/restore (SQLite snapshot + uploaded photos) and CSV import/export (inventory, brands, stock entries, movements, audit events, and shopping list)
 - ✅ Local image uploads
 - ✅ Editable categories, subcategories, and storage locations
 - ✅ Installable PWA with offline reading of recently viewed pages

@@ -9,6 +9,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  experimental: { serverActions: { bodySizeLimit: "51mb" } },
   serverExternalPackages: ["better-sqlite3"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

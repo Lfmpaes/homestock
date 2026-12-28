@@ -13,7 +13,15 @@ Take a backup before every upgrade (see [Deployment guide](./deployment.md#upgra
 
 ## Backup from the app
 
-> Placeholder: the in-app backup and restore flow (download an archive from the Settings page, upload one to restore) arrives with the backup work package (WP9). This section will be filled in then. The manual procedures below always work, with or without the in-app flow.
+Open **Settings → Backups and data** and choose **Download backup**. Keep the ZIP private and store it off the server. It is unencrypted and contains password hashes and session tokens. The archive includes a consistent SQLite snapshot, uploaded WebP photos and a versioned manifest. Avoid editing the household while making or restoring a backup.
+
+To restore, first download a copy of the current household. Choose a trusted, unmodified HomeStock ZIP under **Restore backup**, enter your current password, confirm replacement and select **Restore backup**. HomeStock checks the archive, database integrity and relationships, then upgrades older schemas in a temporary copy. Update HomeStock first if the backup is newer. Restore replaces all household records and photos, including accounts and sessions. Previously signed-in devices may regain access. If prompted, sign in with the credentials from the backup and review signed-in devices.
+
+The app supports up to 50 MiB compressed, 150 MiB expanded and 2,000 files including the database and manifest. Each photo can be up to 5 MiB. Allow space for temporary copies and configure any reverse proxy to accept the upload plus form overhead. If the download fails, HomeStock returns to Backups and data with an error. For larger households, use the manual procedures below. SQLite changes are transactional and file errors trigger photo rollback, but a power failure during replacement can interrupt the filesystem changes. Keep the original backup until you verify the result. Restart the production server if restored photos do not appear.
+
+### CSV files
+
+Download individual lists for spreadsheets. To add items, use **Download CSV template**, replace the example and save as UTF-8 with commas. Each row creates a new item and preferred product. Repeat imports create duplicates. Only `name` is required. Blank category defaults to Food and blank unit to `unit`. Use `unit`, `package`, `box`, `bottle`, `container`, `can`, `kg`, `g`, `l`, `ml`, `roll`, `pair` or `other`. Use decimal points, nonnegative quantities and prices, and YYYY-MM-DD dates. Positive current stock creates a batch with the supplied expiration and price and records a starting movement. New group and spot names are created automatically. The limit is 5 MiB and 1,000 data rows. Row 1 is the header. Correct any errors and resubmit the whole file. CSV lists cannot restore accounts, history or photos.
 
 ## Why you must not just copy `homestock.db`
 

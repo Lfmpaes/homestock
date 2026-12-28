@@ -6,6 +6,7 @@ export async function GET() {
   const { t } = await getTranslator();
   return new Response(csv, {
     headers: {
+      "Cache-Control": "no-store",
       "content-type": "text/csv; charset=utf-8",
       "content-disposition": `attachment; filename=${t.csv.filename}`
     }

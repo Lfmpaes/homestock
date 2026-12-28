@@ -2590,3 +2590,62 @@ summary:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* WP9: Backup, import, and export */
+.data-page, .data-page > section, .data-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.data-page > section, .data-form {
+  justify-items: start;
+}
+
+.data-form {
+  display: grid;
+  width: 100%;
+  gap: 0.75rem;
+}
+
+.data-form .field { width: 100%; }
+
+.data-links, .data-confirm {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+
+.data-links { flex-wrap: wrap; }
+.account-danger .data-links { margin-top: 0.75rem; }
+
+.data-picker {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.data-confirm input {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--primary);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+#restore { scroll-margin-top: 5rem; }
+
+.data-links .btn, .data-page .btn {
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+}
+
+.data-errors {
+  max-height: 18rem;
+  overflow: auto;
+  padding-inline-start: 1.25rem;
+  overflow-wrap: anywhere;
+}

@@ -60,12 +60,10 @@ export default async function SettingsPage({
             <h2 className="settings-section-title">{t.settings.spotsTitle}</h2>
             <span className="settings-link-arrow" aria-hidden="true" />
           </Link>
-          <div className="settings-action-row">
-            <h2 className="settings-section-title">{t.settings.dataExport}</h2>
-            <a className="btn secondary" href="/api/export/inventory">
-              {t.settings.downloadList}
-            </a>
-          </div>
+          <Link className="settings-link-card" href="/settings/data">
+            <h2 className="settings-section-title">{t.data.title}</h2>
+            <span className="settings-link-arrow" aria-hidden="true" />
+          </Link>
         </div>
 
         {/* Phones have no sidebar, which holds this button on wider screens. */}

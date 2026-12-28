@@ -16,6 +16,7 @@ export async function GET(request: Request) {
   if (searchParams.get("format") === "csv") {
     return new Response(toCsv(shoppingListCsvRows(rows, t.shopping.csvHeader, text)), {
       headers: {
+        "Cache-Control": "no-store",
         "content-type": "text/csv; charset=utf-8",
         "content-disposition": `attachment; filename=${t.shopping.csvFilename}`
       }
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   const body = shoppingListText(rows, view, { title: t.shopping.title, otherLabel: t.shopping.otherGroup, translate: text });
   return new Response(body, {
     headers: {
+      "Cache-Control": "no-store",
       "content-type": "text/plain; charset=utf-8",
       "content-disposition": `attachment; filename=${t.shopping.textFilename}`
     }

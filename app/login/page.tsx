@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export default async function LoginPage({
   searchParams
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
   await redirectIfAuthenticated();
   const params = await searchParams;
@@ -19,6 +19,7 @@ export default async function LoginPage({
     <main className="auth-page">
       <form action={loginAction} className="auth-card form-grid">
         <h1 className="title">{t.auth.loginTitle}</h1>
+        {params.notice === "restored" ? <p role="status" className="notice">{t.data.restored}</p> : null}
         {error ? <p className="error" role="alert">{error}</p> : null}
         <label className="field">
           <span className="label">{t.auth.username}</span>

@@ -105,6 +105,16 @@ Guides: `verification.md`, `docs/security.md`.
 - [x] Test that uploads strip EXIF/GPS metadata.
 - [x] Tests: setup, login, logout, protected routes, password change, and lockout.
 
+### WP9 — Backup, import, and export (FR-17)
+
+Guides: `domain.md`, `docs/security.md`.
+
+- [x] Download a full backup (consistent SQLite snapshot plus `public/uploads`) as one ZIP archive (`GET /api/backup`, `fflate@0.8.4`).
+- [x] Restore from a backup with current-password confirmation, login throttling, strict ZIP32/zip-bomb/path-traversal checks, schema version checks, migrations applied, live-safe transactional table copy, and private-directory image staging/rollback.
+- [x] Export inventory, variants, batches, movements (with `user_id`, `operation_id`, `reverses_movement_id`), `inventory_events`, and shopping list as CSV using `toCsv` from `lib/csv.ts` (`Cache-Control: no-store`).
+- [x] Import items from CSV with a downloadable template (`/api/export/import-template`), per-row validation errors, all-or-nothing transaction, 3-decimal quantity checks, and initial stock written as `initial_stock` movements.
+- [x] UI on `/settings/data`, backup link at the account-deletion hook in `app/settings/account/page.tsx`, restore notice on `/login`, updated `docs/backup-restore.md`, and tests (`tests/backup.test.ts`, `tests/csv-import-export.test.ts`).
+
 ### WP11 — Minimal PWA (FR-18 subset)
 
 Guides: `ui.md`, `branding.md`.

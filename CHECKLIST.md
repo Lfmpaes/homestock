@@ -161,7 +161,7 @@ This checklist reflects the current repository implementation, not only the broa
 - [x] Barcode is a manual text field on each variant and is searchable on the inventory page (scanning is post-v1.0).
 - [x] Item type, category, location, and product variant archive/restore workflows are available (variants can be archived only when out of stock, and an item keeps one active variant).
 - [x] Search, filtering, and sorting exist for inventory (name, brand, barcode, notes, group, subgroup, spot, status, expiration, missing photo, archived) and history (item, group, change type, date range, pagination), plus category filter/grouping on the shopping list.
-- [~] Settings page exists with appearance, language, account and security management, and inventory export access, but it does not yet include household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
+- [~] Settings page exists with appearance, language, account and security management, household groups/spots, and backup/import/export (`/settings/data`), but still needs household preferences (currency, time zone, expiration window, correction reasons) and in-app notifications (WP10).
 - [x] Responsive layout is implemented, and the minimal PWA (installability and offline reading) is in place. The offline write queue is intentionally out of scope for v1.0.
 
 ## Still Needed
@@ -170,7 +170,7 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [x] Password change flow (requires the current password and signs out other devices).
 - [x] Account deletion flow (current password plus typed username; erases all data and returns to first-run setup).
-- [~] Export-before-deletion workflow: the CSV export is offered; the full backup download arrives with WP9.
+- [x] Export-before-deletion workflow: both the full ZIP backup and CSV export are offered before account deletion.
 - [x] Session management UI for viewing/revoking active sessions, with a sign-out-other-devices action.
 - [x] Lockout for repeated failed login attempts, stored in SQLite (per username and per client).
 - [x] CSRF/XSS/redirect review of server actions and routes (`docs/security.md`).
@@ -252,13 +252,13 @@ This checklist reflects the current repository implementation, not only the broa
 
 ### Import and Export
 
-- [ ] CSV import.
-- [ ] Richer CSV export options.
-- [ ] Export product variants.
-- [ ] Export batches.
-- [ ] Export movement history.
-- [x] Export shopping list (text and CSV; the full-data CSV set arrives with WP9).
-- [ ] Full local backup/restore workflow.
+- [x] CSV import (with downloadable template, per-row validation errors, and attributed initial-stock movements).
+- [x] Richer CSV export options.
+- [x] Export product variants.
+- [x] Export batches.
+- [x] Export movement history (including operations, reversals, users, and audit events).
+- [x] Export shopping list (text and CSV).
+- [x] Full local backup/restore workflow (ZIP archive with SQLite snapshot + uploads, password-confirmed restore with schema migrations).
 
 ### Automation and PWA
 
@@ -275,7 +275,7 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [x] Versioned database migrations with upgrade tests. (WP1: `lib/migrations.ts`, `tests/migrations.test.ts`.)
 - [x] Docker/compose deployment and production deployment guide. (`Dockerfile`, `compose.yaml`, `docs/deployment.md`.)
-- [~] Backup/restore operator documentation. (`docs/backup-restore.md` covers manual backups; the in-app flow section waits for WP9.)
+- [x] Backup/restore operator documentation (`docs/backup-restore.md` covers both the in-app backup/restore flow and manual SQLite/uploads procedures).
 - [ ] Changelog, versioning policy, and `1.0.0` release.
 
 - [x] Automated tests for first-user setup, login, logout, protected routes, password change, lockout, session revocation, and account deletion.

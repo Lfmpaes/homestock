@@ -452,9 +452,7 @@ const en = {
     language: "Language",
     languageApply: "Apply",
     groupsTitle: "Household groups",
-    spotsTitle: "Storage spots",
-    dataExport: "Data export",
-    downloadList: "Download list"
+    spotsTitle: "Storage spots"
   },
   groups: {
     addTitle: "Add groups",
@@ -479,6 +477,43 @@ const en = {
     currentTitle: "Current spots",
     spot: "Spot",
     putAway: "Put away"
+  },
+  data: {
+    title: "Backups and data",
+    full: "Full backup",
+    backup: "Download backup",
+    backupError: "Could not create the backup. For large photo libraries, use the manual steps in the backup guide.",
+    csvSize: "Choose a CSV file up to 5 MB.",
+    zipSize: "Choose a ZIP file up to 50 MB.",
+    importing: "Importing…",
+    restoring: "Restoring…",
+    private: "Keep the ZIP private. It includes photos, account details and signed-in sessions.",
+    exports: "Download CSV files",
+    links: { inventory: "Items", variants: "Brands & sizes", batches: "What you have", movements: "Stock changes", events: "Other changes", "shopping-list": "Shopping list" },
+    restore: "Restore backup",
+    warning: "This replaces all items, photos, accounts and sessions. Use a trusted HomeStock ZIP up to 50 MB. You may need the password from the backup.",
+    confirm: "Replace all household data",
+    invalid: "Could not restore this backup. Check the ZIP file and available storage.",
+    newer: "Update HomeStock before restoring this newer backup.",
+    restored: "Backup restored.",
+    add: "Import items",
+    instructions: "Keep the template headers and replace the example. Each row adds a new item, even if the name already exists. Limit 1,000 rows and 5 MB.",
+    template: "Download CSV template",
+    choose: "Choose file",
+    oneImported: "1 item added.",
+    imported: "{n} items added.",
+    failed: "No items added. Fix these rows and choose the file again.",
+    row: "Row",
+    issues: {
+      format: "Check the UTF-8 CSV format and column names.",
+      limit: "Choose a nonempty CSV up to 5 MB and 1,000 rows.",
+      required: "Enter a name.",
+      precision: "Use up to three decimal places.",
+      number: "Use zero or a positive number with a decimal point.",
+      unit: "Use a tracking unit such as unit, kg or bottle.",
+      date: "Use a valid date in YYYY-MM-DD format.",
+      archived: "Restore this group or spot first."
+    }
   },
   account: {
     title: "Account & security",
@@ -523,7 +558,7 @@ const en = {
     deleteWarningTitle: "This cannot be undone",
     deleteWarning:
       "Your account, items, purchases, history, shopping list, and photos will be permanently erased, and HomeStock will go back to its first-time setup.",
-    exportFirst: "Want to keep a copy? Download your items first.",
+    exportFirst: "Save a full backup or just your item list before deleting.",
     downloadList: "Download list",
     deleteOpen: "Delete my account",
     deleteConfirmLabel: (username: string) => `Type ${username} to confirm`,
@@ -976,9 +1011,7 @@ const ptBR: Dictionary = {
     language: "Idioma",
     languageApply: "Aplicar",
     groupsTitle: "Grupos da casa",
-    spotsTitle: "Locais de armazenamento",
-    dataExport: "Exportar dados",
-    downloadList: "Baixar lista"
+    spotsTitle: "Locais de armazenamento"
   },
   groups: {
     addTitle: "Adicionar grupos",
@@ -1003,6 +1036,43 @@ const ptBR: Dictionary = {
     currentTitle: "Locais atuais",
     spot: "Local",
     putAway: "Guardados"
+  },
+  data: {
+    title: "Backups e dados",
+    full: "Backup completo",
+    backup: "Baixar backup",
+    backupError: "Não foi possível criar o backup. Para muitas fotos, siga as etapas manuais do guia de backup.",
+    csvSize: "Escolha um CSV de até 5 MB.",
+    zipSize: "Escolha um ZIP de até 50 MB.",
+    importing: "Importando…",
+    restoring: "Restaurando…",
+    private: "Guarde o ZIP em segurança. Ele inclui fotos, dados da conta e sessões abertas.",
+    exports: "Baixar arquivos CSV",
+    links: { inventory: "Itens", variants: "Marcas e tamanhos", batches: "O que você tem", movements: "Alterações no estoque", events: "Outras alterações", "shopping-list": "Lista de compras" },
+    restore: "Restaurar backup",
+    warning: "Todos os itens, fotos, contas e sessões serão substituídos. Use um ZIP confiável do HomeStock de até 50 MB. Você pode precisar da senha do backup.",
+    confirm: "Substituir todos os dados da casa",
+    invalid: "Não foi possível restaurar o backup. Confira o ZIP e o espaço disponível.",
+    newer: "Atualize o HomeStock antes de restaurar este backup mais recente.",
+    restored: "Backup restaurado.",
+    add: "Importar itens",
+    instructions: "Mantenha os cabeçalhos do modelo e substitua o exemplo. Cada linha cria um item, mesmo que o nome já exista. Limite de 1.000 linhas e 5 MB.",
+    template: "Baixar modelo CSV",
+    choose: "Escolher arquivo",
+    oneImported: "1 item adicionado.",
+    imported: "{n} itens adicionados.",
+    failed: "Nenhum item adicionado. Corrija estas linhas e escolha o arquivo novamente.",
+    row: "Linha",
+    issues: {
+      format: "Confira o formato CSV em UTF-8 e os nomes das colunas.",
+      limit: "Escolha um CSV com dados, até 5 MB e 1.000 linhas.",
+      required: "Informe o nome.",
+      precision: "Use até três casas decimais.",
+      number: "Use zero ou um número positivo com ponto decimal.",
+      unit: "Use uma unidade como unit, kg ou bottle.",
+      date: "Use uma data válida no formato AAAA-MM-DD.",
+      archived: "Restaure o grupo ou local primeiro."
+    }
   },
   account: {
     title: "Conta e segurança",
@@ -1047,7 +1117,7 @@ const ptBR: Dictionary = {
     deleteWarningTitle: "Isso não pode ser desfeito",
     deleteWarning:
       "Sua conta, itens, compras, histórico, lista de compras e fotos serão apagados para sempre, e o HomeStock voltará à configuração inicial.",
-    exportFirst: "Quer guardar uma cópia? Baixe seus itens antes.",
+    exportFirst: "Baixe um backup completo ou apenas a lista de itens antes de excluir.",
     downloadList: "Baixar lista",
     deleteOpen: "Excluir minha conta",
     deleteConfirmLabel: (username: string) => `Digite ${username} para confirmar`,
@@ -1078,6 +1148,7 @@ const ptBR: Dictionary = {
     "Bathroom cleaning products": "Produtos de limpeza do banheiro",
 
     // Stored movement reasons.
+    "CSV import": "Importação de CSV",
     "Starting amount": "Quantidade inicial",
     "Added by hand": "Adicionado manualmente",
     "Used at home": "Usado em casa",
