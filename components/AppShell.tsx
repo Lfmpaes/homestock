@@ -77,26 +77,28 @@ export async function AppShell({ active, children }: AppShellProps) {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <Link className="brand" href="/dashboard">
+        <Link aria-label="HomeStock" className="brand" href="/dashboard">
           <span className="brand-mark">
             <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
-          <span>
-            <span style={{ display: "block", fontSize: "1.15rem" }}>HomeStock</span>
-            <span className="eyebrow">{t.nav.homeSupplies}</span>
-          </span>
+          <span className="brand-name">HomeStock</span>
         </Link>
 
         <nav className="nav-list">
           {navItems.map((item) => (
-            <Link className={`nav-link ${active === item.key ? "active" : ""}`} href={item.href} key={item.key}>
+            <Link
+              aria-current={active === item.key ? "page" : undefined}
+              className={`nav-link${active === item.key ? " active" : ""}`}
+              href={item.href}
+              key={item.key}
+            >
               <item.Icon className="nav-icon" aria-hidden="true" />
               {t.nav[item.labelKey]}
             </Link>
           ))}
         </nav>
 
-        <div style={{ marginTop: "auto", display: "grid", gap: "0.75rem" }}>
+        <div className="sidebar-footer">
           <SignOutForm label={t.nav.signOut} />
         </div>
       </aside>
@@ -106,9 +108,7 @@ export async function AppShell({ active, children }: AppShellProps) {
           <span className="brand-mark">
             <img className="brand-icon" src="/homestock-icon.svg" alt="" aria-hidden="true" />
           </span>
-          <span className="mobile-topbar-title">
-            <span>HomeStock</span>
-          </span>
+          <span>HomeStock</span>
         </div>
       </header>
 
@@ -119,7 +119,12 @@ export async function AppShell({ active, children }: AppShellProps) {
 
       <nav className="bottom-nav">
         {navItems.map((item) => (
-          <Link className={active === item.key ? "active" : ""} href={item.href} key={item.key}>
+          <Link
+            aria-current={active === item.key ? "page" : undefined}
+            className={active === item.key ? "active" : undefined}
+            href={item.href}
+            key={item.key}
+          >
             <item.Icon className="nav-icon" aria-hidden="true" />
             {t.nav[item.labelKey]}
           </Link>

@@ -5,12 +5,15 @@ import type { InventoryItem } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "./ExpirationStatus";
 
+// The title link stretches over the whole card (see `.item-title a::after`). The stepper sits above it as a
+// sibling, so forms and buttons are never nested inside the link.
 export async function InventoryCard({ item }: { item: InventoryItem }) {
   const { t, text, unitShort } = await getTranslator();
-  const progress = item.targetQuantity ? Math.min((item.currentQuantity / item.targetQuantity) * 100, 100) : 100;
-  const accent = item.categoryKey === "food" ? "var(--food)" : item.categoryKey === "cleaning" ? "var(--cleaning)" : "var(--primary)";
+  const progress = item.targetQuantity ? Math.min((item.currentQuantity / item.targetQuantity) * 100, 100) : null;
   const expirationState = item.expiration.state;
   const showExpiration = !item.isArchived && hasExpirationAlert(expirationState);
+  // Adequate and below-target stock read from the amounts below; only urgent states get a chip.
+  const showStatus = item.isArchived || item.status === "low" || item.status === "out_of_stock";
   const soonRelative =
     showExpiration && expirationState === "expiring_soon" && item.expiration.daysUntilExpiration !== null
       ? expirationRelativeText(item.expiration.daysUntilExpiration, t.expiration)
@@ -19,48 +22,39 @@ export async function InventoryCard({ item }: { item: InventoryItem }) {
   return (
     <article className="card card-pad item-card">
       <div className="item-head">
-        {item.imagePath ? (
-          <Image alt="" className="item-image" height={64} src={item.imagePath} width={64} />
-        ) : (
-          <div className="item-image placeholder-image" style={{ color: accent }}>
-            {item.categoryKey === "cleaning" ? "✦" : "◌"}
-          </div>
-        )}
-        <div className="item-head-chips">
-          <span className={item.isArchived ? "chip not_configured" : `chip ${item.status}`}>
-            {item.isArchived ? t.common.archived : t.status[item.status]}
+        {item.imagePath ? <Image alt="" className="item-image" height={48} src={item.imagePath} width={48} /> : null}
+        <div className="item-heading">
+          <h3 className="item-title">
+            <Link href={`/inventory/${item.id}`}>{item.name}</Link>
+          </h3>
+          <span className="eyebrow">
+            {text(item.categoryName)}
+            {item.locationName ? ` • ${text(item.locationName)}` : ""}
           </span>
+          {soonRelative ? <p className="expiration-relative">{soonRelative}</p> : null}
+        </div>
+        <span className="settings-link-arrow" aria-hidden="true" />
+      </div>
+
+      {showStatus || showExpiration ? (
+        <div className="item-head-chips">
+          {showStatus ? (
+            <span className={item.isArchived ? "chip not_configured" : `chip ${item.status}`}>
+              {item.isArchived ? t.common.archived : t.status[item.status]}
+            </span>
+          ) : null}
           {showExpiration ? <ExpirationChip state={expirationState} /> : null}
         </div>
-      </div>
-
-      <div>
-        <span className="eyebrow">
-          {text(item.categoryName)}
-          {item.locationName ? ` • ${text(item.locationName)}` : ""}
-        </span>
-        <h3 className="item-title">
-          <Link href={`/inventory/${item.id}`}>{item.name}</Link>
-        </h3>
-        {soonRelative ? <p className="expiration-relative">{soonRelative}</p> : null}
-        <div className="item-stock-row">
-          <span className="muted">{t.inventory.currentStock}</span>
-          <strong>
-            {item.currentQuantity} / {item.targetQuantity ?? t.inventory.notSet} {unitShort(item.unit)}
-          </strong>
-        </div>
-        <div className="progress">
-          <div
-            className="progress-fill"
-            style={{
-              width: `${progress}%`,
-              background: item.status === "out_of_stock" ? "var(--danger)" : item.status === "low" ? "var(--warning)" : accent
-            }}
-          />
-        </div>
-      </div>
+      ) : null}
 
       <div className="item-actions">
+        <div className="item-stock">
+          <strong>
+            {item.currentQuantity}
+            {item.targetQuantity === null ? "" : ` / ${item.targetQuantity}`} {unitShort(item.unit)}
+          </strong>
+          {!item.isArchived && item.suggestedQuantity > 0 ? <span className="muted">{t.common.buy(item.suggestedQuantity)}</span> : null}
+        </div>
         {item.isArchived ? null : (
           <div className="stepper">
             <form action={adjustItemAction}>
@@ -70,7 +64,6 @@ export async function InventoryCard({ item }: { item: InventoryItem }) {
                 −
               </button>
             </form>
-            <span>{item.currentQuantity}</span>
             <form action={adjustItemAction}>
               <input name="itemTypeId" type="hidden" value={item.id} />
               <input name="delta" type="hidden" value="1" />
@@ -80,15 +73,19 @@ export async function InventoryCard({ item }: { item: InventoryItem }) {
             </form>
           </div>
         )}
-        <div className="toolbar item-card-links">
-          {!item.isArchived && item.suggestedQuantity > 0 ? (
-            <span className="chip below_target">{t.common.buy(item.suggestedQuantity)}</span>
-          ) : null}
-          <Link className="btn secondary item-details-link" href={`/inventory/${item.id}`}>
-            {t.inventory.details}
-          </Link>
-        </div>
       </div>
+
+      {progress === null ? null : (
+        <div className="progress">
+          <div
+            className="progress-fill"
+            style={{
+              width: `${progress}%`,
+              background: item.status === "out_of_stock" ? "var(--danger)" : item.status === "low" ? "var(--warning)" : undefined
+            }}
+          />
+        </div>
+      )}
     </article>
   );
 }

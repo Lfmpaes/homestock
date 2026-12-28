@@ -8,7 +8,6 @@ type IconProps = SVGProps<SVGSVGElement>;
 
 type ThemeSettingsLabels = {
   title: string;
-  subtitle: string;
   groupLabel: string;
   options: Record<ThemePreference, string>;
 };
@@ -120,10 +119,7 @@ export function ThemeSettings({ labels }: { labels: ThemeSettingsLabels }) {
 
   return (
     <div className="theme-settings-row">
-      <div>
-        <h2 className="settings-section-title">{labels.title}</h2>
-        <p className="subtitle">{labels.subtitle}</p>
-      </div>
+      <h2 className="settings-section-title">{labels.title}</h2>
       <div className="segmented-control theme-segment" role="radiogroup" aria-label={labels.groupLabel}>
         {preferences.map((value) => {
           const Icon = icons[value];

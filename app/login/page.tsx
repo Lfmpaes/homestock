@@ -18,11 +18,7 @@ export default async function LoginPage({
   return (
     <main className="auth-page">
       <form action={loginAction} className="auth-card form-grid">
-        <div>
-          <span className="eyebrow">{t.auth.loginEyebrow}</span>
-          <h1 className="title">{t.auth.loginTitle}</h1>
-          <p className="subtitle">{t.auth.loginSubtitle}</p>
-        </div>
+        <h1 className="title">{t.auth.loginTitle}</h1>
         {error ? <p className="error" role="alert">{error}</p> : null}
         <label className="field">
           <span className="label">{t.auth.username}</span>

@@ -18,6 +18,8 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const SHORT_LIST_ROWS = 5;
+
 function listHref(path: string, query: string) {
   return query ? `${path}?${query}` : path;
 }
@@ -39,20 +41,38 @@ export default async function ShoppingListPage({
   const rows = filterShoppingRows(list.open, view.category);
   const groups = view.grouped ? groupShoppingRows(rows, t.shopping.otherGroup, text) : [{ key: "all", label: "", rows }];
   const { categories, hasOther } = shoppingCategoryOptions(list.open);
-  const filtering = categories.length + (hasOther ? 1 : 0) > 1 || view.category !== null;
+  // A short list is quicker to read than to filter, so the controls only appear once they help or are in use.
+  const isLong = list.open.length > SHORT_LIST_ROWS;
+  const hasSeveralGroups = categories.length + (hasOther ? 1 : 0) > 1;
+  const filtering = (isLong && hasSeveralGroups) || view.category !== null;
+  const canGroup = (isLong && hasSeveralGroups) || view.grouped;
 
   const purchaseItems = new Map(getPurchaseItemOptions().map((item) => [item.id, item]));
   const locations = getLocations();
   const savedItems = getInventoryItems().map((item) => ({ id: item.id, name: item.name }));
   const copyText = shoppingListText(rows, view, { title: t.shopping.title, otherLabel: t.shopping.otherGroup, translate: text });
-  const itemCountLabel = t.shopping.itemCount(rows.length);
 
   return (
     <AppShell active="shopping-list" title={t.shopping.title}>
-      <section className="page-header">
+      <section className="page-header dashboard-header">
         <div>
           <h1 className="title">{t.shopping.title}</h1>
-          <p className="subtitle">{itemCountLabel}</p>
+          {list.open.length ? <p className="subtitle">{t.shopping.itemCount(rows.length)}</p> : null}
+        </div>
+        <div className="toolbar header-actions">
+          {canGroup ? (
+            <Link
+              aria-label={view.grouped ? t.shopping.oneList : t.shopping.groupByGroup}
+              className="btn secondary shopping-group-toggle mobile-icon-button"
+              href={listHref("/shopping-list", shoppingViewQuery(view, { grouped: !view.grouped }))}
+            >
+              {view.grouped ? <ListIcon /> : <GroupIcon />}
+              <span>{view.grouped ? t.shopping.oneList : t.shopping.groupByGroup}</span>
+            </Link>
+          ) : null}
+          <a className="btn icon-responsive add-shortcut" href="#add-to-list" aria-label={t.shoppingForm.title}>
+            <PlusIcon />
+          </a>
         </div>
       </section>
 
@@ -88,13 +108,6 @@ export default async function ShoppingListPage({
                   {t.shopping.otherGroup}
                 </Link>
               ) : null}
-              <Link
-                aria-pressed={view.grouped}
-                className={`shopping-filter shopping-group-toggle${view.grouped ? " active" : ""}`}
-                href={listHref("/shopping-list", shoppingViewQuery(view, { grouped: !view.grouped }))}
-              >
-                {view.grouped ? t.shopping.oneList : t.shopping.groupByGroup}
-              </Link>
             </nav>
           ) : null}
 
@@ -124,28 +137,87 @@ export default async function ShoppingListPage({
           <BoughtSection bought={list.bought} view={query} />
         </div>
 
-        <div className="grid">
+        <div className="grid shopping-aside" id="add-to-list">
           <ManualShoppingForm view={query} />
-          <div className="card card-pad form-grid">
-            <h2 style={{ margin: 0 }}>{t.shopping.shareTitle}</h2>
-            <label className="field">
-              <span className="label">{t.shopping.copyAsText}</span>
-              <textarea className="textarea" readOnly rows={8} value={copyText} />
-            </label>
-            <div className="toolbar">
-              <a className="btn secondary" href={listHref("/api/export/shopping-list", new URLSearchParams(`format=txt&${query}`).toString())}>
-                {t.shopping.downloadText}
-              </a>
-              <a className="btn secondary" href={listHref("/api/export/shopping-list", new URLSearchParams(`format=csv&${query}`).toString())}>
-                {t.shopping.downloadCsv}
-              </a>
-              <Link className="btn secondary" href={listHref("/shopping-list/print", query)}>
-                {t.shopping.printView}
-              </Link>
+          <details className="card card-pad shopping-section">
+            <summary>{t.shopping.shareTitle}</summary>
+            <div className="form-grid">
+              <div className="toolbar">
+                <a className="btn secondary" href={listHref("/api/export/shopping-list", new URLSearchParams(`format=txt&${query}`).toString())}>
+                  {t.shopping.downloadText}
+                </a>
+                <a className="btn secondary" href={listHref("/api/export/shopping-list", new URLSearchParams(`format=csv&${query}`).toString())}>
+                  {t.shopping.downloadCsv}
+                </a>
+                <Link className="btn secondary" href={listHref("/shopping-list/print", query)}>
+                  {t.shopping.printView}
+                </Link>
+              </div>
+              <label className="field">
+                <span className="label">{t.shopping.copyAsText}</span>
+                <textarea className="textarea" readOnly rows={8} value={copyText} />
+              </label>
             </div>
-          </div>
+          </details>
         </div>
       </section>
     </AppShell>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="action-icon"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
+      <path d="M12 5v14" />
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+function GroupIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="action-icon"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.9"
+      viewBox="0 0 24 24"
+    >
+      <path d="M4.5 5h9" />
+      <path d="M8.5 9.5h11" />
+      <path d="M4.5 14.5h9" />
+      <path d="M8.5 19h11" />
+    </svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="action-icon"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.9"
+      viewBox="0 0 24 24"
+    >
+      <path d="M4.5 6.5h15" />
+      <path d="M4.5 12h15" />
+      <path d="M4.5 17.5h15" />
+    </svg>
   );
 }

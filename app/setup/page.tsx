@@ -21,11 +21,7 @@ export default async function SetupPage({
   return (
     <main className="auth-page">
       <form action={setupAction} className="auth-card form-grid">
-        <div>
-          <span className="eyebrow">{t.auth.setupEyebrow}</span>
-          <h1 className="title">{t.auth.setupTitle}</h1>
-          <p className="subtitle">{t.auth.setupSubtitle}</p>
-        </div>
+        <h1 className="title">{t.auth.setupTitle}</h1>
         {error ? <p className="error" role="alert">{error}</p> : null}
         <label className="field">
           <span className="label">{t.auth.username}</span>
@@ -38,6 +34,7 @@ export default async function SetupPage({
         <label className="field">
           <span className="label">{t.auth.password}</span>
           <input autoComplete="new-password" className="input" minLength={8} name="password" required type="password" />
+          <span className="field-hint">{t.account.newPasswordHint}</span>
         </label>
         <button className="btn" type="submit">
           {t.auth.createAccount}

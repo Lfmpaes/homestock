@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
   const movements = getMovements(5);
   const expirationContext = getExpirationContext();
-  const { t, movementLabel } = await getTranslator();
+  const { locale, t, movementLabel } = await getTranslator();
 
   return (
     <AppShell active="dashboard" title={t.dashboard.title}>
@@ -29,30 +29,32 @@ export default async function DashboardPage() {
             <PlusIcon className="action-icon" aria-hidden="true" />
             <span>{t.common.addItem}</span>
           </Link>
-          <Link className="btn secondary icon-responsive" href="/shopping-list" aria-label={t.dashboard.shoppingList}>
-            <ShoppingListIcon className="action-icon" aria-hidden="true" />
-            <span>{t.dashboard.shoppingList}</span>
+          <Link className="btn secondary icon-responsive" href="/inventory/add?mode=purchase" aria-label={t.common.addPurchase}>
+            <PurchaseIcon className="action-icon" aria-hidden="true" />
+            <span>{t.common.addPurchase}</span>
           </Link>
         </div>
       </section>
 
-      <section className="grid summary-grid" style={{ marginBottom: "1.5rem" }}>
-        <Stat label={t.dashboard.statItems} value={stats.itemTypes} />
-        <Stat label={t.dashboard.statInStock} value={stats.totalUnits} />
-        <Stat label={t.dashboard.statRestockSoon} value={stats.belowTarget} />
-        <Stat label={t.dashboard.statOutOfStock} value={stats.outOfStock} />
+      <section className="card home-summary">
+        <dl className="stat-strip">
+          <Stat label={t.dashboard.statItems} value={stats.itemTypes.toLocaleString(locale)} />
+          <Stat label={t.dashboard.statInStock} value={stats.totalUnits.toLocaleString(locale)} />
+          <Stat label={t.dashboard.statLow} value={stats.belowTarget.toLocaleString(locale)} />
+          <Stat label={t.dashboard.statOutOfStock} value={stats.outOfStock.toLocaleString(locale)} />
+        </dl>
+        <Link className="home-list-link" href="/shopping-list">
+          <strong>{t.dashboard.shoppingList}</strong>
+          <span className="muted">{t.shopping.itemCount(stats.shoppingItems)}</span>
+          <span className="settings-link-arrow" aria-hidden="true" />
+        </Link>
       </section>
 
       <UseSoonSection context={expirationContext} />
 
       <section className="grid two-col">
-        <div>
-          <div className="page-header" style={{ marginBottom: "1rem" }}>
-            <div>
-              <h2 style={{ margin: 0 }}>{t.dashboard.restockSoon}</h2>
-              <p className="subtitle">{t.dashboard.restockSoonSubtitle}</p>
-            </div>
-          </div>
+        <div className="home-section">
+          <h2 className="section-title">{t.dashboard.restockSoon}</h2>
           {attention.length ? (
             <div className="grid inventory-grid">
               {attention.map((item) => (
@@ -60,30 +62,30 @@ export default async function DashboardPage() {
               ))}
             </div>
           ) : (
-            <div className="card card-pad">{t.dashboard.noLowStock}</div>
+            <p className="subtitle">{t.dashboard.noLowStock}</p>
           )}
         </div>
 
-        <aside className="card card-pad">
-          <h2 style={{ marginTop: 0 }}>{t.dashboard.recentChanges}</h2>
-          <div className="list">
-            {movements.length ? (
-              movements.map((movement) => (
-                <div className="list-row" key={movement.id}>
+        <aside className="home-section">
+          <h2 className="section-title">{t.dashboard.recentChanges}</h2>
+          {movements.length ? (
+            <div className="change-list">
+              {movements.map((movement) => (
+                <div className="change-row" key={movement.id}>
                   <div>
                     <strong>{movement.itemName}</strong>
                     <div className="muted">{movementLabel(movement.movementType)}</div>
                   </div>
-                  <span className={movement.quantityDelta < 0 ? "chip out_of_stock" : "chip adequate"}>
+                  <span className="change-delta">
                     {movement.quantityDelta > 0 ? "+" : ""}
                     {movement.quantityDelta}
                   </span>
                 </div>
-              ))
-            ) : (
-              <p className="subtitle">{t.dashboard.noRecentChanges}</p>
-            )}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <p className="subtitle">{t.dashboard.noRecentChanges}</p>
+          )}
         </aside>
       </section>
     </AppShell>
@@ -101,22 +103,21 @@ function PlusIcon(props: IconProps) {
   );
 }
 
-function ShoppingListIcon(props: IconProps) {
+function PurchaseIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M8.5 4.8h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2Z" />
-      <path d="M9.4 8.7h5.2" />
-      <path d="M9.4 12.4h5.2" />
-      <path d="m9.3 16.3 1.3 1.2 3-3.1" />
+      <path d="M5.2 8.5h13.6l-1.2 10.1a1.6 1.6 0 0 1-1.6 1.4H8a1.6 1.6 0 0 1-1.6-1.4L5.2 8.5Z" />
+      <path d="M8.8 8.5a3.2 3.2 0 0 1 6.4 0" />
+      <path d="M9.2 12.7h5.6" />
     </svg>
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <article className="card card-pad stat">
-      <span className="eyebrow">{label}</span>
-      <span className="stat-value">{value}</span>
-    </article>
+    <div className="stat">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
   );
 }

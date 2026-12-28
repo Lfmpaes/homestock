@@ -10,7 +10,7 @@ import {
 } from "@/lib/actions";
 import type { PurchaseItemOption } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
-import { BOUGHT_WINDOW_DAYS, type BoughtRow, type HiddenSuggestion, type ShoppingRow } from "@/lib/shopping";
+import { type BoughtRow, type HiddenSuggestion, type ShoppingRow } from "@/lib/shopping";
 import { PurchaseProductFields } from "./PurchaseProductFields";
 import { VariantFormFields } from "./VariantFormFields";
 
@@ -61,16 +61,12 @@ export async function ShoppingRowCard({
           {t.shopping.youHave(row.currentQuantity)}
           {row.targetQuantity !== null ? t.shopping.keep(row.targetQuantity) : ""}
         </div>
-      ) : (
-        <div className="muted">{t.shopping.addedByYou}</div>
-      )}
-      {row.preferredProduct ? <div className="muted">{t.shopping.usuallyBuy(row.preferredProduct)}</div> : null}
-      {isSuggestion ? (
-        <div className="eyebrow">
-          {row.isAdjusted && row.neededQuantity !== null ? t.shopping.amountChanged(row.neededQuantity) : t.shopping.reasonLow}
-        </div>
       ) : null}
-      {row.notes ? <div className="eyebrow">{row.notes}</div> : null}
+      {row.preferredProduct ? <div className="muted">{t.shopping.usuallyBuy(row.preferredProduct)}</div> : null}
+      {isSuggestion && row.isAdjusted && row.neededQuantity !== null ? (
+        <div className="muted">{t.shopping.amountChanged(row.neededQuantity)}</div>
+      ) : null}
+      {row.notes ? <div className="muted">{row.notes}</div> : null}
     </div>
   );
 
@@ -84,7 +80,18 @@ export async function ShoppingRowCard({
           <input name="expectedQuantity" type="hidden" value={row.requestedQuantity} />
           <div className="shopping-row-main">
             {info}
-            <span className="chip below_target">{t.common.buy(row.requestedQuantity)}</span>
+            <strong className="shopping-row-amount">{t.common.buy(row.requestedQuantity)}</strong>
+          </div>
+
+          <div className="shopping-row-actions">
+            <button className="btn shopping-primary-action" type="submit">
+              {t.shopping.bought}
+            </button>
+            {isSuggestion ? (
+              <button className="btn secondary" formAction={hideShoppingSuggestionAction} formNoValidate type="submit">
+                {t.shopping.hide}
+              </button>
+            ) : null}
           </div>
 
           <details className="shopping-details">
@@ -138,25 +145,18 @@ export async function ShoppingRowCard({
                 <span className="label">{t.common.notes}</span>
                 <input className="input" maxLength={500} name="notes" placeholder={t.common.optional} />
               </label>
+              {/* The main button is above these fields, so repeat it where the form ends. */}
+              <button className="btn" type="submit">
+                {t.shopping.bought}
+              </button>
             </div>
           </details>
-
-          <div className="shopping-row-actions">
-            <button className="btn shopping-primary-action" type="submit">
-              {t.shopping.bought}
-            </button>
-            {isSuggestion ? (
-              <button className="btn secondary" formAction={hideShoppingSuggestionAction} formNoValidate type="submit">
-                {t.shopping.hide}
-              </button>
-            ) : null}
-          </div>
         </form>
       ) : (
         <>
           <div className="shopping-row-main">
             {info}
-            <span className="chip below_target">{t.common.buy(row.requestedQuantity)}</span>
+            <strong className="shopping-row-amount">{t.common.buy(row.requestedQuantity)}</strong>
           </div>
           <form action={completeShoppingItemAction} className="shopping-row-actions">
             <ViewField view={view} />
@@ -235,7 +235,6 @@ export async function HiddenSuggestions({ hidden, view }: SharedProps & { hidden
       <summary>
         {t.shopping.hiddenTitle} ({hidden.length})
       </summary>
-      <p className="subtitle">{t.shopping.hiddenSubtitle(hidden.length)}</p>
       <div className="list">
         {hidden.map((suggestion) => (
           <form action={restoreShoppingSuggestionAction} className="shopping-compact-row" key={suggestion.itemTypeId}>
@@ -264,7 +263,6 @@ export async function BoughtSection({ bought, view }: SharedProps & { bought: Bo
       <summary>
         {t.shopping.boughtTitle} ({bought.length})
       </summary>
-      <p className="subtitle">{t.shopping.boughtSubtitle(BOUGHT_WINDOW_DAYS)}</p>
       <div className="list">
         {bought.map((entry) => (
           <form action={unmarkShoppingItemAction} className="shopping-compact-row" key={entry.id}>

@@ -14,8 +14,8 @@ export async function UseSoonSection({ context }: { context: ExpirationContext }
   return (
     <section className="card card-pad use-soon-section">
       <div>
-        <h2 style={{ margin: 0 }}>{t.expiration.sectionTitle}</h2>
-        <p className="subtitle">{t.expiration.sectionSubtitle(context.alertDays)}</p>
+        <h2 className="section-title">{t.expiration.sectionTitle}</h2>
+        {bothEmpty ? null : <p className="subtitle">{t.expiration.sectionSubtitle(context.alertDays)}</p>}
       </div>
 
       {bothEmpty ? (
@@ -26,7 +26,7 @@ export async function UseSoonSection({ context }: { context: ExpirationContext }
             <UseSoonGroup
               amount={(item) => {
                 const unit = unitShort(item.unit);
-                const expiredAmount = t.expiration.quantityExpired(`${item.expiredQuantity} ${unit}`);
+                const expiredAmount = `${item.expiredQuantity} ${unit}`;
                 // An item is listed once, under its most urgent state, so mention what else is about to expire.
                 return item.expiringSoonQuantity > 0
                   ? `${expiredAmount} · ${t.expiration.quantityExpiringSoon(`${item.expiringSoonQuantity} ${unit}`)}`
@@ -42,7 +42,7 @@ export async function UseSoonSection({ context }: { context: ExpirationContext }
           ) : null}
           {expiringSoon.length ? (
             <UseSoonGroup
-              amount={(item) => t.expiration.quantityExpiringSoon(`${item.expiringSoonQuantity} ${unitShort(item.unit)}`)}
+              amount={(item) => `${item.expiringSoonQuantity} ${unitShort(item.unit)}`}
               heading={t.expiration.expiringSoonGroup(expiringSoon.length)}
               items={expiringSoon}
               relative={(item) =>
@@ -76,7 +76,7 @@ function UseSoonGroup({
   return (
     <div className="use-soon-group">
       <h3>{heading}</h3>
-      <div className="list">
+      <div>
         {visible.map((item) => (
           <UseSoonRow amount={amount(item)} item={item} key={item.itemTypeId} relative={relative(item)} />
         ))}
@@ -84,7 +84,7 @@ function UseSoonGroup({
       {rest.length ? (
         <details className="use-soon-more">
           <summary>{showMore(rest.length)}</summary>
-          <div className="list">
+          <div>
             {rest.map((item) => (
               <UseSoonRow amount={amount(item)} item={item} key={item.itemTypeId} relative={relative(item)} />
             ))}
@@ -106,10 +106,11 @@ function UseSoonRow({
 }) {
   return (
     <Link className="use-soon-row" href={`/inventory/${item.itemTypeId}#stock`}>
-      <strong>{item.name}</strong>
-      <span className="muted">
-        {relative ? `${relative} · ${amount}` : amount}
+      <span>
+        <strong>{item.name}</strong>
+        <span className="muted">{relative ? `${relative} · ${amount}` : amount}</span>
       </span>
+      <span className="settings-link-arrow" aria-hidden="true" />
     </Link>
   );
 }
