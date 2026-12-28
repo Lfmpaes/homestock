@@ -18,10 +18,10 @@ export function FormRow({ short = false, children }: { short?: boolean; children
   return <div className={cn("grid items-end gap-x-3 gap-y-4", short ? "min-[360px]:grid-cols-2" : "sm:grid-cols-2")}>{children}</div>;
 }
 
-export function CheckboxField({ name, label, defaultChecked }: { name: string; label: string; defaultChecked?: boolean }) {
+export function CheckboxField({ name, label, defaultChecked, required }: { name: string; label: string; defaultChecked?: boolean; required?: boolean }) {
   return (
     <Label className="flex min-h-11 cursor-pointer items-center gap-2.5">
-      <Checkbox defaultChecked={defaultChecked} name={name} value="yes" />
+      <Checkbox defaultChecked={defaultChecked} name={name} required={required} value="yes" />
       <span>{label}</span>
     </Label>
   );

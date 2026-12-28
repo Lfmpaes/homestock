@@ -82,7 +82,7 @@ export default async function ShoppingListPage({
   ];
 
   return (
-    <AppShell active="shopping-list" legacyContent={false}>
+    <AppShell active="shopping-list">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <div className="min-w-0">

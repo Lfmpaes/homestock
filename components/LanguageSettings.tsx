@@ -1,5 +1,7 @@
 "use client";
 
+import { SegmentedControl, SegmentedOption, settingControlRowClass } from "@/components/SegmentedControl";
+import { Button } from "@/components/ui/button";
 import { setLocaleAction } from "@/lib/actions";
 import { localeNames, locales, type Locale } from "@/lib/i18n";
 
@@ -10,27 +12,24 @@ type LanguageSettingsLabels = {
 
 export function LanguageSettings({ locale, labels }: { locale: Locale; labels: LanguageSettingsLabels }) {
   return (
-    <form action={setLocaleAction} className="theme-settings-row">
-      <h2 className="settings-section-title">{labels.title}</h2>
-      <div className="segmented-control language-segment" role="radiogroup" aria-label={labels.title}>
+    <form action={setLocaleAction} className={settingControlRowClass}>
+      <h3 className="text-[15px] leading-snug">{labels.title}</h3>
+      <SegmentedControl label={labels.title}>
         {locales.map((value) => (
-          <label className="segment-option" key={value}>
-            <input
-              defaultChecked={locale === value}
-              lang={value}
-              name="locale"
-              onChange={(event) => event.currentTarget.form?.requestSubmit()}
-              type="radio"
-              value={value}
-            />
-            <span lang={value}>{localeNames[value]}</span>
-          </label>
+          <SegmentedOption
+            defaultChecked={locale === value}
+            key={value}
+            lang={value}
+            name="locale"
+            onChange={(event) => event.currentTarget.form?.requestSubmit()}
+            value={value}
+          >
+            {localeNames[value]}
+          </SegmentedOption>
         ))}
-      </div>
+      </SegmentedControl>
       <noscript>
-        <button className="btn secondary" type="submit">
-          {labels.apply}
-        </button>
+        <Button type="submit" variant="outline">{labels.apply}</Button>
       </noscript>
     </form>
   );

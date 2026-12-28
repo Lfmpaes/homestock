@@ -6,14 +6,15 @@ HomeStock preserves its existing light/dark Teal-Sage color palette while moving
 
 The previous `homestock-ui` skill was archived under `docs/archive/skills/homestock-ui` and must not be used. Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
 
-## Migration Notes (Waves 1–4)
+## Component Notes
 
-- When migrating a page from `app/legacy.css` to Tailwind + `components/ui/*`, pass `legacyContent={false}` to its `<AppShell>` and delete any selectors in `app/legacy.css` that are no longer used.
-- `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so Next 15's font loader always fetches valid font URLs.
+- Style with Tailwind utilities and `components/ui/*`. `app/globals.css` only holds the palette tokens, element defaults, and the offline, reduced-motion, and print rules; do not add component classes there.
+- `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so the font loader always fetches valid font URLs.
 - `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
 - Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonControls.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
 - Put forms in a sheet with `components/FormSheet.tsx` (optional tabs) and submit them with `components/SubmitButton.tsx`, which shows the pending state and closes the sheet once the action finishes. Build fields from `components/FormField.tsx` and photo inputs from `components/FileUploadField.tsx`.
-- Migrated pages use `mx-auto w-full max-w-7xl space-y-6` inside `<AppShell>`, and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
+- Pages use `mx-auto w-full space-y-6` inside `<AppShell>` with a `max-w-*` that fits the content (`max-w-7xl` for grids, `max-w-3xl` or less for forms and settings), and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
+- Use `components/SegmentedControl.tsx` for a small set of radio choices, `components/SectionCollapsible.tsx` for content that starts closed (`tone="danger"` for destructive forms), and `components/InventoryFilterSheet.tsx` for filter drawers (inventory and history).
 - The inventory grid/list choice is a per-device cookie (`lib/inventory-layout.ts`), so the server renders the right layout without a shift.
 
 ## Anti-Slop Guardrails (Hard Rules)

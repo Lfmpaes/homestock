@@ -1,8 +1,11 @@
+import { ChevronRight, Database, FolderTree, MapPin, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { LanguageSettings } from "@/components/LanguageSettings";
 import { SignOutForm } from "@/components/SignOutForm";
 import { ThemeSettings } from "@/components/ThemeSettings";
+import { VariantMessage } from "@/components/VariantMessage";
+import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { getTranslator } from "@/lib/locale";
 
@@ -24,28 +27,18 @@ export default async function SettingsPage({
 
   return (
     <AppShell active="settings">
-      <section className="page-header">
-        <div>
-          <h1 className="title">{t.settings.title}</h1>
-        </div>
-      </section>
+      <div className="mx-auto w-full max-w-3xl space-y-6">
+        <header className="flex min-h-11 items-center">
+          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.settings.title}</h1>
+        </header>
 
-      {params.error ? <p className="error" role="alert">{text(params.error)}</p> : null}
+        {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
 
-      <section className="settings-overview">
-        <div className="card settings-row-list">
-          <Link className="settings-link-card" href="/settings/account">
-            <div>
-              <h2 className="settings-section-title">{t.account.title}</h2>
-              <p className="subtitle">
-                {user.displayName} · {t.settings.usernameLine(user.username)}
-              </p>
-            </div>
-            <span className="settings-link-arrow" aria-hidden="true" />
-          </Link>
-        </div>
+        <SettingsGroup title={t.account.title}>
+          <SettingsLink detail={t.settings.usernameLine(user.username)} href="/settings/account" icon={User} label={user.displayName} />
+        </SettingsGroup>
 
-        <div className="card settings-row-list">
+        <SettingsGroup title={t.settings.deviceTitle}>
           <ThemeSettings
             labels={{
               title: t.settings.appearance,
@@ -54,32 +47,45 @@ export default async function SettingsPage({
             }}
           />
           <LanguageSettings labels={{ title: t.settings.language, apply: t.settings.languageApply }} locale={locale} />
-        </div>
+        </SettingsGroup>
 
-        <div className="card settings-row-list">
-          <Link className="settings-link-card" href="/settings/preferences">
-            <h2 className="settings-section-title">{t.preferences.title}</h2>
-            <span className="settings-link-arrow" aria-hidden="true" />
-          </Link>
-          <Link className="settings-link-card" href="/settings/categories">
-            <h2 className="settings-section-title">{t.settings.groupsTitle}</h2>
-            <span className="settings-link-arrow" aria-hidden="true" />
-          </Link>
-          <Link className="settings-link-card" href="/settings/locations">
-            <h2 className="settings-section-title">{t.settings.spotsTitle}</h2>
-            <span className="settings-link-arrow" aria-hidden="true" />
-          </Link>
-          <Link className="settings-link-card" href="/settings/data">
-            <h2 className="settings-section-title">{t.data.title}</h2>
-            <span className="settings-link-arrow" aria-hidden="true" />
-          </Link>
-        </div>
+        <SettingsGroup title={t.settings.householdTitle}>
+          <SettingsLink href="/settings/preferences" icon={SlidersHorizontal} label={t.preferences.title} />
+          <SettingsLink href="/settings/categories" icon={FolderTree} label={t.settings.groupsTitle} />
+          <SettingsLink href="/settings/locations" icon={MapPin} label={t.settings.spotsTitle} />
+          <SettingsLink href="/settings/data" icon={Database} label={t.data.title} />
+        </SettingsGroup>
 
         {/* Phones have no sidebar, which holds this button on wider screens. */}
-        <div className="settings-sign-out">
+        <div className="md:hidden">
           <SignOutForm label={t.nav.signOut} />
         </div>
-      </section>
+      </div>
     </AppShell>
+  );
+}
+
+function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-2.5">
+      <h2 className="text-base leading-snug">{title}</h2>
+      <Card className="gap-0 divide-y divide-border overflow-hidden py-0">{children}</Card>
+    </section>
+  );
+}
+
+function SettingsLink({ href, icon: Icon, label, detail }: { href: string; icon: LucideIcon; label: string; detail?: string }) {
+  return (
+    <Link
+      className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2"
+      href={href}
+    >
+      <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+      <span className="min-w-0 flex-1 wrap-anywhere">
+        <span className="block text-[15px] leading-snug font-semibold">{label}</span>
+        {detail ? <span className="block text-sm leading-5 text-muted-foreground">{detail}</span> : null}
+      </span>
+      <ChevronRight aria-hidden="true" className="size-4.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+    </Link>
   );
 }

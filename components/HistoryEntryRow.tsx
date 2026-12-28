@@ -84,7 +84,7 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
           {net ? (
             <span className="max-w-28 text-xs leading-5 text-muted-foreground">{t.history.totalUnchanged}</span>
           ) : (
-            <p className="m-0 tabular-nums">
+            <p className="tabular-nums">
               <span className={cn("block font-heading text-base leading-6 font-semibold", delta > 0 && "text-success")}>
                 {delta.toLocaleString(locale, { signDisplay: "always" })}
               </span>
@@ -131,23 +131,23 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
       subject={products}
     >
       {isTransfer && out && into ? (
-        <p className="m-0">{t.history.moveLine(Math.abs(out.quantityDelta), spot(out.locationName), spot(into.locationName))}</p>
+        <p>{t.history.moveLine(Math.abs(out.quantityDelta), spot(out.locationName), spot(into.locationName))}</p>
       ) : null}
-      {undoneType ? <p className="m-0">{t.history.undoes(movementLabel(undoesTransfer ? "transfer" : undoneType))}</p> : null}
-      {reasonText && !isTransfer ? <p className="m-0">{reasonText}</p> : null}
+      {undoneType ? <p>{t.history.undoes(movementLabel(undoesTransfer ? "transfer" : undoneType))}</p> : null}
+      {reasonText && !isTransfer ? <p>{reasonText}</p> : null}
     </HistoryRow>
   );
 }
 
 /**
  * Shared layout of both entry kinds: what happened on the left, amounts and Undo on the right.
- * History is not migrated yet, so margins and lists reset the element defaults of app/legacy.css.
+ * The surrounding list draws the dividers.
  */
 async function HistoryRow({ entry, label, showItem, subject, side, children }: {
   entry: HistoryEntry;
   label: string;
   showItem: boolean;
-  /** Brand or size the change is about. */
+  /** Brand or version the change is about. */
   subject: string | null | undefined;
   side?: React.ReactNode;
   children?: React.ReactNode;
@@ -160,7 +160,7 @@ async function HistoryRow({ entry, label, showItem, subject, side, children }: {
   ].filter(Boolean).join(" · ");
 
   return (
-    <article className="flex items-start justify-between gap-4 border-t border-border py-3 text-sm leading-5 first:border-t-0" id={entry.key}>
+    <article className="flex items-start justify-between gap-4 py-3 text-sm leading-5" id={entry.key}>
       <div className="min-w-0 flex-1 text-muted-foreground wrap-anywhere">
         {showItem ? (
           <Link
@@ -170,11 +170,11 @@ async function HistoryRow({ entry, label, showItem, subject, side, children }: {
             {entry.itemName}
           </Link>
         ) : (
-          <p className="m-0 font-semibold text-foreground">{label}</p>
+          <p className="font-semibold text-foreground">{label}</p>
         )}
-        {subject && subject !== entry.itemName ? <p className="m-0">{subject}</p> : null}
+        {subject && subject !== entry.itemName ? <p>{subject}</p> : null}
         {children}
-        <p className="m-0 text-xs leading-5 tabular-nums">{meta}</p>
+        <p className="text-xs leading-5 tabular-nums">{meta}</p>
       </div>
       {side ? <div className="flex shrink-0 flex-col items-end gap-1.5 text-right sm:flex-row sm:items-center sm:gap-4">{side}</div> : null}
     </article>
@@ -207,11 +207,11 @@ async function EventEntry({ entry, showItem }: { entry: HistoryEventEntry; showI
   return (
     <HistoryRow entry={entry} label={label} showItem={showItem} subject={subject}>
       {entry.details.changes?.length ? (
-        <ul className="m-0 list-none p-0 tabular-nums">
+        <ul className="tabular-nums">
           {entry.details.changes.map((item) => <li key={item.field}>{change(item.field, item.from, item.to)}</li>)}
         </ul>
       ) : null}
-      {entry.details.automatic ? <p className="m-0">{t.history.automatic}</p> : null}
+      {entry.details.automatic ? <p>{t.history.automatic}</p> : null}
     </HistoryRow>
   );
 }

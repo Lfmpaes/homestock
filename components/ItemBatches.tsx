@@ -323,7 +323,7 @@ export async function RecentChanges({ item, entries }: { item: InventoryItemDeta
           <CardDescription>{t.batches.recentSubtitle}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="-mt-3">
+          <div className="-mt-3 divide-y divide-border">
             {entries.map((entry) => (
               <HistoryEntryRow entry={entry} key={entry.key} returnItemId={item.isArchived ? undefined : item.id} showItem={false} />
             ))}

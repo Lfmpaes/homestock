@@ -36,7 +36,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <AppShell active="dashboard" legacyContent={false}>
+    <AppShell active="dashboard">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.dashboard.title}</h1>

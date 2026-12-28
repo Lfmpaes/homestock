@@ -43,7 +43,8 @@ const en = {
     saved: "Preferences saved.", invalid: "Check the currency, time zone and number of days (0–365)."
   },
   alerts: {
-    title: "Notifications", short: "Alerts", empty: "No alerts right now.", enabled: "Show alerts for this item",
+    title: "Notifications", short: "Alerts", empty: "No alerts right now.",
+    count: (count: number) => `${count} ${count === 1 ? "alert" : "alerts"}`, enabled: "Show alerts for this item",
     off: "Alerts off", on: "Alerts on"
   },
   meta: {
@@ -248,7 +249,7 @@ const en = {
     usuallyBuy: "Usually buy",
     nextExpiration: (date: string) => `Next expiration: ${date}`,
     quantityInStock: (quantity: number) => `${quantity} in stock`,
-    noProducts: "No active brands or sizes yet.",
+    noProducts: "No active brands or versions yet.",
     restoreTitle: "Restore item",
     restoreSubtitle: "Bring this item back to inventory without changing its stock or history.",
     detailsTitle: "Item details",
@@ -332,10 +333,10 @@ const en = {
       item_updated: "Item details changed",
       item_archived: "Item archived",
       item_restored: "Item restored",
-      variant_created: "Brand or size added",
-      variant_updated: "Brand or size changed",
-      variant_archived: "Brand or size archived",
-      variant_restored: "Brand or size restored",
+      variant_created: "Brand or version added",
+      variant_updated: "Brand or version changed",
+      variant_archived: "Brand or version archived",
+      variant_restored: "Brand or version restored",
       variant_preferred: "Usual choice changed",
       batch_updated: "Stock details changed",
       fallback: "Details changed"
@@ -374,7 +375,7 @@ const en = {
     manageLabel: (name: string) => `Manage ${name}`,
     discardTab: "Discard",
     detailsTab: "Details",
-    archivedNote: "Restore this brand or size to change its stock.",
+    archivedNote: "Restore this brand or version to change its stock.",
     itemArchivedNote: "Restore this item to change its stock.",
     setAmountTitle: "Set exact amount",
     amountNow: "Amount now",
@@ -483,6 +484,8 @@ const en = {
   },
   settings: {
     title: "Settings",
+    deviceTitle: "This device",
+    householdTitle: "Household",
     usernameLine: (username: string) => `Username: ${username}`,
     appearance: "Appearance",
     themePreference: "Theme preference",
@@ -504,6 +507,7 @@ const en = {
     inside: "Inside",
     addSmallerGroup: "Add smaller group",
     currentTitle: "Current groups",
+    empty: "No active groups.",
     group: "Group",
     smallerGroup: "Smaller group",
     topLevel: "Top level",
@@ -515,6 +519,7 @@ const en = {
     newSpotPlaceholder: "Freezer, garage shelf",
     addSpot: "Add spot",
     currentTitle: "Current spots",
+    empty: "No active storage spots.",
     spot: "Spot",
     putAway: "Put away"
   },
@@ -625,7 +630,8 @@ const ptBR: Dictionary = {
     saved: "Preferências salvas.", invalid: "Confira a moeda, o fuso horário e o número de dias (0–365)."
   },
   alerts: {
-    title: "Notificações", short: "Alertas", empty: "Nenhum alerta no momento.", enabled: "Mostrar alertas para este item",
+    title: "Notificações", short: "Alertas", empty: "Nenhum alerta no momento.",
+    count: (count: number) => `${count} ${count === 1 ? "alerta" : "alertas"}`, enabled: "Mostrar alertas para este item",
     off: "Alertas desativados", on: "Alertas ativados"
   },
   meta: {
@@ -840,7 +846,7 @@ const ptBR: Dictionary = {
     usuallyBuy: "Compra habitual",
     nextExpiration: (date: string) => `Próximo vencimento: ${date}`,
     quantityInStock: (quantity: number) => `${quantity} em estoque`,
-    noProducts: "Nenhuma marca ou tamanho ativo ainda.",
+    noProducts: "Nenhuma marca ou versão ativa ainda.",
     restoreTitle: "Restaurar item",
     restoreSubtitle: "Traga este item de volta ao estoque sem alterar a quantidade ou o histórico.",
     detailsTitle: "Detalhes do item",
@@ -924,10 +930,10 @@ const ptBR: Dictionary = {
       item_updated: "Detalhes do item alterados",
       item_archived: "Item arquivado",
       item_restored: "Item restaurado",
-      variant_created: "Marca ou tamanho adicionado",
-      variant_updated: "Marca ou tamanho alterado",
-      variant_archived: "Marca ou tamanho arquivado",
-      variant_restored: "Marca ou tamanho restaurado",
+      variant_created: "Marca ou versão adicionada",
+      variant_updated: "Marca ou versão alterada",
+      variant_archived: "Marca ou versão arquivada",
+      variant_restored: "Marca ou versão restaurada",
       variant_preferred: "Compra habitual alterada",
       batch_updated: "Detalhes do estoque alterados",
       fallback: "Detalhes alterados"
@@ -966,7 +972,7 @@ const ptBR: Dictionary = {
     manageLabel: (name: string) => `Gerenciar ${name}`,
     discardTab: "Descartar",
     detailsTab: "Detalhes",
-    archivedNote: "Restaure esta marca ou tamanho para alterar o estoque.",
+    archivedNote: "Restaure esta marca ou versão para alterar o estoque.",
     itemArchivedNote: "Restaure este item para alterar o estoque.",
     setAmountTitle: "Definir quantidade exata",
     amountNow: "Quantidade agora",
@@ -1076,6 +1082,8 @@ const ptBR: Dictionary = {
   },
   settings: {
     title: "Ajustes",
+    deviceTitle: "Este dispositivo",
+    householdTitle: "Casa",
     usernameLine: (username: string) => `Usuário: ${username}`,
     appearance: "Aparência",
     themePreference: "Preferência de tema",
@@ -1097,6 +1105,7 @@ const ptBR: Dictionary = {
     inside: "Dentro de",
     addSmallerGroup: "Adicionar subgrupo",
     currentTitle: "Grupos atuais",
+    empty: "Nenhum grupo ativo.",
     group: "Grupo",
     smallerGroup: "Subgrupo",
     topLevel: "Grupo principal",
@@ -1108,6 +1117,7 @@ const ptBR: Dictionary = {
     newSpotPlaceholder: "Freezer, prateleira da garagem",
     addSpot: "Adicionar local",
     currentTitle: "Locais atuais",
+    empty: "Nenhum local ativo.",
     spot: "Local",
     putAway: "Guardados"
   },

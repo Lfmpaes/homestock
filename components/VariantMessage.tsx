@@ -15,8 +15,7 @@ export function VariantMessage({ kind, children }: { kind: "error" | "notice"; c
   }, []);
 
   return (
-    // Migrated pages space their children themselves; pages still on app/legacy.css need the margin.
-    <Alert className="[.legacy-content>&]:mb-4" ref={ref} role={kind === "error" ? "alert" : "status"} variant={kind === "error" ? "danger" : "success"}>
+    <Alert ref={ref} role={kind === "error" ? "alert" : "status"} variant={kind === "error" ? "danger" : "success"}>
       <Icon aria-hidden="true" strokeWidth={1.75} />
       <span>{children}</span>
     </Alert>

@@ -57,7 +57,7 @@ export default async function InventoryPage({
     : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
 
   return (
-    <AppShell active="inventory" legacyContent={false}>
+    <AppShell active="inventory">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{showArchived ? labels.archivedTitle : labels.title}</h1>

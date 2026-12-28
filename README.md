@@ -45,7 +45,7 @@ The current app is a self-hosted, single-household `v0.1.0` release built with N
 | Layer | Technology |
 | --- | --- |
 | Framework | Next.js 16 App Router |
-| UI | React 19, global CSS |
+| UI | React 19, Tailwind CSS v4, shadcn/ui (Base UI) |
 | Language | TypeScript |
 | Database | SQLite via `better-sqlite3` |
 | Auth | Local username/password, signed session cookies |

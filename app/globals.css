@@ -1,6 +1,5 @@
 /* Only scan product code, so classes in docs, design references, and agent skills are not generated. */
 @import "tailwindcss" source(none);
-@import "./legacy.css";
 
 @source "../app";
 @source "../components";
@@ -32,8 +31,6 @@
   --success: #2f6f4e;
   --success-bg: #d9f4df;
   --focus-ring: var(--primary);
-  --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
 
   /* Hairline edges and soft depth. */
   --border: rgba(11, 28, 48, 0.09);
@@ -175,7 +172,7 @@
     background: color-mix(in srgb, var(--primary) 24%, transparent);
   }
 
-  :is(a, button, summary):focus-visible {
+  :is(a, button):focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }

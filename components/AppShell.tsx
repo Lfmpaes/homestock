@@ -11,8 +11,6 @@ import { cn } from "@/lib/utils";
 type AppShellProps = {
   active: "dashboard" | "inventory" | "shopping-list" | "history" | "settings" | "notifications";
   children: React.ReactNode;
-  /** Pages still styled by app/legacy.css need its element defaults. Pass `false` once a page is migrated. */
-  legacyContent?: boolean;
 };
 
 const navItems = [
@@ -49,7 +47,7 @@ function AlertCount({ count, className }: { count: number; className?: string })
   );
 }
 
-export async function AppShell({ active, children, legacyContent = true }: AppShellProps) {
+export async function AppShell({ active, children }: AppShellProps) {
   const { t } = await getTranslator();
   const count = getHouseholdNotifications().length;
   const current = (key: AppShellProps["active"]) => (active === key ? "page" : undefined);
@@ -112,8 +110,7 @@ export async function AppShell({ active, children, legacyContent = true }: AppSh
       <main
         className={cn(
           "px-4 pt-[4.5rem] pb-[calc(6rem+env(safe-area-inset-bottom))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          "md:ml-20 md:px-6 md:pt-5 md:pb-8 lg:ml-[248px] lg:px-8 lg:pt-6 lg:pb-12 xl:px-12 print:m-0! print:p-0!",
-          legacyContent && "legacy-content"
+          "md:ml-20 md:px-6 md:pt-5 md:pb-8 lg:ml-[248px] lg:px-8 lg:pt-6 lg:pb-12 xl:px-12 print:m-0! print:p-0!"
         )}
         id="content"
         tabIndex={-1}

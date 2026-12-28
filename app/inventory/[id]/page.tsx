@@ -56,7 +56,7 @@ export default async function InventoryItemPage({
   const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
 
   return (
-    <AppShell active="inventory" legacyContent={false}>
+    <AppShell active="inventory">
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <header className="flex min-h-11 items-start justify-between gap-3">
           <div className="min-w-0">

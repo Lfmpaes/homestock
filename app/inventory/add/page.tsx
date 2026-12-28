@@ -36,7 +36,7 @@ export default async function AddInventoryPage({
   ];
 
   return (
-    <AppShell active="inventory" legacyContent={false}>
+    <AppShell active="inventory">
       <div className="mx-auto w-full max-w-3xl space-y-6">
         <header className="flex min-h-11 items-center justify-between gap-3">
           <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.addPage.title}</h1>
