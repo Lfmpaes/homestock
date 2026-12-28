@@ -4,16 +4,18 @@ Read this when touching UI, layout, styling, theme behavior, responsive behavior
 
 HomeStock follows the "Organized Living" / "Mindful Utility" direction from `design/DESIGN.md`. Prefer existing CSS variables in `app/globals.css` over hardcoded colors so `light`, `dark`, and `system` theme modes stay consistent.
 
+Visual rules live in `.agents/skills/homestock-ui/SKILL.md`, which wins over this guide and `design/` where they differ. Read it before changing UI.
+
 ## Design Preferences
 
 - Calm, practical, household-oriented interface.
 - Teal/sage as the primary family, amber for food/pantry context, soft cyan for cleaning context.
-- Modern, efficient, tactile feel with soft surfaces and restrained depth.
+- Modern, efficient feel with opaque surfaces and restrained depth.
 - Mobile experience matters; kitchen, pantry, bathroom, and laundry-room workflows should be quick on a phone.
 - Keep dense information scannable rather than decorative.
-- Use clear hierarchy, generous spacing, and strong labels for inventory data.
+- Use clear hierarchy, compact spacing, and strong labels for inventory data.
 - Cards are appropriate for individual inventory items, forms, and compact panels.
-- Use status chips and progress bars for stock state.
+- Use progress bars for stock state, and status chips only for states that need attention.
 - Keep touch targets comfortable, especially quantity steppers and primary actions.
 - Keep top-level app page headers compact. Prefer a single clear title, and only add eyebrow/subtitle copy when it adds useful context.
 - When header actions would wrap awkwardly on narrower widths, prefer icon-only controls with accessible labels over stacked text buttons.
