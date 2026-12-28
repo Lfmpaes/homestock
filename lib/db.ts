@@ -2,6 +2,7 @@ import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
 import { getExpirationContext, getItemExpirations, NO_EXPIRATION, type ItemExpiration } from "./expiration";
+import { enableWalMode, seedDefaults } from "./db-startup";
 import { runMigrations } from "./migrations";
 import { countOpenShoppingRows } from "./shopping";
 import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
@@ -24,7 +25,7 @@ if (process.env.NODE_ENV !== "production") {
   globalForDb.homestockDb = db;
 }
 
-db.pragma("journal_mode = WAL");
+enableWalMode(db);
 db.pragma("foreign_keys = ON");
 
 export type CategoryKey = "food" | "cleaning" | "custom";
@@ -124,40 +125,9 @@ export type ManagedLocation = {
 };
 
 type CountRow = { count: number };
-type IdRow = { id: number };
-
-export function seedDefaults() {
-  const count = db.prepare("SELECT COUNT(*) as count FROM categories").get() as CountRow;
-  if (count.count > 0) return;
-
-  const insertCategory = db.prepare(
-    "INSERT INTO categories (name, category_key, icon, is_default, sort_order) VALUES (?, ?, ?, 1, ?)"
-  );
-  insertCategory.run("Food", "food", "kitchen", 1);
-  insertCategory.run("Cleaning", "cleaning", "cleaning_services", 2);
-
-  const insertSubcategory = db.prepare(
-    "INSERT INTO categories (name, category_key, parent_category_id, icon, is_default, sort_order) VALUES (?, ?, ?, ?, 1, ?)"
-  );
-  const food = db.prepare("SELECT id FROM categories WHERE category_key = 'food'").get() as IdRow;
-  const cleaning = db.prepare("SELECT id FROM categories WHERE category_key = 'cleaning'").get() as IdRow;
-
-  insertSubcategory.run("Beverages", "food", food.id, "local_drink", 1);
-  insertSubcategory.run("Dairy", "food", food.id, "grocery", 2);
-  insertSubcategory.run("Pantry Staples", "food", food.id, "shelves", 3);
-  insertSubcategory.run("Laundry", "cleaning", cleaning.id, "local_laundry_service", 1);
-  insertSubcategory.run("Kitchen Cleaning", "cleaning", cleaning.id, "countertops", 2);
-  insertSubcategory.run("Bathroom Cleaning", "cleaning", cleaning.id, "bathroom", 3);
-
-  const insertLocation = db.prepare("INSERT INTO storage_locations (name, description) VALUES (?, ?)");
-  insertLocation.run("Pantry", "Dry food and household supplies");
-  insertLocation.run("Refrigerator", "Cold food storage");
-  insertLocation.run("Laundry Room", "Cleaning and laundry products");
-  insertLocation.run("Bathroom Cabinet", "Bathroom cleaning products");
-}
 
 runMigrations(db);
-seedDefaults();
+seedDefaults(db);
 
 export function hasUsers() {
   const row = db.prepare("SELECT COUNT(*) as count FROM users").get() as CountRow;

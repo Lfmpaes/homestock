@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "icons:pwa": "bun scripts/generate-pwa-icons.ts",
     "seed:sample": "node --experimental-strip-types scripts/seed-sample-data.ts",
-    "test": "bun test tests/stock.test.ts && node --experimental-strip-types tests/inventory.test.ts && node --experimental-strip-types tests/variants.test.ts && node --experimental-strip-types tests/batches.test.ts && node --experimental-strip-types tests/migrations.test.ts && node --experimental-strip-types tests/account.test.ts && node --experimental-strip-types tests/csv.test.ts && node --experimental-strip-types tests/uploads.test.ts && node --experimental-strip-types tests/shopping.test.ts && node --experimental-strip-types tests/expiration.test.ts"
+    "test": "bun test tests/stock.test.ts && node --experimental-strip-types tests/inventory.test.ts && node --experimental-strip-types tests/variants.test.ts && node --experimental-strip-types tests/batches.test.ts && node --experimental-strip-types tests/migrations.test.ts && node --experimental-strip-types tests/account.test.ts && node --experimental-strip-types tests/csv.test.ts && node --experimental-strip-types tests/uploads.test.ts && node --experimental-strip-types tests/shopping.test.ts && node --experimental-strip-types tests/expiration.test.ts && node --experimental-strip-types tests/db-startup.test.ts"
   },
   "dependencies": {
     "@types/better-sqlite3": "^7.6.13",

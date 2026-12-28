@@ -14,7 +14,8 @@ import {
 } from "./account";
 import { clearSession, createSession, getClientKey, getSessionToken, requireUser } from "./auth";
 import { toCsv } from "./csv";
-import { db, getInventoryItems, seedDefaults, type CategoryKey } from "./db";
+import { db, getInventoryItems, type CategoryKey } from "./db";
+import { seedDefaults } from "./db-startup";
 import { isLocale, localeCookieName } from "./i18n";
 import {
   disposeBatchStock,
@@ -1140,7 +1141,7 @@ export async function deleteAccountAction(formData: FormData) {
   // The transaction has committed; now remove uploaded files (including any unreferenced strays).
   for (const imagePath of imagePaths) await removeUploadedImage(imagePath);
   await removeAllUploadedImages();
-  seedDefaults();
+  seedDefaults(db);
 
   await clearSession();
   revalidatePath("/", "layout");
