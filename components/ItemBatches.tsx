@@ -55,10 +55,7 @@ export async function ItemBatches({
 
   return (
     <section className="card card-pad item-batches-panel" id="stock">
-      <div>
-        <h2 style={{ margin: 0 }}>{t.batches.title}</h2>
-        <p className="subtitle">{t.batches.subtitle}</p>
-      </div>
+      <h2 className="section-title">{t.batches.title}</h2>
 
       {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
       {noticeKey ? <VariantMessage kind="notice">{t.batches.notices[noticeKey]}</VariantMessage> : null}
@@ -87,16 +84,7 @@ export async function ItemBatches({
             );
 
             return (
-              <article
-                className={[
-                  "batch-card",
-                  finished ? "is-finished" : "",
-                  isUseFirst ? "is-use-first" : ""
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-                key={batch.id}
-              >
+              <article className="batch-row" key={batch.id}>
                 <div className="batch-summary">
                   <div className="batch-info">
                     <div className="item-product-heading">
@@ -290,7 +278,7 @@ export async function RecentChanges({ item, entries }: { item: InventoryItemDeta
   return (
     <section className="card card-pad item-recent-panel">
       <div>
-        <h2 style={{ margin: 0 }}>{t.batches.recentTitle}</h2>
+        <h2 className="section-title">{t.batches.recentTitle}</h2>
         <p className="subtitle">{t.batches.recentSubtitle}</p>
       </div>
       <div className="list">

@@ -20,10 +20,7 @@ export default async function LocationsSettingsPage({
   return (
     <AppShell active="settings" title={t.settings.spotsTitle}>
       <section className="page-header add-page-header">
-        <div>
-          <h1 className="title">{t.settings.spotsTitle}</h1>
-          <p className="subtitle">{t.spots.pageSubtitle}</p>
-        </div>
+        <h1 className="title">{t.settings.spotsTitle}</h1>
         <Link className="add-page-back" href="/settings">
           <span>{t.common.back}</span>
         </Link>

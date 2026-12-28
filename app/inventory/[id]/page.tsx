@@ -47,10 +47,13 @@ export default async function InventoryItemPage({
 
   return (
     <AppShell active="inventory" title={item.name}>
-      <section className="page-header add-page-header">
+      <section className="page-header add-page-header item-detail-header">
         <div>
           <h1 className="title">{item.name}</h1>
-          <p className="subtitle">{t.itemDetail.subtitle}</p>
+          <p className="subtitle">
+            {text(item.categoryName)}
+            {item.locationName ? ` • ${text(item.locationName)}` : ""}
+          </p>
         </div>
         <div className="toolbar item-detail-header-actions">
           {!item.isArchived ? (

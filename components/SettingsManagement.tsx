@@ -16,14 +16,17 @@ export async function CategoryManagement({ categories, returnTo }: { categories:
   const activeCategories = categories.filter((category) => !category.isArchived);
   const archivedCategories = categories.filter((category) => category.isArchived);
   const topLevelCategories = activeCategories.filter((category) => !category.parentCategoryId);
+  // Smaller groups sit under their group; one whose group is put away still needs a row, so it goes last.
+  const orderedCategories = topLevelCategories.flatMap((parent) => [
+    parent,
+    ...activeCategories.filter((category) => category.parentCategoryId === parent.id)
+  ]);
+  orderedCategories.push(...activeCategories.filter((category) => !orderedCategories.includes(category)));
 
   return (
     <section className="settings-detail-layout">
       <article className="card card-pad settings-panel">
-        <div>
-          <h2 style={{ margin: 0 }}>{t.groups.addTitle}</h2>
-          <p className="subtitle">{t.groups.addSubtitle}</p>
-        </div>
+        <h2 className="section-title">{t.groups.addTitle}</h2>
 
         <div className="management-forms">
           <form action={createCategoryAction} className="inline-form">
@@ -62,14 +65,19 @@ export async function CategoryManagement({ categories, returnTo }: { categories:
       </article>
 
       <article className="card card-pad settings-panel">
-        <div>
-          <h2 style={{ margin: 0 }}>{t.groups.currentTitle}</h2>
-          <p className="subtitle">{t.groups.currentSubtitle}</p>
-        </div>
+        <h2 className="section-title">{t.groups.currentTitle}</h2>
 
         <div className="managed-list">
-          {activeCategories.map((category) => (
-            <div className="managed-row" key={category.id}>
+          {orderedCategories.map((category) => (
+            // The key includes the saved values, so a successful save closes the form and refreshes its fields.
+            <details
+              className={category.parentCategoryId ? "managed-row is-nested" : "managed-row"}
+              key={`${category.id}:${category.parentCategoryId ?? ""}:${category.name}`}
+            >
+              <summary>
+                <span className="managed-name">{text(category.name)}</span>
+                <span className="managed-edit">{t.variants.edit}</span>
+              </summary>
               <form action={updateCategoryAction} className="managed-edit-form">
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="categoryId" type="hidden" value={category.id} />
@@ -94,23 +102,23 @@ export async function CategoryManagement({ categories, returnTo }: { categories:
                   {t.common.save}
                 </button>
               </form>
-              <form action={archiveCategoryAction}>
+              <form action={archiveCategoryAction} className="disclosure-archive">
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="categoryId" type="hidden" value={category.id} />
-                <button className="btn ghost" type="submit">
+                <button className="btn warning" type="submit">
                   {t.common.archive}
                 </button>
               </form>
-            </div>
+            </details>
           ))}
         </div>
 
         {archivedCategories.length > 0 ? (
           <div className="managed-archive">
             <h3>{t.groups.putAway}</h3>
-            <div className="managed-list compact">
+            <div className="managed-list">
               {archivedCategories.map((category) => (
-                <div className="managed-row archived" key={category.id}>
+                <div className="managed-row-archived" key={category.id}>
                   <div>
                     <strong>{text(category.name)}</strong>
                     <p className="muted">{category.parentCategoryId ? t.groups.smallerGroup : t.groups.group}</p>
@@ -140,10 +148,7 @@ export async function LocationManagement({ locations, returnTo }: { locations: M
   return (
     <section className="settings-detail-layout">
       <article className="card card-pad settings-panel">
-        <div>
-          <h2 style={{ margin: 0 }}>{t.spots.addTitle}</h2>
-          <p className="subtitle">{t.spots.addSubtitle}</p>
-        </div>
+        <h2 className="section-title">{t.spots.addTitle}</h2>
 
         <form action={createLocationAction} className="inline-form">
           <input name="returnTo" type="hidden" value={returnTo} />
@@ -162,14 +167,19 @@ export async function LocationManagement({ locations, returnTo }: { locations: M
       </article>
 
       <article className="card card-pad settings-panel">
-        <div>
-          <h2 style={{ margin: 0 }}>{t.spots.currentTitle}</h2>
-          <p className="subtitle">{t.spots.currentSubtitle}</p>
-        </div>
+        <h2 className="section-title">{t.spots.currentTitle}</h2>
 
         <div className="managed-list">
           {activeLocations.map((location) => (
-            <div className="managed-row" key={location.id}>
+            // The key includes the saved values, so a successful save closes the form and refreshes its fields.
+            <details className="managed-row" key={`${location.id}:${location.name}:${location.description ?? ""}`}>
+              <summary>
+                <span className="managed-name">
+                  {text(location.name)}
+                  {location.description ? <span className="muted">{text(location.description)}</span> : null}
+                </span>
+                <span className="managed-edit">{t.variants.edit}</span>
+              </summary>
               <form action={updateLocationAction} className="managed-edit-form">
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="locationId" type="hidden" value={location.id} />
@@ -185,23 +195,23 @@ export async function LocationManagement({ locations, returnTo }: { locations: M
                   {t.common.save}
                 </button>
               </form>
-              <form action={archiveLocationAction}>
+              <form action={archiveLocationAction} className="disclosure-archive">
                 <input name="returnTo" type="hidden" value={returnTo} />
                 <input name="locationId" type="hidden" value={location.id} />
-                <button className="btn ghost" type="submit">
+                <button className="btn warning" type="submit">
                   {t.common.archive}
                 </button>
               </form>
-            </div>
+            </details>
           ))}
         </div>
 
         {archivedLocations.length > 0 ? (
           <div className="managed-archive">
             <h3>{t.spots.putAway}</h3>
-            <div className="managed-list compact">
+            <div className="managed-list">
               {archivedLocations.map((location) => (
-                <div className="managed-row archived" key={location.id}>
+                <div className="managed-row-archived" key={location.id}>
                   <div>
                     <strong>{text(location.name)}</strong>
                     {location.description ? <p className="muted">{text(location.description)}</p> : null}

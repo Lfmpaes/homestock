@@ -160,13 +160,10 @@ const en = {
   },
   addPage: {
     title: "Add to inventory",
-    purchaseSubtitle: "Add what you bought to your stock.",
-    itemSubtitle: "Save something new you keep at home.",
     modeLabel: "Add inventory mode",
     firstItemFirst: "Add your first item before adding a purchase."
   },
   itemForm: {
-    subtitle: "Start with the basics. You can add more details later.",
     namePlaceholder: "Milk, rice, dishwashing liquid",
     brand: "Brand",
     nameOnPackage: "Name on package",
@@ -181,7 +178,6 @@ const en = {
     saveItem: "Save item"
   },
   purchaseForm: {
-    subtitle: "Add what you bought to your stock.",
     usualSpot: "Usual spot",
     purchaseDate: "Purchase date",
     expirationDate: "Expiration date",
@@ -194,28 +190,22 @@ const en = {
   },
   shoppingForm: {
     title: "Add to list",
-    subtitle: "Add a saved item or a quick note.",
     savedItem: "Saved item",
     noSavedItem: "No saved item",
     notePlaceholder: "e.g. vinegar for cleaning",
     submit: "Add to list"
   },
   itemDetail: {
-    subtitle: "Stock, saved products, and item details.",
     saved: "Item details saved.",
     restored: "Item restored to active inventory.",
-    noNotes: "No notes for this item.",
     savedProducts: "Brands & sizes",
-    savedProductsSubtitle: "Brands, flavors, and package sizes counted under this item.",
     usuallyBuy: "Usually buy",
-    packageNotSet: "Package details not set",
     nextExpiration: (date: string) => `Next expiration: ${date}`,
     quantityInStock: (quantity: number) => `${quantity} in stock`,
     noProducts: "No active brands or sizes yet.",
     restoreTitle: "Restore item",
     restoreSubtitle: "Bring this item back to inventory without changing its stock or history.",
     detailsTitle: "Item details",
-    detailsSubtitle: "Update how this household item is organized and when to restock it.",
     usualSpot: "Usual spot",
     replaceImage: "Replace image",
     chooseNewPhoto: "Choose a new photo",
@@ -231,7 +221,6 @@ const en = {
     archived: "Brand or version archived. Its history is kept.",
     restored: "Brand or version restored.",
     addTitle: "Add brand or size",
-    addSubtitle: "Add another brand, flavor, or package size you buy.",
     brand: "Brand",
     nameOnPackage: "Name on package",
     namePlaceholder: "Same as item name",
@@ -325,7 +314,6 @@ const en = {
   },
   batches: {
     title: "What you have",
-    subtitle: "Each purchase or count of this item, where it is, and when it expires.",
     empty: "Nothing in stock right now.",
     showFinished: (count: number) => `Show finished (${count})`,
     hideFinished: "Hide finished",
@@ -363,7 +351,7 @@ const en = {
     saveDetails: "Save details",
     detailsHelp: "The amount and the spot change through the actions above.",
     recentTitle: "Recent changes",
-    recentSubtitle: "The latest changes to this item. Undo adds an entry that cancels a change.",
+    recentSubtitle: "Undo adds an entry that cancels a change.",
     viewHistory: "See all history",
     notices: {
       amountSet: "Amount saved.",
@@ -456,9 +444,7 @@ const en = {
     downloadList: "Download list"
   },
   groups: {
-    pageSubtitle: "Organize the choices used when adding items.",
     addTitle: "Add groups",
-    addSubtitle: "Create broad groups, then smaller groups inside them.",
     newGroup: "New group",
     newGroupPlaceholder: "Pets, baby, garden",
     addGroup: "Add group",
@@ -467,21 +453,17 @@ const en = {
     inside: "Inside",
     addSmallerGroup: "Add smaller group",
     currentTitle: "Current groups",
-    currentSubtitle: "Rename groups or move smaller groups between top-level groups.",
     group: "Group",
     smallerGroup: "Smaller group",
     topLevel: "Top level",
     putAway: "Put away"
   },
   spots: {
-    pageSubtitle: "Manage the usual places used for purchases and items.",
     addTitle: "Add storage spots",
-    addSubtitle: "Keep the usual places easy to choose when adding purchases.",
     newSpot: "New spot",
     newSpotPlaceholder: "Freezer, garage shelf",
     addSpot: "Add spot",
     currentTitle: "Current spots",
-    currentSubtitle: "Rename places or put away ones you no longer use.",
     spot: "Spot",
     putAway: "Put away"
   },
@@ -688,13 +670,10 @@ const ptBR: Dictionary = {
   },
   addPage: {
     title: "Adicionar ao estoque",
-    purchaseSubtitle: "Adicione ao estoque o que você comprou.",
-    itemSubtitle: "Cadastre algo novo que você mantém em casa.",
     modeLabel: "Tipo de adição",
     firstItemFirst: "Adicione seu primeiro item antes de registrar uma compra."
   },
   itemForm: {
-    subtitle: "Comece pelo básico. Você pode adicionar mais detalhes depois.",
     namePlaceholder: "Leite, arroz, detergente",
     brand: "Marca",
     nameOnPackage: "Nome na embalagem",
@@ -709,7 +688,6 @@ const ptBR: Dictionary = {
     saveItem: "Salvar item"
   },
   purchaseForm: {
-    subtitle: "Adicione ao estoque o que você comprou.",
     usualSpot: "Local habitual",
     purchaseDate: "Data da compra",
     expirationDate: "Data de validade",
@@ -722,28 +700,22 @@ const ptBR: Dictionary = {
   },
   shoppingForm: {
     title: "Adicionar à lista",
-    subtitle: "Adicione um item cadastrado ou uma anotação rápida.",
     savedItem: "Item cadastrado",
     noSavedItem: "Nenhum item cadastrado",
     notePlaceholder: "ex.: vinagre para limpeza",
     submit: "Adicionar à lista"
   },
   itemDetail: {
-    subtitle: "Estoque, produtos cadastrados e detalhes do item.",
     saved: "Detalhes do item salvos.",
     restored: "Item restaurado para o estoque ativo.",
-    noNotes: "Nenhuma observação para este item.",
     savedProducts: "Marcas e tamanhos",
-    savedProductsSubtitle: "Marcas, sabores e tamanhos de embalagem contados neste item.",
     usuallyBuy: "Compra habitual",
-    packageNotSet: "Embalagem não informada",
     nextExpiration: (date: string) => `Próximo vencimento: ${date}`,
     quantityInStock: (quantity: number) => `${quantity} em estoque`,
     noProducts: "Nenhuma marca ou tamanho ativo ainda.",
     restoreTitle: "Restaurar item",
     restoreSubtitle: "Traga este item de volta ao estoque sem alterar a quantidade ou o histórico.",
     detailsTitle: "Detalhes do item",
-    detailsSubtitle: "Atualize como este item é organizado e quando ele deve ser reposto.",
     usualSpot: "Local habitual",
     replaceImage: "Trocar imagem",
     chooseNewPhoto: "Escolher nova foto",
@@ -759,7 +731,6 @@ const ptBR: Dictionary = {
     archived: "Marca ou versão arquivada. O histórico foi mantido.",
     restored: "Marca ou versão restaurada.",
     addTitle: "Adicionar marca ou tamanho",
-    addSubtitle: "Adicione outra marca, sabor ou tamanho de embalagem que você compra.",
     brand: "Marca",
     nameOnPackage: "Nome na embalagem",
     namePlaceholder: "Igual ao nome do item",
@@ -853,7 +824,6 @@ const ptBR: Dictionary = {
   },
   batches: {
     title: "O que você tem",
-    subtitle: "Cada compra ou contagem deste item, onde está e quando vence.",
     empty: "Nada em estoque no momento.",
     showFinished: (count: number) => `Mostrar acabados (${count})`,
     hideFinished: "Ocultar acabados",
@@ -891,7 +861,7 @@ const ptBR: Dictionary = {
     saveDetails: "Salvar detalhes",
     detailsHelp: "A quantidade e o local mudam pelas ações acima.",
     recentTitle: "Alterações recentes",
-    recentSubtitle: "As últimas alterações deste item. Desfazer adiciona um registro que cancela a alteração.",
+    recentSubtitle: "Desfazer adiciona um registro que cancela a alteração.",
     viewHistory: "Ver todo o histórico",
     notices: {
       amountSet: "Quantidade salva.",
@@ -985,9 +955,7 @@ const ptBR: Dictionary = {
     downloadList: "Baixar lista"
   },
   groups: {
-    pageSubtitle: "Organize as opções usadas ao adicionar itens.",
     addTitle: "Adicionar grupos",
-    addSubtitle: "Crie grupos amplos e, depois, subgrupos dentro deles.",
     newGroup: "Novo grupo",
     newGroupPlaceholder: "Pets, bebê, jardim",
     addGroup: "Adicionar grupo",
@@ -996,21 +964,17 @@ const ptBR: Dictionary = {
     inside: "Dentro de",
     addSmallerGroup: "Adicionar subgrupo",
     currentTitle: "Grupos atuais",
-    currentSubtitle: "Renomeie grupos ou mova subgrupos entre os grupos principais.",
     group: "Grupo",
     smallerGroup: "Subgrupo",
     topLevel: "Grupo principal",
     putAway: "Guardados"
   },
   spots: {
-    pageSubtitle: "Gerencie os lugares habituais usados em compras e itens.",
     addTitle: "Adicionar locais",
-    addSubtitle: "Deixe os lugares habituais fáceis de escolher ao registrar compras.",
     newSpot: "Novo local",
     newSpotPlaceholder: "Freezer, prateleira da garagem",
     addSpot: "Adicionar local",
     currentTitle: "Locais atuais",
-    currentSubtitle: "Renomeie lugares ou guarde os que você não usa mais.",
     spot: "Local",
     putAway: "Guardados"
   },

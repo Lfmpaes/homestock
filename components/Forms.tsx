@@ -13,12 +13,7 @@ export async function ItemForm() {
   const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
 
   return (
-    <form action={createItemAction} className="card card-pad form-grid">
-      <div>
-        <h2 style={{ margin: 0 }}>{t.common.addItem}</h2>
-        <p className="subtitle">{t.itemForm.subtitle}</p>
-      </div>
-
+    <form action={createItemAction} aria-label={t.common.addItem} className="card card-pad form-grid">
       <div className="form-row">
         <label className="field">
           <span className="label">{t.common.item}</span>
@@ -155,11 +150,7 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
   const locations = getLocations();
 
   return (
-    <form action={addPurchaseAction} className="card card-pad form-grid">
-      <div>
-        <h2 style={{ margin: 0 }}>{t.common.addPurchase}</h2>
-        <p className="subtitle">{t.purchaseForm.subtitle}</p>
-      </div>
+    <form action={addPurchaseAction} aria-label={t.common.addPurchase} className="card card-pad form-grid">
       <PurchaseProductFields
         initialItemId={selectedItemId}
         itemLabel={t.common.item}
@@ -221,10 +212,7 @@ export async function ManualShoppingForm({ view = "" }: { view?: string }) {
   return (
     <form action={addManualShoppingItemAction} className="card card-pad form-grid">
       <input name="view" type="hidden" value={view} />
-      <div>
-        <h2 style={{ margin: 0 }}>{t.shoppingForm.title}</h2>
-        <p className="subtitle">{t.shoppingForm.subtitle}</p>
-      </div>
+      <h2 className="section-title">{t.shoppingForm.title}</h2>
       <label className="field">
         <span className="label">{t.shoppingForm.savedItem}</span>
         <select className="select" name="itemTypeId">

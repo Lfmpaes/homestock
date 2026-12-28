@@ -22,15 +22,11 @@ export default async function AddInventoryPage({
   const mode: AddMode = requestedMode ?? (items.length ? "purchase" : "item");
   const { t, text } = await getTranslator();
   const selectedItemId = Number(params.item) || undefined;
-  const subtitle = mode === "purchase" ? t.addPage.purchaseSubtitle : t.addPage.itemSubtitle;
 
   return (
     <AppShell active="inventory" title={t.addPage.title}>
       <section className="page-header add-page-header">
-        <div>
-          <h1 className="title">{t.addPage.title}</h1>
-          <p className="subtitle">{subtitle}</p>
-        </div>
+        <h1 className="title">{t.addPage.title}</h1>
         <Link className="add-page-back" href="/inventory">
           <BackIcon className="action-icon" aria-hidden="true" />
           <span>{t.common.back}</span>

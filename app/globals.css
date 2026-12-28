@@ -1,7 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-
 :root {
   color-scheme: light;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --background: #f8f9ff;
   --surface: #ffffff;
   --surface-low: #eff4ff;
@@ -66,7 +65,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--on-surface);
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
 }
 
 a {
@@ -300,6 +299,12 @@ summary:focus-visible {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+.stat-note {
+  color: var(--on-surface-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .home-list-link {
@@ -773,7 +778,7 @@ summary:focus-visible {
 
 .management-forms {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 .inline-form,
@@ -784,11 +789,9 @@ summary:focus-visible {
   align-items: end;
 }
 
-.inline-form {
-  padding: 0.8rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface-low);
+.management-forms > .inline-form + .inline-form {
+  padding-top: 1rem;
+  border-top: 1px solid var(--outline-soft);
 }
 
 .inline-form > .field:only-of-type,
@@ -798,31 +801,103 @@ summary:focus-visible {
 
 .managed-list {
   display: grid;
-  gap: 0.65rem;
 }
 
-.managed-list.compact {
-  gap: 0.5rem;
+.managed-list > * + * {
+  border-top: 1px solid var(--outline-soft);
 }
 
-.managed-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  align-items: end;
-  padding: 0.8rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-.managed-row.archived {
+.managed-row > summary,
+.managed-row-archived {
+  min-height: 3rem;
+  display: flex;
   align-items: center;
-  background: var(--surface-low);
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.4rem 0;
 }
 
-.managed-row .muted {
-  margin: 0.2rem 0 0;
+.managed-row > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.managed-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.managed-row > summary:hover .managed-name {
+  color: var(--primary);
+}
+
+.managed-row > summary:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--radius-control);
+}
+
+.managed-row[open] {
+  padding-bottom: 1rem;
+}
+
+.managed-row.is-nested {
+  margin-left: 1.25rem;
+}
+
+.managed-name {
+  min-width: 0;
+  display: grid;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.managed-row.is-nested .managed-name {
+  font-weight: 500;
+}
+
+.managed-name .muted {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.managed-edit {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.managed-edit::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.2rem;
+  border-right: 2px solid var(--on-surface-muted);
+  border-bottom: 2px solid var(--on-surface-muted);
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+
+.managed-row[open] .managed-edit::after {
+  transform: translateY(0.15rem) rotate(225deg);
+}
+
+.managed-row > .managed-edit-form {
+  padding-top: 0.5rem;
+}
+
+/* Archive sits below the edit form, so the two actions are not confused. */
+.disclosure-archive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block: 0.85rem 0.25rem;
+}
+
+.managed-row-archived .muted {
+  margin: 0;
   font-size: 0.85rem;
 }
 
@@ -838,13 +913,11 @@ summary:focus-visible {
 
 @container (max-width: 42rem) {
   .inline-form,
-  .managed-row,
   .managed-edit-form {
     grid-template-columns: 1fr;
   }
 
   .inline-form .btn,
-  .managed-row .btn,
   .managed-edit-form .btn {
     width: 100%;
   }
@@ -991,13 +1064,6 @@ summary:focus-visible {
   border: 1px solid var(--outline-soft);
 }
 
-.placeholder-image {
-  display: grid;
-  place-items: center;
-  color: var(--primary);
-  font-size: 1.5rem;
-}
-
 .item-title {
   margin: 0;
   font-size: 1.05rem;
@@ -1033,32 +1099,41 @@ summary:focus-visible {
 
 .item-detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }
 
+.item-detail-column {
+  min-width: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.item-detail-header .title {
+  overflow-wrap: anywhere;
+}
+
 .item-detail-summary {
   grid-column: 1 / -1;
-  display: grid;
-  gap: 1.25rem;
 }
 
 .item-detail-hero {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--outline-soft);
 }
 
 .item-detail-image {
-  width: 11rem;
-  height: 11rem;
-  border-radius: var(--radius-panel);
+  width: 7rem;
+  height: 7rem;
+  flex: 0 0 auto;
+  border-radius: var(--radius-control);
   object-fit: cover;
   background: var(--surface-container);
-  border: 1px solid var(--outline);
-  font-size: 2.5rem;
+  border: 1px solid var(--outline-soft);
 }
 
 .item-detail-overview {
@@ -1068,29 +1143,11 @@ summary:focus-visible {
   gap: 0.5rem;
 }
 
-.item-detail-overview h2 {
+.item-detail-notes {
+  max-width: 75ch;
   margin: 0;
-  font-size: clamp(1.45rem, 3vw, 2rem);
   overflow-wrap: anywhere;
-}
-
-.item-detail-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.item-detail-stat {
-  min-width: 0;
-  display: grid;
-  gap: 0.25rem;
-  padding: 0.85rem;
-  border-radius: var(--radius-control);
-  background: var(--surface-low);
-}
-
-.item-detail-stat strong {
-  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .item-products-panel,
@@ -1099,9 +1156,13 @@ summary:focus-visible {
   gap: 1rem;
 }
 
+.batch-list,
 .item-product-list {
   display: grid;
-  gap: 0.65rem;
+}
+
+:is(.item-product-list, .batch-list) > * + * {
+  border-top: 1px solid var(--outline-soft);
 }
 
 .item-product-row {
@@ -1109,18 +1170,11 @@ summary:focus-visible {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.85rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface-low);
+  padding: 0.75rem 0;
 }
 
 .item-product-row p {
   margin: 0.25rem 0 0;
-}
-
-.item-product-row > strong {
-  white-space: nowrap;
 }
 
 .item-product-heading {
@@ -1130,50 +1184,30 @@ summary:focus-visible {
   flex-wrap: wrap;
 }
 
-.item-edit-form {
-  grid-column: 1;
-}
-
-.item-products-panel {
-  grid-column: 1 / -1;
-}
-
-.item-products-panel .item-product-list {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  align-items: start;
-}
-
 .item-batches-panel,
 .item-recent-panel {
-  grid-column: 1 / -1;
   display: grid;
   gap: 1rem;
 }
 
-.batch-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  gap: 0.65rem;
-  align-items: start;
+.item-recent-panel .list {
+  gap: 0;
 }
 
-.batch-card {
-  display: grid;
-  gap: 0.5rem;
+.item-recent-panel .list-row {
+  padding-inline: 0;
+}
+
+.batch-row,
+.variant-row {
   min-width: 0;
-  padding: 0.85rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface-low);
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.75rem 0;
 }
 
-.batch-card.is-finished {
-  border-style: dashed;
-}
-
-.batch-card.is-use-first {
-  border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
+:is(.batch-list, .item-product-list) > :first-child {
+  padding-top: 0;
 }
 
 .batch-use-first {
@@ -1227,17 +1261,18 @@ summary:focus-visible {
 
 .batch-forms {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
   padding-top: 0.5rem;
   max-width: 40rem;
 }
 
 .batch-form {
   gap: 0.65rem;
-  padding: 0.85rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface);
+}
+
+.batch-forms > * + * {
+  padding-top: 1rem;
+  border-top: 1px solid var(--outline-soft);
 }
 
 .batch-form p {
@@ -1286,24 +1321,16 @@ summary:focus-visible {
   margin: 0;
 }
 
-.variant-card {
-  display: grid;
-  gap: 0.75rem;
-  padding: 0.85rem;
-  border: 1px solid var(--outline-soft);
-  border-radius: var(--radius-control);
-  background: var(--surface-low);
-}
-
 .variant-summary {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: start;
+  display: flex;
+  align-items: flex-start;
   gap: 0.85rem;
 }
 
 .variant-info {
+  flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .variant-info p {
@@ -1317,7 +1344,15 @@ summary:focus-visible {
   border-radius: var(--radius-control);
   object-fit: cover;
   background: var(--surface-container);
-  border: 1px solid var(--outline);
+  border: 1px solid var(--outline-soft);
+  flex: 0 0 auto;
+}
+
+.variant-info .variant-usual {
+  margin-top: 0.1rem;
+  color: var(--on-surface-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .variant-quantity {
@@ -1325,7 +1360,14 @@ summary:focus-visible {
 }
 
 .variant-actions {
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1rem;
+}
+
+.variant-actions > .variant-edit[open] {
+  flex: 1 1 100%;
 }
 
 .variant-help {
@@ -1335,6 +1377,7 @@ summary:focus-visible {
 
 .variant-edit > summary,
 .variant-archived > summary {
+  min-width: 2.75rem;
   cursor: pointer;
   color: var(--primary);
   font-weight: 700;
@@ -1356,9 +1399,8 @@ summary:focus-visible {
 }
 
 .variant-add {
-  padding: 0 0.85rem;
-  border: 1px dashed var(--outline);
-  border-radius: var(--radius-control);
+  border-top: 1px solid var(--outline-soft);
+  padding-top: 0.5rem;
 }
 
 .variant-archived .item-product-list {
@@ -1388,6 +1430,10 @@ summary:focus-visible {
   gap: 0.85rem;
 }
 
+.item-image-edit > :only-child {
+  grid-column: 1 / -1;
+}
+
 .checkbox-field {
   min-height: 3.125rem;
   display: flex;
@@ -1410,6 +1456,8 @@ summary:focus-visible {
 }
 
 .item-detail-header-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
   justify-content: flex-end;
 }
 
@@ -1731,6 +1779,11 @@ summary:focus-visible {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
+
+  .item-detail-layout,
+  .settings-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The add form sits beside the list on wide screens; below that it follows the list, so offer a jump. */
@@ -1844,43 +1897,18 @@ summary:focus-visible {
 
   .inventory-grid,
   .two-col,
-  .item-detail-layout,
   .settings-overview,
-  .settings-detail-layout,
   .form-row {
     grid-template-columns: 1fr;
   }
 
-  .item-detail-summary,
-  .item-edit-form {
-    grid-column: 1;
-  }
-
-  .item-detail-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .item-detail-hero,
   .item-image-edit {
     grid-template-columns: 1fr;
   }
 
   .item-detail-image {
-    width: 7rem;
-    height: 7rem;
-  }
-
-  .item-product-row {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .variant-summary {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .variant-quantity {
-    grid-column: 1 / -1;
+    width: 5rem;
+    height: 5rem;
   }
 
   .theme-settings-row {
@@ -1897,13 +1925,11 @@ summary:focus-visible {
   }
 
   .inline-form,
-  .managed-row,
   .managed-edit-form {
     grid-template-columns: 1fr;
   }
 
   .inline-form .btn,
-  .managed-row .btn,
   .managed-edit-form .btn {
     width: 100%;
   }
@@ -2023,13 +2049,21 @@ summary:focus-visible {
   .add-page-header {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    align-items: center;
     gap: 0.75rem;
+  }
+
+  /* Item names can be long, so the actions get their own line. */
+  .item-detail-header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-detail-header-actions {
+    justify-content: space-between;
   }
 
   .add-page-back {
     justify-self: end;
-    align-self: start;
     font-size: 0.82rem;
   }
 
@@ -2299,6 +2333,10 @@ summary:focus-visible {
   .shopping-filter {
     flex: 0 0 auto;
   }
+
+  .item-detail-summary .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2407,7 +2445,7 @@ summary:focus-visible {
 
 .history-row .history-item {
   color: inherit;
-  min-height: 0;
+  min-height: 44px;
   padding-block: 0.75rem;
   margin-block: -0.6rem;
 }

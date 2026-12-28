@@ -36,10 +36,7 @@ export async function ProductVariants({
 
   return (
     <section className="card card-pad item-products-panel">
-      <div>
-        <h2 style={{ margin: 0 }}>{t.itemDetail.savedProducts}</h2>
-        <p className="subtitle">{t.itemDetail.savedProductsSubtitle}</p>
-      </div>
+      <h2 className="section-title">{t.itemDetail.savedProducts}</h2>
 
       {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
       {noticeKey ? <VariantMessage kind="notice">{t.variants[noticeKey]}</VariantMessage> : null}
@@ -47,44 +44,32 @@ export async function ProductVariants({
       {activeVariants.length ? (
         <div className="item-product-list">
           {activeVariants.map((variant) => (
-            <article className="variant-card" key={variant.id}>
+            <article className="variant-row" key={variant.id}>
               <div className="variant-summary">
-                <VariantThumb variant={variant} />
+                {variant.imagePath ? (
+                  <Image alt="" className="variant-thumb" height={56} src={variant.imagePath} width={56} />
+                ) : null}
                 <div className="variant-info">
-                  <div className="item-product-heading">
-                    <strong>{variantDisplayName(variant)}</strong>
-                    {variant.preferred ? <span className="chip adequate">{t.itemDetail.usuallyBuy}</span> : null}
-                  </div>
-                  <p className="muted">
-                    {variantPackageLabel(variant) || t.itemDetail.packageNotSet}
-                    {variant.locationNames ? ` • ${textList(variant.locationNames)}` : ""}
-                  </p>
+                  <strong>{variantDisplayName(variant)}</strong>
+                  {variant.preferred ? <p className="variant-usual">{t.itemDetail.usuallyBuy}</p> : null}
+                  <VariantMeta parts={[variantPackageLabel(variant), variant.locationNames ? textList(variant.locationNames) : null]} />
                   {variant.barcode ? <p className="muted">{t.variants.barcodeLine(variant.barcode)}</p> : null}
                   {variant.nearestExpiration ? (
-                    <p className="eyebrow">{t.itemDetail.nextExpiration(date(variant.nearestExpiration))}</p>
+                    <p className="muted">{t.itemDetail.nextExpiration(date(variant.nearestExpiration))}</p>
                   ) : null}
                 </div>
                 <strong className="variant-quantity">{t.itemDetail.quantityInStock(variant.quantity)}</strong>
               </div>
 
               {editable ? (
-                <>
-                  <div className="toolbar variant-actions">
-                    {variant.preferred ? null : (
-                      <VariantForm action={setPreferredVariantAction} itemTypeId={item.id} variantId={variant.id}>
-                        <button className="btn secondary" type="submit">
-                          {t.variants.setUsual}
-                        </button>
-                      </VariantForm>
-                    )}
-                    <VariantForm action={archiveVariantAction} itemTypeId={item.id} variantId={variant.id}>
-                      <button className="btn warning" type="submit">
-                        {t.common.archive}
+                <div className="variant-actions">
+                  {variant.preferred ? null : (
+                    <VariantForm action={setPreferredVariantAction} itemTypeId={item.id} variantId={variant.id}>
+                      <button className="btn secondary" type="submit">
+                        {t.variants.setUsual}
                       </button>
                     </VariantForm>
-                  </div>
-                  {variant.quantity > 0 ? <p className="muted variant-help">{t.variants.archiveHelp}</p> : null}
-
+                  )}
                   <details className="variant-edit">
                     <summary aria-label={t.variants.editLabel(variantDisplayName(variant))}>{t.variants.edit}</summary>
                     <form action={updateVariantAction} className="form-grid variant-form">
@@ -112,8 +97,16 @@ export async function ProductVariants({
                         {t.variants.save}
                       </button>
                     </form>
+                    <div className="disclosure-archive">
+                      <VariantForm action={archiveVariantAction} itemTypeId={item.id} variantId={variant.id}>
+                        <button className="btn warning" type="submit">
+                          {t.common.archive}
+                        </button>
+                      </VariantForm>
+                      {variant.quantity > 0 ? <p className="muted variant-help">{t.variants.archiveHelp}</p> : null}
+                    </div>
                   </details>
-                </>
+                </div>
               ) : null}
             </article>
           ))}
@@ -126,7 +119,6 @@ export async function ProductVariants({
         <details className="variant-edit variant-add">
           <summary>{t.variants.addTitle}</summary>
           <form action={createVariantAction} className="form-grid variant-form">
-            <p className="subtitle">{t.variants.addSubtitle}</p>
             <input name="itemTypeId" type="hidden" value={item.id} />
             <VariantFormFields />
             <label className="field">
@@ -157,11 +149,8 @@ export async function ProductVariants({
             {archivedVariants.map((variant) => (
               <article className="item-product-row" key={variant.id}>
                 <div>
-                  <div className="item-product-heading">
-                    <strong>{variantDisplayName(variant)}</strong>
-                    <span className="chip not_configured">{t.common.archived}</span>
-                  </div>
-                  <p className="muted">{variantPackageLabel(variant) || t.itemDetail.packageNotSet}</p>
+                  <strong>{variantDisplayName(variant)}</strong>
+                  <VariantMeta parts={[variantPackageLabel(variant)]} />
                 </div>
                 {editable ? (
                   <VariantForm action={restoreVariantAction} itemTypeId={item.id} variantId={variant.id}>
@@ -179,14 +168,9 @@ export async function ProductVariants({
   );
 }
 
-function VariantThumb({ variant }: { variant: ProductVariant }) {
-  return variant.imagePath ? (
-    <Image alt="" className="variant-thumb" height={56} src={variant.imagePath} width={56} />
-  ) : (
-    <div aria-hidden="true" className="variant-thumb placeholder-image">
-      ◌
-    </div>
-  );
+function VariantMeta({ parts }: { parts: Array<string | null> }) {
+  const known = parts.filter(Boolean);
+  return known.length ? <p className="muted">{known.join(" • ")}</p> : null;
 }
 
 function VariantForm({

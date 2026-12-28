@@ -20,10 +20,7 @@ export default async function CategoriesSettingsPage({
   return (
     <AppShell active="settings" title={t.settings.groupsTitle}>
       <section className="page-header add-page-header">
-        <div>
-          <h1 className="title">{t.settings.groupsTitle}</h1>
-          <p className="subtitle">{t.groups.pageSubtitle}</p>
-        </div>
+        <h1 className="title">{t.settings.groupsTitle}</h1>
         <Link className="add-page-back" href="/settings">
           <span>{t.common.back}</span>
         </Link>

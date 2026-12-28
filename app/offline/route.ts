@@ -37,13 +37,13 @@ function buildPage() {
     :root { color-scheme: light; --bg: #f8f9ff; --text: #0b1c30; --muted: #404847; --primary: #30635e; --on-primary: #ffffff; --outline: #bfc8c6; }
     :root[data-theme="dark"] { color-scheme: dark; --bg: #071417; --text: #edf7f5; --muted: #a9bbb7; --primary: #9fd6cf; --on-primary: #09201e; --outline: #526863; }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
     main { width: min(100%, 26rem); text-align: center; }
     img { width: 4rem; height: 4rem; }
     h1 { margin: 1rem 0 0.5rem; font-size: 1.4rem; }
     p { margin: 0 0 1.5rem; color: var(--muted); }
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-    button, a { min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.85rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+    button, a { min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.5rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
     button { border: 0; background: var(--primary); color: var(--on-primary); }
     a { border: 1px solid var(--outline); color: var(--primary); }
     :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
