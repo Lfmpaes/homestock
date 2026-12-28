@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
+import { getExpirationContext, getItemExpirations, NO_EXPIRATION, type ItemExpiration } from "./expiration";
 import { runMigrations } from "./migrations";
 import { countOpenShoppingRows } from "./shopping";
 import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
@@ -50,6 +51,7 @@ export type InventoryItem = {
   currentQuantity: number;
   variantsCount: number;
   isArchived: boolean;
+  expiration: ItemExpiration;
   status: StockStatus;
   suggestedQuantity: number;
 };
@@ -246,7 +248,7 @@ function mapInventoryItem(row: {
   currentQuantity: number | null;
   variantsCount: number;
   isArchived: number;
-}): InventoryItem {
+}, expirations: Map<number, ItemExpiration>): InventoryItem {
   const currentQuantity = row.currentQuantity ?? 0;
   const quantityToAdd = suggestedQuantity(currentQuantity, row.targetQuantity);
 
@@ -254,6 +256,7 @@ function mapInventoryItem(row: {
     ...row,
     currentQuantity,
     isArchived: row.isArchived === 1,
+    expiration: expirations.get(row.id) ?? NO_EXPIRATION,
     status: statusFor(currentQuantity, row.targetQuantity, row.minimumQuantity),
     suggestedQuantity: quantityToAdd
   };
@@ -302,7 +305,8 @@ export function getInventoryItems(filter?: {
       filter?.query ? `%${filter.query}%` : null
     ) as Parameters<typeof mapInventoryItem>[0][];
 
-  const items = rows.map(mapInventoryItem);
+  const expirations = getItemExpirations(db, getExpirationContext());
+  const items = rows.map((row) => mapInventoryItem(row, expirations));
   return filter?.attentionOnly
     ? items.filter((item) => ["below_target", "low", "out_of_stock"].includes(item.status))
     : items;
@@ -347,7 +351,7 @@ export function getInventoryItemDetail(id: number) {
     | undefined;
 
   if (!row) return null;
-  return mapInventoryItem(row) as InventoryItemDetail;
+  return mapInventoryItem(row, getItemExpirations(db, getExpirationContext(), id)) as InventoryItemDetail;
 }
 
 export function getProductVariants(itemTypeId: number) {

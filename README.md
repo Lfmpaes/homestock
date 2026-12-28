@@ -34,6 +34,7 @@ The current app is a self-hosted, single-user MVP built with Next.js App Router 
 | ➕ Quick adjustments | Add or consume stock with movement history recorded automatically. |
 | 🧮 Corrections and undo | See what you have per purchase, set exact amounts with a reason, mark stock finished, record thrown-away or expired stock, move stock between storage spots, and undo any change with a new entry (nothing is ever deleted). Item, brand, and stock detail edits show up in History too. |
 | 🧾 Purchase tracking | Log purchases into a chosen brand or size (or add a new one on the spot), create inventory batches, and keep a clean audit trail. |
+| ⏰ Expiration tracking | See expired and "expires soon" states on inventory cards and item details, a "Use soon" dashboard section (expired items, then items expiring within 7 days), and which purchase to use first on the item page (expired stock is never suggested). |
 | 🛒 Shopping list | Combine automatic target-based suggestions with your own items, change amounts, hide and restore suggestions, mark purchases with brand, spot, dates, and price, group by category, and share as text, CSV, or a print view. |
 | 🖼️ Local image uploads | Validate, resize, convert to WebP, and store product images in `public/uploads`. |
 | 🔐 Local auth | Use a simple local account with username/password login and session cookies. |
@@ -70,6 +71,7 @@ Currently implemented:
 - ✅ Item detail, editing, and archive/restore workflows
 - ✅ Quantity adjustments
 - ✅ Purchase entries
+- ✅ Expiration tracking: expired and "expires soon" states, a dashboard "Use soon" section, and first-to-use purchase suggestions
 - ✅ Shopping list workflow
 - ✅ Movement history
 - ✅ Stock per purchase ("What you have"), exact-amount corrections, finish/thrown away/expired, moving stock between spots, undo, and item/brand change history
@@ -81,7 +83,7 @@ Currently implemented:
 Planned next:
 
 - 🏷️ Complete product and brand management
-- ⏰ Expiration-date views and alerts
+- ⏰ Expiration filters, sorting, alerts, and alert preferences
 - 📷 Barcode scanning
 - 👥 Household sharing
 - 📲 Offline writes (the minimal PWA is already available)

@@ -21,6 +21,7 @@ services:
       # The image already defaults to these; they are listed so they are easy to find and change.
       DATABASE_PATH: /app/data/homestock.db
       NODE_ENV: production
+      TZ: ${TZ:-UTC}
     volumes:
       - homestock-data:/app/data
       - homestock-uploads:/app/public/uploads

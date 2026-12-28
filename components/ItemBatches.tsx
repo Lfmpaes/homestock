@@ -8,9 +8,16 @@ import {
 } from "@/lib/actions";
 import type { ItemBatch } from "@/lib/batches";
 import type { InventoryItemDetail } from "@/lib/db";
+import {
+  daysUntil,
+  expirationStateFor,
+  findUseFirstBatchId,
+  type ExpirationContext
+} from "@/lib/expiration";
 import type { HistoryEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 import { variantLabel } from "@/lib/variants";
+import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "./ExpirationStatus";
 import { HistoryEntryRow } from "./HistoryEntryRow";
 import { VariantMessage } from "./VariantMessage";
 
@@ -27,7 +34,8 @@ export async function ItemBatches({
   showFinished,
   locations,
   notice,
-  error
+  error,
+  expirationContext
 }: {
   item: InventoryItemDetail;
   batches: ItemBatch[];
@@ -36,12 +44,14 @@ export async function ItemBatches({
   locations: LocationOption[];
   notice?: string;
   error?: string;
+  expirationContext: ExpirationContext;
 }) {
   const { t, text, unitShort, date, locale } = await getTranslator();
   const noticeKey = batchNotices.find((key) => key === notice);
   const unit = unitShort(item.unit);
   const toggleHref = showFinished ? `/inventory/${item.id}` : `/inventory/${item.id}?finished=1`;
   const showFinishedValue = showFinished ? "1" : "";
+  const useFirstBatchId = item.isArchived ? null : findUseFirstBatchId(batches, expirationContext);
 
   return (
     <section className="card card-pad item-batches-panel" id="stock">
@@ -59,6 +69,14 @@ export async function ItemBatches({
             const name = variantLabel(batch);
             const finished = batch.quantity <= 0;
             const canChange = !item.isArchived && !batch.variantArchived;
+            const expirationState = expirationStateFor(batch.expirationDate, expirationContext);
+            const days = daysUntil(batch.expirationDate, expirationContext.today);
+            const showExpiration =
+              canChange && !finished && hasExpirationAlert(expirationState);
+            const relative =
+              showExpiration && days !== null ? expirationRelativeText(days, t.expiration) : null;
+            const isUseFirst = useFirstBatchId === batch.id && expirationState !== "expired";
+            const isExpiredRow = showExpiration && expirationState === "expired";
             const otherLocations = locations.filter((location) => location.id !== batch.locationId);
             const hidden = (
               <>
@@ -69,18 +87,40 @@ export async function ItemBatches({
             );
 
             return (
-              <article className={finished ? "batch-card is-finished" : "batch-card"} key={batch.id}>
+              <article
+                className={[
+                  "batch-card",
+                  finished ? "is-finished" : "",
+                  isUseFirst ? "is-use-first" : ""
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                key={batch.id}
+              >
                 <div className="batch-summary">
                   <div className="batch-info">
                     <div className="item-product-heading">
                       <strong>{name}</strong>
                       {finished ? <span className="chip not_configured">{t.batches.finishedChip}</span> : null}
                       {batch.variantArchived ? <span className="chip not_configured">{t.batches.archivedChip}</span> : null}
+                      {showExpiration ? <ExpirationChip state={expirationState} /> : null}
                     </div>
+                    {isUseFirst ? (
+                      <p className="batch-use-first">
+                        <strong>{t.expiration.useFirst}</strong>
+                        <span>{t.expiration.useFirstHelp}</span>
+                      </p>
+                    ) : null}
+                    {isExpiredRow ? <p className="muted batch-expired-help">{t.expiration.expiredHelp}</p> : null}
                     <p className="muted">{batch.locationName ? text(batch.locationName) : t.batches.noSpot}</p>
                     <p className="muted batch-meta">
                       {batch.purchaseDate ? <span>{t.batches.bought(date(batch.purchaseDate))}</span> : null}
-                      {batch.expirationDate ? <span>{t.batches.expires(date(batch.expirationDate))}</span> : null}
+                      {batch.expirationDate && days !== null ? (
+                        <span className="batch-expiration-date">
+                          {isExpiredRow ? t.expiration.expiredOn(date(batch.expirationDate)) : t.batches.expires(date(batch.expirationDate))}
+                          {relative ? ` · ${relative}` : ""}
+                        </span>
+                      ) : null}
                       {batch.unitPrice !== null ? (
                         <span>
                           {t.batches.price(batch.unitPrice.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}
@@ -133,7 +173,7 @@ export async function ItemBatches({
                             <div className="form-row">
                               <label className="field">
                                 <span className="label">{t.batches.disposeKind}</span>
-                                <select className="select" name="kind">
+                                <select className="select" defaultValue={isExpiredRow ? "expired" : "discarded"} name="kind">
                                   <option value="discarded">{t.batches.thrownAway}</option>
                                   <option value="expired">{t.batches.expiredOption}</option>
                                 </select>

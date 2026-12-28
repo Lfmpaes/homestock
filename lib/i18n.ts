@@ -364,6 +364,27 @@ const en = {
       undone: "Change undone."
     }
   },
+  expiration: {
+    expired: "Expired",
+    expiringSoon: "Expires soon",
+    expiresToday: "Expires today",
+    expiresTomorrow: "Expires tomorrow",
+    expiresInDays: (days: number) => `Expires in ${days} days`,
+    expiredOn: (date: string) => `Expired on ${date}`,
+    expiredYesterday: "Expired yesterday",
+    expiredDaysAgo: (days: number) => `Expired ${days} days ago`,
+    useFirst: "Use this first",
+    useFirstHelp: "It is the next one to expire.",
+    expiredHelp: "Check it before using. If you throw it away, record it under Change.",
+    quantityExpired: (quantity: string) => `Expired: ${quantity}`,
+    quantityExpiringSoon: (quantity: string) => `Expires soon: ${quantity}`,
+    sectionTitle: "Use soon",
+    sectionSubtitle: (days: number) => `Expired, or expiring in the next ${days} days.`,
+    expiredGroup: (count: number) => `Expired (${count})`,
+    expiringSoonGroup: (count: number) => `Expires soon (${count})`,
+    showMore: (count: number) => `Show ${count} more`,
+    empty: "Nothing is close to its expiration date."
+  },
   shopping: {
     title: "Shopping list",
     openList: "Open list",
@@ -877,6 +898,28 @@ const ptBR: Dictionary = {
       detailsSaved: "Detalhes salvos.",
       undone: "Alteração desfeita."
     }
+  },
+  expiration: {
+    expired: "Vencido",
+    expiringSoon: "Vence em breve",
+    expiresToday: "Vence hoje",
+    expiresTomorrow: "Vence amanhã",
+    expiresInDays: (days: number) => `Vence em ${days} ${days === 1 ? "dia" : "dias"}`,
+    expiredOn: (date: string) => `Venceu em ${date}`,
+    expiredYesterday: "Venceu ontem",
+    expiredDaysAgo: (days: number) => `Venceu há ${days} ${days === 1 ? "dia" : "dias"}`,
+    useFirst: "Use este primeiro",
+    useFirstHelp: "É o próximo a vencer.",
+    expiredHelp: "Confira antes de usar. Se for jogar fora, registre em Alterar.",
+    quantityExpired: (quantity: string) => `Vencido: ${quantity}`,
+    quantityExpiringSoon: (quantity: string) => `Vence em breve: ${quantity}`,
+    sectionTitle: "Usar em breve",
+    sectionSubtitle: (days: number) =>
+      `Vencidos ou vencendo ${days === 1 ? "no próximo dia" : `nos próximos ${days} dias`}.`,
+    expiredGroup: (count: number) => `Vencidos (${count})`,
+    expiringSoonGroup: (count: number) => `Vence em breve (${count})`,
+    showMore: (count: number) => `Mostrar mais ${count}`,
+    empty: "Nada está perto da data de validade."
   },
   shopping: {
     title: "Lista de compras",

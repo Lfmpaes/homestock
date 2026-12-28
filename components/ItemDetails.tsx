@@ -2,9 +2,11 @@ import Image from "next/image";
 import { archiveItemAction, restoreItemAction, updateItemAction } from "@/lib/actions";
 import type { ItemBatch } from "@/lib/batches";
 import type { InventoryItemDetail, ProductVariant } from "@/lib/db";
+import type { ExpirationContext } from "@/lib/expiration";
 import type { HistoryEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
 import { trackingUnits } from "@/lib/units";
+import { ExpirationChip, hasExpirationAlert } from "./ExpirationStatus";
 import { ItemBatches, RecentChanges } from "./ItemBatches";
 import { ProductVariants } from "./ProductVariants";
 
@@ -31,7 +33,8 @@ export async function ItemDetails({
   showFinishedBatches,
   batchNotice,
   batchError,
-  recentChanges
+  recentChanges,
+  expirationContext
 }: {
   item: InventoryItemDetail;
   variants: ProductVariant[];
@@ -45,11 +48,22 @@ export async function ItemDetails({
   batchNotice?: string;
   batchError?: string;
   recentChanges: HistoryEntry[];
+  expirationContext: ExpirationContext;
 }) {
   const { t, text, unitLabel, unitShort } = await getTranslator();
   const topLevelCategories = categories.filter((category) => !category.parentCategoryId);
   const unitValues: string[] = trackingUnits.map((unit) => unit.value);
   const unitOptions = unitValues.includes(item.unit) ? unitValues : [item.unit, ...unitValues];
+  const unit = unitShort(item.unit);
+  const showExpiration = !item.isArchived && hasExpirationAlert(item.expiration.state);
+  const expiredAmount =
+    !item.isArchived && item.expiration.expiredQuantity > 0
+      ? t.expiration.quantityExpired(`${item.expiration.expiredQuantity} ${unit}`)
+      : null;
+  const soonAmount =
+    !item.isArchived && item.expiration.expiringSoonQuantity > 0
+      ? t.expiration.quantityExpiringSoon(`${item.expiration.expiringSoonQuantity} ${unit}`)
+      : null;
 
   return (
     <div className="item-detail-layout">
@@ -63,9 +77,18 @@ export async function ItemDetails({
             </div>
           )}
           <div className="item-detail-overview">
-            <span className={item.isArchived ? "chip not_configured" : `chip ${item.status}`}>
-              {item.isArchived ? t.common.archived : t.status[item.status]}
-            </span>
+            <div className="item-detail-chips">
+              <span className={item.isArchived ? "chip not_configured" : `chip ${item.status}`}>
+                {item.isArchived ? t.common.archived : t.status[item.status]}
+              </span>
+              {showExpiration ? <ExpirationChip state={item.expiration.state} /> : null}
+            </div>
+            {expiredAmount || soonAmount ? (
+              <p className="expiration-amounts">
+                {expiredAmount ? <span>{expiredAmount}</span> : null}
+                {soonAmount ? <span>{soonAmount}</span> : null}
+              </p>
+            ) : null}
             <span className="eyebrow">
               {text(item.categoryName)}
               {item.locationName ? ` • ${text(item.locationName)}` : ""}
@@ -86,6 +109,7 @@ export async function ItemDetails({
       <ItemBatches
         batches={batches}
         error={batchError}
+        expirationContext={expirationContext}
         finishedCount={finishedBatchCount}
         item={item}
         locations={locations}

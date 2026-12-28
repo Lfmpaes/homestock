@@ -31,6 +31,7 @@ Everything else (`.next`, `node_modules`, source) can be rebuilt. Back up the da
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_PATH` | `./data/homestock.db` | Database file. Relative paths resolve against the process working directory. The parent directory is created if it is missing. |
+| `TZ` | Server local time (Compose defaults to `UTC`) | Household time zone as an IANA name, such as `America/Sao_Paulo`; an unknown name silently falls back to UTC. Stock becomes expired at local midnight after its expiration date. |
 | `PORT` | `3000` | Port for `next start` (or pass `-p`). |
 | `-H` flag | all interfaces | Bind address, as in `next start -H 127.0.0.1`. Bind to `127.0.0.1` when a reverse proxy runs on the same host. |
 | `NODE_ENV` | `production` under `next start` | In production the login cookie is marked `Secure`; see [HTTPS](#https-and-reverse-proxy). |
@@ -69,6 +70,7 @@ docker volume create homestock-data
 docker volume create homestock-uploads
 docker run -d --name homestock --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
+  -e TZ=UTC \
   -v homestock-data:/app/data \
   -v homestock-uploads:/app/public/uploads \
   homestock:local

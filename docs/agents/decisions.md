@@ -33,5 +33,7 @@ v1.0 scope and work order live in `docs/agents/v1.md`. These defaults let agents
 - Quantities: whole packages remain the default. WP3 assessed REAL storage: safe for whole numbers; fractional values need rounding at the write boundary (done in `lib/batches.ts`/`lib/inventory.ts`, 3 decimals) but fractional UI and shopping math stay post-v1.0 (see `domain.md`).
 - Correction reasons: required for exact-amount corrections until WP10 adds the preference; optional notes for finish, thrown away/expired, and undo.
 - Expiration alert window: 7 days until WP10 adds the preference.
+- Expiration day: stock is still good on its expiration date and counts as expired from the next day, in the server time zone.
+- Use-first suggestion: never points at expired stock and appears only when there are at least two purchases in stock.
 - Images: one image per item type and one per variant. Batches have no images.
 - Targets: per item type only, with no brand-specific targets.

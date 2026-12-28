@@ -22,7 +22,8 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [x] Add batch detail and correction workflows with audit-safe movements.
 - [x] Improve shopping-list editing, removal, and completion for manual items.
 - [ ] Add history filters and richer export options.
-- [ ] Complete expiration views, filters, and expired-item states.
+- [x] Add expiration views and expired-item states (expired and "expires soon" indicators, dashboard "Use soon" section, and first-to-use purchase suggestions).
+- [ ] Add expiration filters and sorting.
 - [x] Add password change, account deletion, and session-management flows.
 - [ ] Add focused automated coverage for authentication, inventory math, shopping lists, uploads, and exports.
 - [ ] Document backup, restore, migrations, and production deployment.
@@ -33,7 +34,8 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 **Goal:** A stable, self-hostable single-user release that meets the PRD MVP acceptance criteria and can be upgraded in place without data loss. Includes everything in v0.1, plus:
 
 - [x] Versioned database migrations and responsible-user tracking on movements.
-- [ ] Batch-level expiration states, a dashboard expiration section, and a configurable alert window.
+- [x] Batch-level expiration states and a dashboard expiration section.
+- [ ] Configurable alert window.
 - [x] Full shopping-list lifecycle with variant-aware confirmation, category grouping, and text/CSV/print export.
 - [ ] Inventory search, filters, and sorting by brand, barcode, location, status, and expiration.
 - [x] Session revocation and failed-login protection (password change, session list, lockout, account deletion, CSV formula protection).
