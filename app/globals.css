@@ -2496,3 +2496,97 @@ summary:focus-visible {
     overflow-wrap: anywhere;
   }
 }
+
+/* WP6: Inventory filters, sorting, and card summary */
+.inventory-controls {
+  margin-bottom: 0.75rem;
+}
+
+.inventory-search-row {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 44rem;
+}
+
+.inventory-search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.inventory-results .inventory-grid {
+  align-items: start;
+}
+
+.item-card .stepper button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: transparent;
+}
+
+
+.inventory-fields label,
+.inventory-fields select {
+  min-width: 0;
+}
+
+.inventory-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  font-size: 0.875rem;
+}
+
+.inventory-fields select {
+  display: block;
+  margin-top: 0.25rem;
+  text-overflow: ellipsis;
+}
+
+.inventory-missing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 46px;
+}
+
+.inventory-options summary,
+.item-summary-disclosure summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  line-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.inventory-options summary:hover,
+.item-summary-disclosure summary:hover {
+  text-decoration: underline;
+}
+
+.item-summary-disclosure {
+  position: relative;
+  z-index: 1;
+  margin-block: -0.375rem -0.625rem;
+  overflow-wrap: anywhere;
+}
+
+.item-summary-entry {
+  display: grid;
+  gap: 0.25rem;
+  border-top: 1px solid var(--outline);
+  padding-block: 0.625rem;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 480px) {
+  .inventory-fields .inventory-wide {
+    grid-column: 1 / -1;
+  }
+
+  .inventory-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

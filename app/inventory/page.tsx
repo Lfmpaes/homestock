@@ -3,7 +3,8 @@ import type { SVGProps } from "react";
 import { AppShell } from "@/components/AppShell";
 import { InventoryCard } from "@/components/InventoryCard";
 import { requireUser } from "@/lib/auth";
-import { getInventoryItems } from "@/lib/db";
+import { db, getCategories, getLocations } from "@/lib/db";
+import { inventoryQuery, inventorySorts, inventorySummaries, parseInventoryView, queryInventory } from "@/lib/inventory-query";
 import { getTranslator } from "@/lib/locale";
 
 export const dynamic = "force-dynamic";
@@ -11,32 +12,43 @@ export const dynamic = "force-dynamic";
 export default async function InventoryPage({
   searchParams
 }: {
-  searchParams: Promise<{ archived?: string; category?: string; q?: string; error?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireUser();
   const params = await searchParams;
-  const showArchived = params.archived === "1";
-  const categoryKey = params.category === "food" || params.category === "cleaning" ? params.category : undefined;
-  const allCategoryParams = new URLSearchParams();
-  if (params.q) allCategoryParams.set("q", params.q);
-  if (showArchived) allCategoryParams.set("archived", "1");
-  const allCategoriesHref = allCategoryParams.size ? `/inventory?${allCategoryParams}` : "/inventory";
-  const items = getInventoryItems({ categoryKey, query: params.q, archived: showArchived });
+  const view = parseInventoryView(params);
+  const categories = getCategories();
+  const child = categories.find(c => c.id === view.category && c.parentCategoryId !== null);
+  if (child && !view.subcategory) {
+    view.category = child.parentCategoryId ?? undefined;
+    view.subcategory = child.id;
+  }
+  const showArchived = view.archived;
+  const toggle = inventoryQuery({ ...view, archived: !showArchived });
+  const activeCount = new URLSearchParams(inventoryQuery({ ...view, q: undefined, archived: false })).size;
+  const filtered = activeCount > 0 || !!view.q;
+  const parents = categories.filter(c => c.parentCategoryId === null);
+  const category = typeof view.category === "number" ? view.category : parents.find(c => c.categoryKey === view.category)?.id;
+  const items = queryInventory(db, view);
+  const summaries = inventorySummaries(db, items.map(item => item.id));
   const { t, text } = await getTranslator();
-  const itemCountLabel = showArchived ? t.inventory.archivedCount(items.length) : t.inventory.itemCount(items.length);
+  const labels = t.inventory;
+  const error = typeof params.error === "string" && [
+    "Stock adjustment must be a non-zero number.", "Item not found.", "Item has no active brand or version.", "Stock cannot go below zero."
+  ].includes(params.error) ? text(params.error)
+    : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
 
   return (
     <AppShell active="inventory" title={t.inventory.title}>
       <section className="page-header inventory-header">
         <div>
           <h1 className="title">{showArchived ? t.inventory.archivedTitle : t.inventory.title}</h1>
-          <p className="subtitle">{itemCountLabel}</p>
         </div>
         <div className="toolbar inventory-actions">
           <Link
             aria-label={showArchived ? t.inventory.showActive : t.inventory.showArchived}
             className="btn secondary icon-responsive"
-            href={showArchived ? "/inventory" : "/inventory?archived=1"}
+            href={toggle ? `/inventory?${toggle}` : "/inventory"}
           >
             <ArchiveIcon className="action-icon" aria-hidden="true" />
             <span>{showArchived ? t.inventory.activeItems : t.inventory.archived}</span>
@@ -52,40 +64,74 @@ export default async function InventoryPage({
         </div>
       </section>
 
-      <form className={`toolbar inventory-filter inventory-filter-bar${categoryKey ? " has-clear" : ""}`}>
-        {showArchived ? <input name="archived" type="hidden" value="1" /> : null}
-        <input className="input inventory-search" name="q" placeholder={t.inventory.searchPlaceholder} defaultValue={params.q ?? ""} />
-        <div className="segmented-control toolbar-segment" role="radiogroup" aria-label={t.inventory.categoryFilter}>
-          <label className="segment-option">
-            <input defaultChecked={categoryKey === "food"} name="category" type="radio" value="food" />
-            <span>{t.inventory.food}</span>
-          </label>
-          <label className="segment-option">
-            <input defaultChecked={categoryKey === "cleaning"} name="category" type="radio" value="cleaning" />
-            <span>{t.inventory.cleaning}</span>
-          </label>
+      <form className="inventory-controls" method="get" key={inventoryQuery(view)}>
+        {showArchived && <input name="archived" type="hidden" value="1" />}
+        <div className="inventory-search-row">
+          <input className="input" type="search" name="q" aria-label={labels.searchPlaceholder} placeholder={labels.searchPlaceholder} defaultValue={view.q} />
+          <button className="btn secondary" type="submit">{labels.search}</button>
+          {filtered && <Link className="btn ghost" href={showArchived ? "/inventory?archived=1" : "/inventory"}>{labels.clear}</Link>}
         </div>
-        <button className="btn secondary mobile-icon-button" type="submit" aria-label={t.inventory.filter}>
-          <FilterIcon className="action-icon" aria-hidden="true" />
-          <span>{t.inventory.filter}</span>
-        </button>
-        {categoryKey ? (
-          <a className="btn secondary mobile-icon-button" href={allCategoriesHref} aria-label={t.inventory.showAllCategories}>
-            <ClearFilterIcon className="action-icon" aria-hidden="true" />
-            <span>{t.inventory.all}</span>
-          </a>
-        ) : null}
+        <details className="inventory-options">
+          <summary>{labels.filters}{activeCount > 0 && ` (${activeCount})`}</summary>
+          <div className="inventory-fields">
+            <label>{labels.category}
+              <select className="select" name="category" defaultValue={category ?? ""}>
+                <option value="">{labels.all}</option>
+                {parents.map(c => <option key={c.id} value={c.id}>{text(c.name)}</option>)}
+              </select>
+            </label>
+            <label className="inventory-wide">{labels.subcategory}
+              <select className="select" name="subcategory" defaultValue={view.subcategory ?? ""}>
+                <option value="">{labels.all}</option>
+                {parents.map(parent => categories.filter(c => c.parentCategoryId === parent.id).map(c =>
+                  <option key={c.id} value={c.id}>{text(parent.name)} / {text(c.name)}</option>
+                ))}
+              </select>
+            </label>
+            <label>{labels.location}
+              <select className="select" name="location" defaultValue={view.location ?? ""}>
+                <option value="">{labels.all}</option>
+                {getLocations().map(l => <option key={l.id} value={l.id}>{text(l.name)}</option>)}
+              </select>
+            </label>
+            <label>{labels.stock}
+              <select className="select" name="status" defaultValue={view.status ?? ""}>
+                <option value="">{labels.all}</option>
+                {Object.entries(t.status).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+            <label className="inventory-wide">{labels.expiry}
+              <select className="select" name="expiring" defaultValue={view.expiring ?? ""}>
+                <option value="">{labels.all}</option>
+                <option value="soon">{t.expiration.expiringSoon}</option>
+                <option value="expired">{t.expiration.expired}</option>
+                <option value="any">{labels.alerts}</option>
+              </select>
+            </label>
+            <label className="inventory-wide">{labels.sort}
+              <select className="select" name="sort" defaultValue={view.sort}>
+                {inventorySorts.map(key => <option key={key} value={key}>{labels[key]}</option>)}
+              </select>
+            </label>
+            <label className="inventory-missing">
+              <input type="checkbox" name="missingImage" value="1" defaultChecked={view.missingImage} /> {labels.missing}
+            </label>
+            <button type="submit" className="btn">{labels.apply}</button>
+          </div>
+        </details>
       </form>
 
-      {params.error ? <p className="error">{text(params.error)}</p> : null}
+      {error && <p className="error" role="alert">{error}</p>}
 
       <section className="inventory-results">
         {items.length ? (
           <div className="grid inventory-grid">
             {items.map((item) => (
-              <InventoryCard item={item} key={item.id} />
+              <InventoryCard view={inventoryQuery(view)} summary={summaries.get(item.id)} item={item} key={item.id} />
             ))}
           </div>
+        ) : filtered ? (
+          <p className="muted">{labels.noMatches}</p>
         ) : (
           <div className="card card-pad empty-state">
             <p className="subtitle">{showArchived ? t.inventory.noArchived : t.inventory.emptyState}</p>
@@ -126,25 +172,6 @@ function ArchiveIcon(props: IconProps) {
       <path d="M4.5 7.5h15v11a1.8 1.8 0 0 1-1.8 1.8H6.3a1.8 1.8 0 0 1-1.8-1.8v-11Z" />
       <path d="M3.5 4.2h17v3.3h-17z" />
       <path d="M9.3 11.2h5.4" />
-    </svg>
-  );
-}
-
-function FilterIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M4.5 6.5h15" />
-      <path d="M7.5 12h9" />
-      <path d="M10.5 17.5h3" />
-    </svg>
-  );
-}
-
-function ClearFilterIcon(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <path d="M5 5 19 19" />
-      <path d="M19 5 5 19" />
     </svg>
   );
 }

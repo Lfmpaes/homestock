@@ -1,11 +1,12 @@
 import Database from "better-sqlite3";
 import { mkdirSync } from "fs";
 import path from "path";
-import { getExpirationContext, getItemExpirations, NO_EXPIRATION, type ItemExpiration } from "./expiration";
+import { getExpirationContext, getItemExpirations } from "./expiration";
 import { enableWalMode, seedDefaults } from "./db-startup";
 import { runMigrations } from "./migrations";
 import { countOpenShoppingRows } from "./shopping";
-import { statusFor, suggestedQuantity, type StockStatus } from "./stock";
+import { mapInventoryItem, getInventoryItems as listInventoryItems, type InventoryItem, type CategoryKey } from "./inventory-query";
+export type { InventoryItem, CategoryKey } from "./inventory-query";
 import { variantLabel } from "./variants";
 
 const dbPath = process.env.DATABASE_PATH ?? "./data/homestock.db";
@@ -28,7 +29,6 @@ if (process.env.NODE_ENV !== "production") {
 enableWalMode(db);
 db.pragma("foreign_keys = ON");
 
-export type CategoryKey = "food" | "cleaning" | "custom";
 export type DashboardStats = {
   itemTypes: number;
   totalUnits: number;
@@ -36,25 +36,6 @@ export type DashboardStats = {
   outOfStock: number;
   shoppingItems: number;
   movements: number;
-};
-
-export type InventoryItem = {
-  id: number;
-  name: string;
-  categoryId: number;
-  categoryName: string;
-  categoryKey: CategoryKey;
-  unit: string;
-  targetQuantity: number | null;
-  minimumQuantity: number | null;
-  imagePath: string | null;
-  locationName: string | null;
-  currentQuantity: number;
-  variantsCount: number;
-  isArchived: boolean;
-  expiration: ItemExpiration;
-  status: StockStatus;
-  suggestedQuantity: number;
 };
 
 export type InventoryItemDetail = InventoryItem & {
@@ -204,82 +185,8 @@ export function getManagedLocations() {
   }));
 }
 
-function mapInventoryItem(row: {
-  id: number;
-  name: string;
-  categoryId: number;
-  categoryName: string;
-  categoryKey: CategoryKey;
-  unit: string;
-  targetQuantity: number | null;
-  minimumQuantity: number | null;
-  imagePath: string | null;
-  locationName: string | null;
-  currentQuantity: number | null;
-  variantsCount: number;
-  isArchived: number;
-}, expirations: Map<number, ItemExpiration>): InventoryItem {
-  const currentQuantity = row.currentQuantity ?? 0;
-  const quantityToAdd = suggestedQuantity(currentQuantity, row.targetQuantity);
-
-  return {
-    ...row,
-    currentQuantity,
-    isArchived: row.isArchived === 1,
-    expiration: expirations.get(row.id) ?? NO_EXPIRATION,
-    status: statusFor(currentQuantity, row.targetQuantity, row.minimumQuantity),
-    suggestedQuantity: quantityToAdd
-  };
-}
-
-export function getInventoryItems(filter?: {
-  categoryKey?: CategoryKey;
-  attentionOnly?: boolean;
-  query?: string;
-  archived?: boolean;
-}) {
-  const rows = db
-    .prepare(
-      `SELECT
-        it.id,
-        it.name,
-        c.id as categoryId,
-        c.name as categoryName,
-        c.category_key as categoryKey,
-        it.control_unit as unit,
-        it.target_quantity as targetQuantity,
-        it.minimum_quantity as minimumQuantity,
-        it.image_path as imagePath,
-        sl.name as locationName,
-        COALESCE(SUM(ib.quantity), 0) as currentQuantity,
-        COUNT(DISTINCT pv.id) as variantsCount,
-        it.is_archived as isArchived
-      FROM item_types it
-      JOIN categories c ON c.id = it.category_id
-      LEFT JOIN storage_locations sl ON sl.id = it.default_location_id
-      LEFT JOIN product_variants pv ON pv.item_type_id = it.id AND pv.is_archived = 0
-      LEFT JOIN inventory_batches ib ON ib.product_variant_id = pv.id
-      WHERE it.is_archived = ?
-        AND (? IS NULL OR c.category_key = ?)
-        AND (? IS NULL OR it.name LIKE ? OR pv.brand LIKE ? OR pv.commercial_name LIKE ?)
-      GROUP BY it.id
-      ORDER BY it.updated_at DESC, it.name ASC`
-    )
-    .all(
-      filter?.archived ? 1 : 0,
-      filter?.categoryKey ?? null,
-      filter?.categoryKey ?? null,
-      filter?.query ? `%${filter.query}%` : null,
-      filter?.query ? `%${filter.query}%` : null,
-      filter?.query ? `%${filter.query}%` : null,
-      filter?.query ? `%${filter.query}%` : null
-    ) as Parameters<typeof mapInventoryItem>[0][];
-
-  const expirations = getItemExpirations(db, getExpirationContext());
-  const items = rows.map((row) => mapInventoryItem(row, expirations));
-  return filter?.attentionOnly
-    ? items.filter((item) => ["below_target", "low", "out_of_stock"].includes(item.status))
-    : items;
+export function getInventoryItems(filter?: Parameters<typeof listInventoryItems>[1]) {
+  return listInventoryItems(db, filter);
 }
 
 export function getInventoryItemDetail(id: number) {

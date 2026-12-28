@@ -67,7 +67,7 @@ Currently implemented:
 - ✅ Username/password login with failed-login lockout
 - ✅ Account and security settings: change password, signed-in devices, delete account
 - ✅ Dashboard overview
-- ✅ Inventory management
+- ✅ Inventory management with search (name, brand, barcode, spot, notes), filters (group, subgroup, spot, status, expiration, missing photo, archived), sorting, and expandable card summaries
 - ✅ Item detail, editing, and archive/restore workflows
 - ✅ Quantity adjustments
 - ✅ Purchase entries

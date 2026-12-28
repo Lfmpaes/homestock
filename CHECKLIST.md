@@ -156,11 +156,11 @@ This checklist reflects the current repository implementation, not only the broa
 
 - [x] Product variants ("brands & sizes") can be added, edited, archived, restored, and marked as usual from the item detail page, and chosen when registering a purchase. Shopping-list confirmation can choose a variant too.
 - [x] Inventory batches are listed on the item detail page ("What you have") with details editing, exact-amount corrections, finish, discard/expired, transfers, and undo.
-- [~] Expiration dates can be captured on purchases and are used for consumption order, with expired and "expires soon" states on inventory cards and item details, a "Use soon" dashboard section, and first-to-use purchase suggestions (fixed 7-day window, server time zone); expiration filters, sorting, alerts, and alert preferences remain missing.
+- [~] Expiration dates can be captured on purchases and are used for consumption order, with expired and "expires soon" states on inventory cards and item details, a "Use soon" dashboard section, first-to-use purchase suggestions, and inventory expiration filters/sorting (fixed 7-day window, server time zone); in-app alert indicators and alert preferences remain missing (WP10).
 - [~] Unit price can be captured on purchases, but price/cost information is not surfaced in reports or item details.
-- [~] Barcode is a manual text field on each variant; lookup/search arrives in WP6 and scanning is post-v1.0.
+- [x] Barcode is a manual text field on each variant and is searchable on the inventory page (scanning is post-v1.0).
 - [x] Item type, category, location, and product variant archive/restore workflows are available (variants can be archived only when out of stock, and an item keeps one active variant).
-- [~] Search and filtering exist on the inventory page, but not for history, shopping list, batches, variants, locations, or expiration status.
+- [x] Search, filtering, and sorting exist for inventory (name, brand, barcode, notes, group, subgroup, spot, status, expiration, missing photo, archived) and history (item, group, change type, date range, pagination), plus category filter/grouping on the shopping list.
 - [~] Settings page exists with appearance, language, account and security management, and inventory export access, but it does not yet include household preferences, unit/currency preferences, notifications, import, or backup/restore workflows.
 - [x] Responsive layout is implemented, and the minimal PWA (installability and offline reading) is in place. The offline write queue is intentionally out of scope for v1.0.
 
@@ -221,8 +221,8 @@ This checklist reflects the current repository implementation, not only the broa
 ### Expiration and Waste Reduction
 
 - [x] Approaching-expiration dashboard section. ("Use soon" lists expired items, then items expiring within 7 days.)
-- [ ] Expiration date filters.
-- [ ] Expiration date sorting.
+- [x] Expiration date filters.
+- [x] Expiration date sorting.
 - [ ] Expiration alerts.
 - [x] Expired item state. (Expired and "expires soon" states with text and icon on inventory cards and item details; fixed 7-day window.)
 - [x] Batch consumption suggestions based on nearest expiration. (The item page marks the purchase to use first; expired stock is never recommended.)

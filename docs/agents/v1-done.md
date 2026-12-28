@@ -72,6 +72,17 @@ Guides: `domain.md`, `ui.md`.
 
 Notes: domain logic is in `lib/shopping.ts` (rules in `domain.md`). No schema change: per-suggestion state uses the existing `shopping_list_items` table. Exports are `/api/export/shopping-list?format=txt|csv` and the print view is `/shopping-list/print`; both honor the `category` and `group` query parameters of the list page.
 
+### WP6 — Inventory search, filters, and sorting (FR-13)
+
+Guides: `ui.md`.
+
+- [x] Search by item name, brand, commercial name, version, barcode, category/subcategory, location, and notes.
+- [x] Filters: group (category), smaller group (subcategory), storage spot (location), stock status, expiration (expiring soon / expired / any), missing photo, and archived, kept in the URL query string.
+- [x] Sorting: name (default, stable for quick `+/-`), lowest stock, largest gap from target, nearest expiration, and recently updated.
+- [x] Expandable card summary (`<details>`) showing active brands/versions, quantities, locations, and expiration dates via a bulk query.
+
+Notes: pure query/filter/sort/summary module lives in `lib/inventory-query.ts` (covered by `tests/inventory-query.test.ts`); `getInventoryItems` in `lib/db.ts` remains backward-compatible for existing callers.
+
 ### WP7 — History filters and pagination (FR-15)
 
 Guides: `ui.md`.

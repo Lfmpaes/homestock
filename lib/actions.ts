@@ -27,6 +27,7 @@ import {
   transferBatchStock,
   updateBatchDetails
 } from "./batches";
+import { inventoryQuery, parseInventoryView } from "./inventory-query";
 import { addItemStock, adjustItemStock, InventoryMutationError } from "./inventory";
 import {
   archiveItemType,
@@ -411,13 +412,16 @@ export async function adjustItemAction(formData: FormData) {
   const delta = numberValue(formData, "delta");
   const reason = optionalText(formData, "reason") ?? (delta > 0 ? "Added by hand" : "Used at home");
 
-  if (!itemTypeId || delta === 0) redirect("/inventory");
+  const view = parseInventoryView(Object.fromEntries(new URLSearchParams(optionalText(formData, "view") ?? "")));
+  const params = new URLSearchParams(inventoryQuery(view));
+  if (!itemTypeId) redirect(params.size ? `/inventory?${params}` : "/inventory");
 
   try {
     adjustItemStock(db, { itemTypeId, delta, reason, userId: user.id });
   } catch (error) {
     if (error instanceof InventoryMutationError) {
-      redirect(`/inventory?error=${encodeURIComponent(error.message)}`);
+      params.set("error", error.message);
+      redirect(`/inventory?${params}`);
     }
     throw error;
   }
