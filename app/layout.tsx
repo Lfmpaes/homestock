@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { Toaster } from "@/components/ui/sonner";
+import { appearanceScript } from "@/lib/appearance";
 import { getLocale, getTranslator } from "@/lib/locale";
 import "./globals.css";
 
@@ -10,24 +11,6 @@ import "./globals.css";
 // randomly answer with file URLs that crash the font loader. The width axis draws the condensed amounts.
 const headingFont = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-heading" });
 const bodyFont = Figtree({ subsets: ["latin"], variable: "--font-sans" });
-
-const themeScript = `
-(() => {
-  const storageKey = "homestock-theme";
-  const stored = (() => {
-    try {
-      return localStorage.getItem(storageKey);
-    } catch {
-      return null;
-    }
-  })();
-  const preference = stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const theme = preference === "system" ? (systemDark ? "dark" : "light") : preference;
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
-})();
-`;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getTranslator();
@@ -52,6 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // Keep in sync with --background in app/globals.css (light and dark themes).
+// The default palette, for browsers without JavaScript. The appearance script adds the color of the chosen one.
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f3f0f3" },
@@ -65,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang={locale} className={`${headingFont.variable} ${bodyFont.variable}`} suppressHydrationWarning>
       <body>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: appearanceScript }} />
         <ServiceWorkerRegister />
         {children}
         <Toaster label={t.alerts.title} />

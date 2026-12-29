@@ -19,7 +19,7 @@ export function CheckOffButton({ label, describedBy }: { label: string; describe
       type="submit"
       variant="ghost"
     >
-      <span className="flex size-7 items-center justify-center rounded-full border-2 border-input text-transparent transition-[background-color,border-color,color,scale] duration-200 ease-out group-hover/check:border-level-ok group-hover/check:bg-success-bg group-hover/check:text-success group-data-checking/check:scale-110 group-data-checking/check:border-level-ok group-data-checking/check:bg-level-ok group-data-checking/check:text-white dark:group-data-checking/check:text-[#2a1426]">
+      <span className="flex size-7 items-center justify-center rounded-full border-2 border-input text-transparent transition-[background-color,border-color,color,scale] duration-200 ease-out group-hover/check:border-level-ok group-hover/check:bg-success-bg group-hover/check:text-success group-data-checking/check:scale-110 group-data-checking/check:border-level-ok group-data-checking/check:bg-level-ok group-data-checking/check:text-on-level">
         <Check aria-hidden="true" className="size-4" strokeWidth={3.5} />
       </span>
     </Button>

@@ -12,6 +12,10 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 
 ## [Unreleased]
 
+### Added
+
+- **Color palettes:** choose between Larder (default), Original (the Teal-Sage colors of v0.1.0), Azulejo, Matcha, and Papaya in Settings. Each has a light and a dark theme, applies at once on every open tab, and is remembered on the device.
+
 ### Changed
 
 - **New "Larder" interface on every screen:** aubergine, porcelain, and butter palette in light and dark, `Bricolage Grotesque` + `Figtree` fonts, and illustrated containers that fill to the real stock level when an item has no photo.

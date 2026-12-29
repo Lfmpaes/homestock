@@ -16,9 +16,18 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 - **Corners:** 22px cards (`rounded-2xl`), 28px heroes (`rounded-3xl`), 14px insets (`rounded-inset`), 12px controls (`rounded-lg`).
 - **Motion** is short (`150–300ms`) and shows a change: levels rise, amounts roll, checked rows strike through. Amounts update at once through `useFormStatus().data` while the plain server action runs, so forms still work without JavaScript.
 
+## Color Palettes
+
+- People choose one of five palettes in Settings, each with a light and a dark theme: **Larder** (default), **Original** (the first Teal-Sage look), **Azulejo** (cobalt and lemon), **Matcha** (green tea and olive), and **Papaya** (papaya and espresso). The names above for colors, such as "butter", describe Larder; the token does the same job in every palette.
+- All colors live in `app/palettes.css`. Its header explains how to add a palette. Never put a color literal or a `dark:` color in a component; add a token to every palette instead.
+- `data-palette` and `data-theme` on `<html>` are set only by the script in `lib/appearance.ts`. It runs before the first paint and also handles other tabs, system changes, and the browser's `theme-color`. To change the look from code, dispatch its `appearanceEvent`, as `components/ThemeSettings.tsx` does.
+- Previews wrap an element in `data-palette` or `data-theme` and use the normal tokens, so they never copy colors.
+- Use `panel-surface` for the hero panel. It gives vessels, buttons, and focus rings inside it colors that work on that panel, which is dark or vivid in some palettes.
+- Text on `level-*` colors uses `on-level`. Text needs 4.5:1 and outlines 3:1 in all ten combinations.
+
 ## Component Notes
 
-- Style with Tailwind utilities and `components/ui/*`. `app/globals.css` only holds the palette tokens, element defaults, and the offline, reduced-motion, and print rules; do not add component classes there.
+- Style with Tailwind utilities and `components/ui/*`. `app/globals.css` only holds token aliases, element defaults, and the offline, reduced-motion, and print rules; do not add component classes there.
 - `Bricolage_Grotesque` and `Figtree` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so the font loader always fetches valid font URLs.
 - `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
 - Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonRibbon.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
@@ -26,7 +35,6 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 - Pages use `mx-auto w-full space-y-6` inside `<AppShell>` with a `max-w-*` that fits the content (`max-w-7xl` for grids, `max-w-3xl` or less for forms and settings), and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
 - Use `components/SegmentedControl.tsx` for a small set of radio choices, `components/SectionCollapsible.tsx` for content that starts closed (`tone="danger"` for destructive forms), and `components/InventoryFilterSheet.tsx` for filter drawers (inventory and history).
 - The inventory grid/list choice is a per-device cookie (`lib/inventory-layout.ts`), so the server renders the right layout without a shift.
-
 - Start pages with `components/PageHeader.tsx`, show empty lists with `components/EmptyState.tsx`, and page long lists with `components/Pagination.tsx`.
 - Container query upper bounds are written `@max-2xl:` in Tailwind v4. `max-@2xl:` silently generates nothing.
 
@@ -35,7 +43,7 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 - Never use purple/indigo gradients, decorative glows, gratuitous glassmorphism, or background blobs.
 - Never ship uneven card heights in the same grid row; reserve consistent structure/slots and anchor footers (`mt-auto`).
 - Never use raw browser `<details>/<summary>` triangles in main product UI; use `Collapsible`, `Popover`, `Sheet`, or `Dialog` primitives from `components/ui/`.
-- Never invent hardcoded colors outside the palette tokens in `app/globals.css` (light and dark must always stay in sync).
+- Never invent hardcoded colors outside the palette tokens in `app/palettes.css` (light and dark must always stay in sync).
 - Always use `tabular-nums` on quantities, counts, deltas, prices, and dates, and `text-wrap: balance` on headings.
 - Apply concentric border radii on nested containers (`outerRadius = innerRadius + padding`), optical alignment on icon+text controls, and fast `ease-out` micro-interactions (`150–220ms`, GPU-only `transform`/`opacity`, respecting `prefers-reduced-motion`).
 - Keep touch targets at least `44×44px` on mobile, WCAG AA contrast (`≥ 4.5:1`), full keyboard support, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
@@ -63,12 +71,12 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 
 ## PWA and Offline
 
-- The manifest lives in `app/manifest.ts`; theme colors there and in the `viewport` export of `app/layout.tsx` mirror `--background` in `app/globals.css`. Update them together if the background tokens change.
+- The manifest lives in `app/manifest.ts`; theme colors there and in the `viewport` export of `app/layout.tsx` mirror Larder's `--background` in `app/palettes.css`. Update them together if it changes.
 - `public/sw.js` is plain JavaScript and is registered only in production builds by `components/ServiceWorkerRegister.tsx`. Bump its `VERSION` when its caching rules change.
 - It uses two caches: a static cache (offline page, icons, hashed `/_next/static` assets) and a private pages cache (app pages and uploaded photos) named `homestock-pages-*`. Anything that shows household data belongs in the private pages cache so `clearOfflinePageCaches()` (`lib/offline.ts`) removes it on sign-out.
 - Never cache POSTs or server actions, `/api/`, `/login`, `/setup`, or redirect responses. When adding a new top-level app route, add its path prefix to `APP_PAGE_PREFIXES` in `public/sw.js` to make it readable offline.
 - `components/OfflineStatus.tsx` shows the polite `role="status"` offline banner and blocks POST form submits while offline (GET search and filter forms keep working). There is no offline write queue in v1.0.
-- The offline fallback page is the `/offline` route handler. It carries every locale and picks one on the device, so new copy for it goes in `lib/i18n.ts` under `offline`.
+- The offline fallback page is the `/offline` route handler. It carries every locale and picks one on the device, so new copy for it goes in `lib/i18n.ts` under `offline`. It inlines `app/palettes.css`; bump `VERSION` in `public/sw.js` when that file changes, so devices fetch the page again.
 
 ## UI Copy
 

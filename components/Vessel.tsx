@@ -119,7 +119,7 @@ export function Vessel({ shape, pigment, fill, Icon, className, stroke = 2, dela
       {Icon ? (
         <>
           <rect fill="var(--vessel-label)" height="21" rx="3" stroke="currentColor" strokeWidth={stroke * 0.75} width="21" x="21.5" y={label - 10.5} />
-          <Icon className="text-[#3d1837]" height={13} strokeWidth={2} width={13} x={25.5} y={label - 6.5} />
+          <Icon className="text-(--on-vessel-label)" height={13} strokeWidth={2} width={13} x={25.5} y={label - 6.5} />
         </>
       ) : null}
     </svg>

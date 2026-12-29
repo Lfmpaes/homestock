@@ -13,7 +13,7 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(42_20_38/0.24)] hover:bg-primary-hover",
+        default: "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.16),0_1px_2px_rgb(var(--shade)/0.24)] hover:bg-primary-hover",
         secondary: "bg-secondary text-secondary-foreground hover:bg-surface-high active:bg-surface-highest",
         outline: "bg-surface text-foreground shadow-key hover:bg-surface-low active:bg-secondary dark:bg-surface-container dark:hover:bg-surface-high",
         ghost: "text-muted-foreground hover:bg-secondary hover:text-foreground active:bg-surface-high",

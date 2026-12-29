@@ -23,7 +23,7 @@ export async function AuthScreen({ title, hint, empty = false, children }: { tit
   const { t } = await getTranslator();
   return (
     <main className="grid min-h-dvh max-md:grid-rows-[auto_1fr] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:p-3">
-      <div className="flex flex-col justify-between gap-8 overflow-hidden bg-panel px-5 pt-5 pb-7 text-on-panel max-md:rounded-b-3xl md:rounded-3xl md:p-9 lg:p-12">
+      <div className="flex flex-col justify-between gap-8 overflow-hidden panel-surface px-5 pt-5 pb-7 max-md:rounded-b-3xl md:rounded-3xl md:p-9 lg:p-12">
         <p className="flex items-center gap-2.5">
           <BrandMark className="bg-primary text-primary-foreground" />
           <Wordmark />

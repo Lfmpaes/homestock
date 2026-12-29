@@ -79,7 +79,7 @@ export function StockReadout({ quantity, target, minimum, unit, locale, layout, 
     <div className={cn("min-w-0", layout === "row" && "w-24 @2xl:w-28 @4xl:w-36")}>
       <div className="flex items-baseline justify-between gap-2">
         <p className="flex min-w-0 items-baseline gap-1 text-muted-foreground tabular-nums">
-          <span className={cn("figures inline-block overflow-hidden text-foreground", hero ? "text-7xl leading-[0.95]" : layout === "row" ? "text-xl leading-6" : "text-[1.75rem] leading-8")}>
+          <span className={cn("figures inline-block shrink-0 overflow-hidden text-foreground", hero ? "text-7xl leading-[0.95]" : layout === "row" ? "text-xl leading-6" : "text-[1.75rem] leading-8")}>
             <span className={cn("inline-block", delta > 0 ? "animate-roll-up" : delta < 0 && "animate-roll-down")} key={amount}>{amount}</span>
           </span>{" "}
           <span className={cn("truncate", hero ? "text-lg font-medium" : "text-xs font-medium")}>

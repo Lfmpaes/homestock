@@ -41,7 +41,10 @@ export default async function SettingsPage({
             labels={{
               title: t.settings.appearance,
               groupLabel: t.settings.themePreference,
-              options: { system: t.settings.themeSystem, light: t.settings.themeLight, dark: t.settings.themeDark }
+              options: { system: t.settings.themeSystem, light: t.settings.themeLight, dark: t.settings.themeDark },
+              colors: t.settings.colors,
+              paletteGroup: t.settings.paletteGroup,
+              palettes: t.settings.palettes
             }}
           />
           <LanguageSettings labels={{ title: t.settings.language, apply: t.settings.languageApply }} locale={locale} />

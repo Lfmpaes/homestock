@@ -50,7 +50,7 @@ export default async function DashboardPage() {
   return (
     <AppShell active="dashboard">
       <div className="mx-auto w-full max-w-7xl space-y-5 md:space-y-6">
-        <section aria-labelledby="home-title" className="animate-rise overflow-hidden rounded-3xl bg-panel px-4 pt-6 pb-6 text-on-panel sm:px-7 sm:pt-8 sm:pb-8 lg:px-9">
+        <section aria-labelledby="home-title" className="animate-rise overflow-hidden panel-surface rounded-3xl px-4 pt-6 pb-6 sm:px-7 sm:pt-8 sm:pb-8 lg:px-9">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
             <div className="min-w-0 max-w-2xl">
               <h1 className="text-[2.6rem] leading-[0.95] font-extrabold sm:text-6xl lg:text-[4.25rem]" id="home-title">

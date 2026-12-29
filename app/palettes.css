@@ -1,0 +1,611 @@
+/*
+ * The color palettes. This file is plain CSS because the offline page (app/offline/route.ts) inlines it.
+ *
+ * `data-palette` and `data-theme` normally sit on <html>, where the script in app/layout.tsx sets them. They also
+ * work on any element inside, so the previews in Settings show the real colors:
+ *   - `data-palette` alone keeps the page's light or dark theme.
+ *   - `data-theme` alone keeps the page's palette.
+ * Do not put both on an inner element.
+ *
+ * To add a palette, add its light and dark blocks here, its id to `palettes` in lib/appearance.ts, and its name to
+ * lib/i18n.ts. Check text contrast (4.5:1) on every surface in both themes.
+ */
+
+/* What palettes derive from their main colors, unless one says otherwise. */
+:root,
+[data-palette],
+[data-theme] {
+  color-scheme: light;
+  --plank: var(--primary);
+  --feature: var(--primary);
+  --on-feature: var(--on-primary);
+  --highlight: var(--panel);
+  --on-highlight: var(--on-panel);
+
+  /* On the hero panel: vessels, their glass, and the main button. */
+  --panel-ink: var(--vessel-ink);
+  --panel-glass: var(--glass);
+  --panel-action: var(--primary);
+  --panel-action-hover: var(--primary-hover);
+  --on-panel-action: var(--on-primary);
+
+  --on-level: #fff;
+  --on-vessel-label: var(--vessel-ink);
+  --glass: rgb(255 255 255 / 0.62);
+  --tint: 20%;
+  --dock-opacity: 92%;
+
+  /* `--shade` tints shadows, `--line` hairlines. Both are bare channels. */
+  --line: var(--shade);
+  --border: rgb(var(--line) / 0.1);
+  --card-shadow: 0 0 0 1px rgb(var(--line) / 0.055), 0 1px 1px rgb(var(--shade) / 0.04), 0 10px 24px -14px rgb(var(--shade) / 0.16);
+  --card-shadow-hover: 0 0 0 1px rgb(var(--line) / 0.1), 0 2px 4px rgb(var(--shade) / 0.05), 0 18px 34px -16px rgb(var(--shade) / 0.26);
+  --key-shadow: 0 0 0 1px rgb(var(--line) / 0.08), 0 1px 0 rgb(var(--shade) / 0.14), 0 2px 5px -1px rgb(var(--shade) / 0.12);
+  --popover-shadow: 0 0 0 1px rgb(var(--line) / 0.08), 0 4px 10px rgb(var(--shade) / 0.06), 0 24px 48px -16px rgb(var(--shade) / 0.3);
+  --overlay: rgb(var(--shade) / 0.45);
+}
+
+[data-theme="dark"],
+[data-theme="dark"] [data-palette] {
+  color-scheme: dark;
+  --highlight: var(--primary);
+  --on-highlight: var(--on-primary);
+  --on-level: var(--on-primary);
+  --on-vessel-label: var(--on-primary);
+  --glass: rgb(var(--line) / 0.09);
+  --tint: 18%;
+  --dock-opacity: 88%;
+
+  --card-shadow: 0 0 0 1px rgb(var(--line) / 0.055), inset 0 1px 0 rgb(var(--line) / 0.04), 0 12px 24px -14px rgb(var(--shade) / 0.6);
+  --card-shadow-hover: 0 0 0 1px rgb(var(--line) / 0.14), inset 0 1px 0 rgb(var(--line) / 0.05), 0 18px 34px -16px rgb(var(--shade) / 0.8);
+  --key-shadow: 0 0 0 1px rgb(var(--line) / 0.08), inset 0 1px 0 rgb(var(--line) / 0.07), 0 1px 0 rgb(var(--shade) / 0.5);
+  --popover-shadow: 0 0 0 1px rgb(var(--line) / 0.1), 0 24px 48px -12px rgb(var(--shade) / 0.7);
+  --overlay: rgb(var(--shade) / 0.66);
+}
+
+/* Aubergine ink on porcelain, with butter yellow as the light inside the cupboard. The default. */
+:root,
+[data-palette="larder"],
+[data-palette="larder"] [data-theme="light"] {
+  --background: #f3f0f3;
+  --surface: #ffffff;
+  --surface-low: #f8f5f8;
+  --surface-container: #ede7ed;
+  --surface-high: #e3dae3;
+  --surface-highest: #d8cdd8;
+  --on-surface: #2a1426;
+  --on-surface-muted: #6a5566;
+  --outline-control: #9b8897;
+  --primary: #3d1837;
+  --primary-hover: #54264c;
+  --on-primary: #fff4cf;
+  --link: #7a2f6b;
+
+  --panel: #fbe28a;
+  --panel-raised: #fff0b8;
+  --on-panel: #3d1837;
+  --on-panel-muted: #6b4a3e;
+  --on-feature-muted: #d6bccb;
+
+  --warning: #844700;
+  --warning-bg: #ffe9b8;
+  --danger: #b02a14;
+  --danger-bg: #ffe0d8;
+  --success: #41631a;
+  --success-bg: #e4f0cd;
+  --level-ok: #7fa63f;
+  --level-low: #eb9a0b;
+  --level-out: #cf3d22;
+  --level-track: #e3dae3;
+
+  --beet: #b8406a;
+  --paprika: #dc5a32;
+  --turmeric: #e7a615;
+  --pistachio: #8db255;
+  --mint: #4aa48c;
+  --blueberry: #6272bd;
+  --oat: #cfa877;
+  --cocoa: #94604a;
+
+  --vessel-ink: #3d1837;
+  --vessel-label: #fffdf5;
+  --dock: #3d1837;
+  --on-dock: #e6d3de;
+  --dock-active: #fbe28a;
+  --on-dock-active: #3d1837;
+  --shade: 61 24 55;
+}
+
+:root[data-theme="dark"],
+[data-palette="larder"][data-theme="dark"],
+[data-palette="larder"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="larder"] {
+  --background: #160d15;
+  --surface: #22161f;
+  --surface-low: #2a1c27;
+  --surface-container: #332330;
+  --surface-high: #402d3c;
+  --surface-highest: #503a4b;
+  --on-surface: #f8eff4;
+  --on-surface-muted: #bca7b5;
+  --outline-control: #836b7c;
+  --primary: #fbe08a;
+  --primary-hover: #ffeaa6;
+  --on-primary: #2a1426;
+  --link: #f7d774;
+
+  --panel: #3a1c34;
+  --panel-raised: #4b2844;
+  --on-panel: #fdebb0;
+  --on-panel-muted: #d3b3bf;
+  --on-feature-muted: #6b4a3e;
+
+  --warning: #ffc95f;
+  --warning-bg: #46300f;
+  --danger: #ffa38e;
+  --danger-bg: #54201a;
+  --success: #bfdf8a;
+  --success-bg: #2e3d1a;
+  --level-ok: #a3c95f;
+  --level-low: #f7b13a;
+  --level-out: #f0694b;
+  --level-track: #463242;
+
+  --beet: #d9628a;
+  --paprika: #ec7650;
+  --turmeric: #f0b93c;
+  --pistachio: #a3c96b;
+  --mint: #62bda5;
+  --blueberry: #8492db;
+  --oat: #d9b88c;
+  --cocoa: #b57e65;
+
+  --vessel-ink: #f3dfe8;
+  --vessel-label: #fff4d6;
+  --dock: #3a2836;
+  --on-dock: #e6d3de;
+  --dock-active: #fbe28a;
+  --on-dock-active: #3d1837;
+  --shade: 8 3 7;
+  --line: 255 236 246;
+}
+
+/* HomeStock's first look: teal and sage on a pale morning blue. */
+[data-palette="original"],
+[data-palette="original"] [data-theme="light"] {
+  --background: #f8f9ff;
+  --surface: #ffffff;
+  --surface-low: #eff4ff;
+  --surface-container: #e5eeff;
+  --surface-high: #dce9ff;
+  --surface-highest: #d3e4fe;
+  --on-surface: #0b1c30;
+  --on-surface-muted: #404847;
+  --outline-control: #7f8b89;
+  --primary: #30635e;
+  --primary-hover: #4a7c77;
+  --on-primary: #ffffff;
+  --link: #30635e;
+
+  --panel: #b9e0d9;
+  --panel-raised: #dcf2ed;
+  --on-panel: #0f332f;
+  --on-panel-muted: #34544f;
+  --on-feature-muted: #c9e6e1;
+
+  --warning: #944a00;
+  --warning-bg: #ffdcc5;
+  --danger: #ba1a1a;
+  --danger-bg: #ffdad6;
+  --success: #2f6f4e;
+  --success-bg: #d9f4df;
+  --level-ok: #4f9a78;
+  --level-low: #e8893a;
+  --level-out: #c62f2a;
+  --level-track: #d3e1ee;
+
+  --beet: #a8526c;
+  --paprika: #c96b4c;
+  --turmeric: #d8ac53;
+  --pistachio: #8db16b;
+  --mint: #59a18e;
+  --blueberry: #6276af;
+  --oat: #c4ac86;
+  --cocoa: #896654;
+
+  --vessel-ink: #143f3b;
+  --vessel-label: #fbfffd;
+  --dock: #1b4743;
+  --on-dock: #cfe6e2;
+  --dock-active: #b9e0d9;
+  --on-dock-active: #0f332f;
+  --shade: 11 28 48;
+}
+
+[data-palette="original"][data-theme="dark"],
+[data-palette="original"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="original"] {
+  --background: #071417;
+  --surface: #101f23;
+  --surface-low: #172a2e;
+  --surface-container: #20363a;
+  --surface-high: #294347;
+  --surface-highest: #335155;
+  --on-surface: #edf7f5;
+  --on-surface-muted: #a9bbb7;
+  --outline-control: #708883;
+  --primary: #9fd6cf;
+  --primary-hover: #b9e6e0;
+  --on-primary: #09201e;
+  --link: #9fd6cf;
+
+  --panel: #17403f;
+  --panel-raised: #21524f;
+  --on-panel: #d6f3ee;
+  --on-panel-muted: #a9cfc9;
+  --on-feature-muted: #254b46;
+
+  --warning: #ffb36b;
+  --warning-bg: #492812;
+  --danger: #ffb4ab;
+  --danger-bg: #5a1f1d;
+  --success: #9bd9ad;
+  --success-bg: #1b3a27;
+  --level-ok: #7cc79b;
+  --level-low: #ffb36b;
+  --level-out: #f2746a;
+  --level-track: #2d484c;
+
+  --beet: #c8718c;
+  --paprika: #d98365;
+  --turmeric: #e2be67;
+  --pistachio: #a3c780;
+  --mint: #70baa7;
+  --blueberry: #8395cd;
+  --oat: #cfbb99;
+  --cocoa: #a9846f;
+
+  --vessel-ink: #d9efeb;
+  --vessel-label: #f2fbf8;
+  --dock: #1f3a3d;
+  --on-dock: #c9deda;
+  --dock-active: #9fd6cf;
+  --on-dock-active: #09201e;
+  --shade: 1 7 9;
+  --line: 226 250 246;
+}
+
+/* Cobalt glaze on white tile, with a squeeze of lemon. */
+[data-palette="azulejo"],
+[data-palette="azulejo"] [data-theme="light"] {
+  --background: #eef1f7;
+  --surface: #ffffff;
+  --surface-low: #f6f8fc;
+  --surface-container: #e4e9f4;
+  --surface-high: #d7deee;
+  --surface-highest: #c8d1e6;
+  --on-surface: #111c3f;
+  --on-surface-muted: #525d7e;
+  --outline-control: #7f8aab;
+  --primary: #2443ad;
+  --primary-hover: #3557c9;
+  --on-primary: #ffffff;
+  --link: #2443ad;
+
+  --panel: #2849bd;
+  --panel-raised: #3c5dce;
+  --on-panel: #ffffff;
+  --on-panel-muted: #dbe4ff;
+  --plank: #ffd84f;
+  --feature: #ffdf6b;
+  --on-feature: #14214d;
+  --on-feature-muted: #574f2a;
+  --highlight: #cfdcff;
+  --on-highlight: #14265e;
+  --panel-ink: #ffffff;
+  --panel-glass: rgb(255 255 255 / 0.2);
+  --panel-action: #ffdf6b;
+  --panel-action-hover: #ffeb9e;
+  --on-panel-action: #14214d;
+
+  --warning: #824800;
+  --warning-bg: #ffecb5;
+  --danger: #b3202c;
+  --danger-bg: #ffe0e0;
+  --success: #24653f;
+  --success-bg: #d6f1df;
+  --level-ok: #35a06f;
+  --level-low: #eda310;
+  --level-out: #cf3340;
+  --level-track: #d7deee;
+
+  --beet: #b93d6f;
+  --paprika: #dd5837;
+  --turmeric: #e7a61c;
+  --pistachio: #89b359;
+  --mint: #3fa592;
+  --blueberry: #5f71c5;
+  --oat: #cea87c;
+  --cocoa: #94604f;
+
+  --vessel-ink: #1a2f7c;
+  --vessel-label: #ffffff;
+  --dock: #1a2f7c;
+  --on-dock: #d3dcfa;
+  --dock-active: #ffdf6b;
+  --on-dock-active: #14214d;
+  --shade: 20 34 86;
+}
+
+[data-palette="azulejo"][data-theme="dark"],
+[data-palette="azulejo"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="azulejo"] {
+  --background: #0a0f1f;
+  --surface: #131a30;
+  --surface-low: #1a2340;
+  --surface-container: #222c4e;
+  --surface-high: #2c3861;
+  --surface-highest: #384675;
+  --on-surface: #eef2ff;
+  --on-surface-muted: #a8b3d6;
+  --outline-control: #6d7aa5;
+  --primary: #a9c0ff;
+  --primary-hover: #c5d5ff;
+  --on-primary: #0c1738;
+  --link: #a9c0ff;
+
+  --panel: #213a94;
+  --panel-raised: #2d4aac;
+  --on-panel: #ffffff;
+  --on-panel-muted: #cbd7ff;
+  --plank: #ffdc5e;
+  --feature: #ffdc5e;
+  --on-feature: #121e47;
+  --on-feature-muted: #574f2a;
+  --highlight: #a9c0ff;
+  --on-highlight: #0c1738;
+  --panel-ink: #f3f6ff;
+  --panel-glass: rgb(255 255 255 / 0.14);
+  --panel-action: #ffdc5e;
+  --panel-action-hover: #ffe990;
+  --on-panel-action: #121e47;
+
+  --warning: #ffc95f;
+  --warning-bg: #46300f;
+  --danger: #ffa9a6;
+  --danger-bg: #561d26;
+  --success: #8fdcae;
+  --success-bg: #173a2b;
+  --level-ok: #5fc795;
+  --level-low: #ffc145;
+  --level-out: #f56f73;
+  --level-track: #303d69;
+
+  --beet: #d9618e;
+  --paprika: #ed7554;
+  --turmeric: #f0b941;
+  --pistachio: #a0ca6f;
+  --mint: #5cbdaa;
+  --blueberry: #8291e1;
+  --oat: #d8b890;
+  --cocoa: #b57e69;
+
+  --vessel-ink: #dfe7ff;
+  --vessel-label: #f7f9ff;
+  --dock: #222f5c;
+  --on-dock: #cfd9fa;
+  --dock-active: #ffdc5e;
+  --on-dock-active: #121e47;
+  --shade: 2 5 16;
+  --line: 222 231 255;
+}
+
+/* Whisked green tea and olive leaves, on rice paper. */
+[data-palette="matcha"],
+[data-palette="matcha"] [data-theme="light"] {
+  --background: #eff2e8;
+  --surface: #ffffff;
+  --surface-low: #f6f8f1;
+  --surface-container: #e5eadb;
+  --surface-high: #d9e0cb;
+  --surface-highest: #cad4b8;
+  --on-surface: #1a2412;
+  --on-surface-muted: #55614a;
+  --outline-control: #84917a;
+  --primary: #2d4a1e;
+  --primary-hover: #40642c;
+  --on-primary: #f4fbdc;
+  --link: #44691a;
+
+  --panel: #c3db78;
+  --panel-raised: #deeca9;
+  --on-panel: #203513;
+  --on-panel-muted: #40542a;
+  --on-feature-muted: #c2d3a6;
+
+  --warning: #844700;
+  --warning-bg: #ffe9b8;
+  --danger: #b02a14;
+  --danger-bg: #ffe0d8;
+  --success: #41631a;
+  --success-bg: #e4f0cd;
+  --level-ok: #6b9c33;
+  --level-low: #eb9a0b;
+  --level-out: #cf3d22;
+  --level-track: #d9e0cb;
+
+  --beet: #ae4d64;
+  --paprika: #d06638;
+  --turmeric: #deaa33;
+  --pistachio: #8fb159;
+  --mint: #56a385;
+  --blueberry: #6376ac;
+  --oat: #c9ab77;
+  --cocoa: #8e6448;
+
+  --vessel-ink: #2a4220;
+  --vessel-label: #fdfff4;
+  --dock: #2a4220;
+  --on-dock: #d6e2c4;
+  --dock-active: #cfe488;
+  --on-dock-active: #203513;
+  --shade: 32 53 19;
+}
+
+[data-palette="matcha"][data-theme="dark"],
+[data-palette="matcha"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="matcha"] {
+  --background: #0d1209;
+  --surface: #171e11;
+  --surface-low: #1e2717;
+  --surface-container: #28321f;
+  --surface-high: #344029;
+  --surface-highest: #424f35;
+  --on-surface: #f1f6e8;
+  --on-surface-muted: #acb89c;
+  --outline-control: #74816a;
+  --primary: #cde588;
+  --primary-hover: #def2a6;
+  --on-primary: #18230e;
+  --link: #c4e07a;
+
+  --panel: #2a4019;
+  --panel-raised: #385323;
+  --on-panel: #e9f7bd;
+  --on-panel-muted: #b8cc96;
+  --on-feature-muted: #435a28;
+
+  --warning: #ffc95f;
+  --warning-bg: #46300f;
+  --danger: #ffa38e;
+  --danger-bg: #54201a;
+  --success: #bfdf8a;
+  --success-bg: #2e3d1a;
+  --level-ok: #a3c95f;
+  --level-low: #f7b13a;
+  --level-out: #f0694b;
+  --level-track: #37442b;
+
+  --beet: #cf6d84;
+  --paprika: #e17f54;
+  --turmeric: #e8bc4e;
+  --pistachio: #a5c86f;
+  --mint: #6ebb9e;
+  --blueberry: #8595cb;
+  --oat: #d4ba8c;
+  --cocoa: #af8263;
+
+  --vessel-ink: #e6f0d6;
+  --vessel-label: #f8fde8;
+  --dock: #2b3821;
+  --on-dock: #d6e2c4;
+  --dock-active: #cde588;
+  --on-dock-active: #18230e;
+  --shade: 4 7 2;
+  --line: 240 250 222;
+}
+
+/* Ripe papaya and strong coffee: orange flesh, espresso ink. */
+[data-palette="papaya"],
+[data-palette="papaya"] [data-theme="light"] {
+  --background: #f5f0ee;
+  --surface: #ffffff;
+  --surface-low: #faf7f5;
+  --surface-container: #eee5e1;
+  --surface-high: #e5d8d2;
+  --surface-highest: #d9c8c0;
+  --on-surface: #2c1710;
+  --on-surface-muted: #6c554b;
+  --outline-control: #9b857b;
+  --primary: #4c2114;
+  --primary-hover: #67321f;
+  --on-primary: #ffeede;
+  --link: #a1390f;
+
+  --panel: #ffae6b;
+  --panel-raised: #ffd0a3;
+  --on-panel: #43190b;
+  --on-panel-muted: #64301a;
+  --on-feature-muted: #dfbfae;
+
+  --warning: #7d4a00;
+  --warning-bg: #ffebb0;
+  --danger: #b0183a;
+  --danger-bg: #ffdee4;
+  --success: #41631a;
+  --success-bg: #e4f0cd;
+  --level-ok: #7fa63f;
+  --level-low: #eca400;
+  --level-out: #cb2647;
+  --level-track: #e5d8d2;
+
+  --beet: #ba3f65;
+  --paprika: #de592b;
+  --turmeric: #eaa401;
+  --pistachio: #95b04f;
+  --mint: #58a286;
+  --blueberry: #6972b6;
+  --oat: #d3a672;
+  --cocoa: #975e45;
+
+  --vessel-ink: #4c2114;
+  --vessel-label: #fffaf3;
+  --dock: #4c2114;
+  --on-dock: #edd5c8;
+  --dock-active: #ffb576;
+  --on-dock-active: #43190b;
+  --shade: 76 33 20;
+}
+
+[data-palette="papaya"][data-theme="dark"],
+[data-palette="papaya"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="papaya"] {
+  --background: #140d0a;
+  --surface: #211713;
+  --surface-low: #2a1e19;
+  --surface-container: #352722;
+  --surface-high: #44332c;
+  --surface-highest: #554139;
+  --on-surface: #fbf1ec;
+  --on-surface-muted: #c5ada2;
+  --outline-control: #8b7368;
+  --primary: #ffb274;
+  --primary-hover: #ffc899;
+  --on-primary: #2c1408;
+  --link: #ffb985;
+
+  --panel: #552512;
+  --panel-raised: #6c331c;
+  --on-panel: #ffdcbc;
+  --on-panel-muted: #e6b69d;
+  --on-feature-muted: #6e3a1c;
+
+  --warning: #ffd166;
+  --warning-bg: #453209;
+  --danger: #ffa3b0;
+  --danger-bg: #581b2a;
+  --success: #bfdf8a;
+  --success-bg: #2e3d1a;
+  --level-ok: #a3c95f;
+  --level-low: #ffc93d;
+  --level-out: #f5657c;
+  --level-track: #4a3730;
+
+  --beet: #d96385;
+  --paprika: #ec764e;
+  --turmeric: #f2b83c;
+  --pistachio: #aac769;
+  --mint: #6fbba0;
+  --blueberry: #8a92d3;
+  --oat: #dcb789;
+  --cocoa: #b77d61;
+
+  --vessel-ink: #f7e3d8;
+  --vessel-label: #fff6ec;
+  --dock: #3d2a23;
+  --on-dock: #edd5c8;
+  --dock-active: #ffb274;
+  --on-dock-active: #2c1408;
+  --shade: 8 4 2;
+  --line: 255 238 228;
+}

@@ -35,7 +35,7 @@ function AlertCount({ count, className }: { count: number; className?: string })
   return (
     <span
       className={cn(
-        "flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-level-out px-1 text-[11px] leading-none font-bold text-white tabular-nums dark:text-[#2a1426]",
+        "flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-level-out px-1 text-[11px] leading-none font-bold text-on-level tabular-nums",
         className
       )}
     >
@@ -124,15 +124,15 @@ export async function AppShell({ active, children }: AppShellProps) {
       <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-0 z-10 h-28 bg-linear-to-t from-background via-background/80 to-transparent md:hidden print:hidden!" />
       <nav
         aria-label={t.nav.main}
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 rounded-3xl bg-[#3d1837]/92 p-1.5 shadow-popover backdrop-blur-xl md:hidden dark:bg-[#3a2836]/88 print:hidden!"
+        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mx-auto grid max-w-md grid-cols-5 rounded-3xl bg-dock p-1.5 shadow-popover backdrop-blur-xl md:hidden print:hidden!"
       >
         {navItems.map(({ href, key, labelKey, Icon }) => (
           <Link
             aria-current={current(key)}
             className={cn(
-              "flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[11px] font-semibold text-[#e6d3de]",
-              "transition-[color,background-color,scale] duration-150 ease-out focus-visible:outline-[#fbe28a] active:scale-[0.95]",
-              "aria-[current=page]:bg-[#fbe28a] aria-[current=page]:text-[#3d1837]"
+              "flex min-h-13 min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.375rem] text-[11px] font-semibold text-on-dock",
+              "transition-[color,background-color,scale] duration-150 ease-out focus-visible:outline-dock-active active:scale-[0.95]",
+              "aria-[current=page]:bg-dock-active aria-[current=page]:text-on-dock-active"
             )}
             href={href}
             key={key}
