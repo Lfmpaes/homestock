@@ -10,6 +10,17 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 - **MINOR (`1.X.0`)**: new user-facing features, workflows, exports, or preferences added in a backward-compatible way (including additive SQLite migrations).
 - **PATCH (`1.0.X`)**: bug fixes, security patches, accessibility and responsive refinements, and documentation updates.
 
+## [Unreleased]
+
+### Changed
+
+- **New "Larder" interface on every screen:** aubergine, porcelain, and butter palette in light and dark, `Bricolage Grotesque` + `Figtree` fonts, and illustrated containers that fill to the real stock level when an item has no photo.
+- **Dashboard:** a headline that says what needs attention, a shelf showing how full each group is, and a calendar strip for what to use soon.
+- **Inventory and items:** stock gauges with a restock mark, amounts that change as soon as a button is pressed, and item details edited in a sheet.
+- **Shopping list:** one quick-add box for saved items and free-form entries, and visible feedback while an entry is checked off.
+- **History and alerts:** history grouped by day, alerts grouped by kind.
+- **Navigation:** sidebar on desktop, icon rail on tablets, floating dock on phones, and the number of items to buy next to List.
+
 ## [0.1.0] - 2026-12-28
 
 First feature-complete, self-hostable release of HomeStock for a single local household, featuring the rebuilt Tailwind CSS v4 + shadcn/ui (Base UI) interface on Next.js 16 (`v1.0.0` awaits real-world validation and final release hardening).

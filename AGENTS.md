@@ -16,7 +16,7 @@ Core product docs:
 - Product requirements and domain language: `PRD.md`
 - Implementation direction: `PLAN.md` and `CHECKLIST.md`
 - Release direction: `ROADMAP.md`; the v1.0 work plan and progress live in `docs/agents/v1.md`
-- Design system and generated reference screens: `design/DESIGN.md`, `design/*/code.html`
+- Design system: `docs/agents/ui.md` (current "Larder" look); `design/DESIGN.md` and `design/*/code.html` are the older reference screens
 
 ## AI Team And Delegation
 

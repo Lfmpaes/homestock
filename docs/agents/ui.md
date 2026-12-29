@@ -2,27 +2,40 @@
 
 Read this when touching UI, layout, styling, theme behavior, responsive behavior, or user-facing copy.
 
-HomeStock preserves its existing light/dark Teal-Sage color palette while moving to a modern component foundation: **Tailwind CSS v4**, **shadcn/ui (Base UI)** in `components/ui/`, **Lucide React** icons, **Sonner** toasts, and **`Plus Jakarta Sans` + `Inter`** via `next/font/google` (self-hosted at build time).
+HomeStock's look is called **Larder**: aubergine ink on cool porcelain, with butter yellow as the light inside the cupboard. Dark mode flips the pair (butter on an aubergine room). It is built on **Tailwind CSS v4**, **shadcn/ui (Base UI)** in `components/ui/`, **Lucide React** icons, **Sonner** toasts, and **`Bricolage Grotesque` + `Figtree`** via `next/font/google` (self-hosted at build time). `design/DESIGN.md` and `design/*/code.html` describe the older Teal-Sage look and are kept only as history.
 
 The previous `homestock-ui` skill was archived under `docs/archive/skills/homestock-ui` and must not be used. Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
+
+## Visual Language
+
+- **Vessels are the signature.** `components/Vessel.tsx` draws a jar, bottle, carton, and so on, filled to the real stock level. `components/category-look.ts` picks the shape, icon, and pigment for a group. Use a vessel wherever an item has no photo, and never fill one with a made-up level.
+- **Pigments** (`--beet`, `--paprika`, `--turmeric`, `--pistachio`, `--mint`, `--blueberry`, `--oat`, `--cocoa`) tell groups apart. They color shapes and washes only, never text. Set `--pigment` and use `bg-pigment-wash`.
+- **Stock levels** use `--level-ok`, `--level-low`, and `--level-out` through `components/StockGauge.tsx`: one pip per unit up to 12, a bar above that, and a notch at the restock point.
+- **Butter** (`panel`, `highlight`) marks one thing per screen: the dashboard hero, the batch to use first, the selected tab in dark mode. Do not use it as general decoration.
+- **Figures** are condensed and heavy, like shelf-edge labels. Use the `figures` utility for amounts; it already sets `tabular-nums`.
+- **Corners:** 22px cards (`rounded-2xl`), 28px heroes (`rounded-3xl`), 14px insets (`rounded-inset`), 12px controls (`rounded-lg`).
+- **Motion** is short (`150–300ms`) and shows a change: levels rise, amounts roll, checked rows strike through. Amounts update at once through `useFormStatus().data` while the plain server action runs, so forms still work without JavaScript.
 
 ## Component Notes
 
 - Style with Tailwind utilities and `components/ui/*`. `app/globals.css` only holds the palette tokens, element defaults, and the offline, reduced-motion, and print rules; do not add component classes there.
-- `Plus_Jakarta_Sans` and `Inter` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so the font loader always fetches valid font URLs.
+- `Bricolage_Grotesque` and `Figtree` in `app/layout.tsx` are variable fonts; keep their `weight` arrays omitted so the font loader always fetches valid font URLs.
 - `Button` defaults to `type="button"` (pass `type="submit"` in forms); use `buttonVariants()` on `<Link>` for link-styled buttons. `DialogContent` and `SheetContent` require a translated `closeLabel`.
-- Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonControls.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
+- Build tabs, popovers, sheets, and collapsibles that are on the page at load as one `"use client"` component taking translated strings and `children` (see `components/UseSoonRibbon.tsx`, `components/InventoryBatchPopover.tsx`). Composing their parts directly in a server component causes occasional hydration failures (React error 418) on slow loads.
 - Put forms in a sheet with `components/FormSheet.tsx` (optional tabs) and submit them with `components/SubmitButton.tsx`, which shows the pending state and closes the sheet once the action finishes. Build fields from `components/FormField.tsx` and photo inputs from `components/FileUploadField.tsx`.
 - Pages use `mx-auto w-full space-y-6` inside `<AppShell>` with a `max-w-*` that fits the content (`max-w-7xl` for grids, `max-w-3xl` or less for forms and settings), and `components/HeaderAction.tsx` for header links that turn into 44px icon buttons below 1024px.
 - Use `components/SegmentedControl.tsx` for a small set of radio choices, `components/SectionCollapsible.tsx` for content that starts closed (`tone="danger"` for destructive forms), and `components/InventoryFilterSheet.tsx` for filter drawers (inventory and history).
 - The inventory grid/list choice is a per-device cookie (`lib/inventory-layout.ts`), so the server renders the right layout without a shift.
+
+- Start pages with `components/PageHeader.tsx`, show empty lists with `components/EmptyState.tsx`, and page long lists with `components/Pagination.tsx`.
+- Container query upper bounds are written `@max-2xl:` in Tailwind v4. `max-@2xl:` silently generates nothing.
 
 ## Anti-Slop Guardrails (Hard Rules)
 
 - Never use purple/indigo gradients, decorative glows, gratuitous glassmorphism, or background blobs.
 - Never ship uneven card heights in the same grid row; reserve consistent structure/slots and anchor footers (`mt-auto`).
 - Never use raw browser `<details>/<summary>` triangles in main product UI; use `Collapsible`, `Popover`, `Sheet`, or `Dialog` primitives from `components/ui/`.
-- Never invent hardcoded colors outside the preserved HomeStock palette tokens (light and dark must always stay in sync).
+- Never invent hardcoded colors outside the palette tokens in `app/globals.css` (light and dark must always stay in sync).
 - Always use `tabular-nums` on quantities, counts, deltas, prices, and dates, and `text-wrap: balance` on headings.
 - Apply concentric border radii on nested containers (`outerRadius = innerRadius + padding`), optical alignment on icon+text controls, and fast `ease-out` micro-interactions (`150–220ms`, GPU-only `transform`/`opacity`, respecting `prefers-reduced-motion`).
 - Keep touch targets at least `44×44px` on mobile, WCAG AA contrast (`≥ 4.5:1`), full keyboard support, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
@@ -31,13 +44,13 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 ## Design Preferences
 
 - Calm, practical, household-oriented interface.
-- Teal/sage as the primary family, amber for food/pantry context, soft cyan for cleaning context.
+- Aubergine and butter carry the brand; category pigments carry the variety.
 - Modern, efficient feel with opaque surfaces and restrained depth.
 - Mobile experience matters; kitchen, pantry, bathroom, and laundry-room workflows should be quick on a phone.
 - Keep dense information scannable rather than decorative.
 - Use clear hierarchy, compact spacing, and strong labels for inventory data.
 - Cards are appropriate for individual inventory items, forms, and compact panels.
-- Use progress bars for stock state, and status chips only for states that need attention.
+- Use `StockGauge` for stock state, and status chips only for states that need attention.
 - Keep touch targets comfortable, especially quantity steppers and primary actions.
 - Keep top-level app page headers compact. Prefer a single clear title, and only add eyebrow/subtitle copy when it adds useful context.
 - When header actions would wrap awkwardly on narrower widths, prefer icon-only controls with accessible labels over stacked text buttons.
