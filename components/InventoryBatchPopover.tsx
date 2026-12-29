@@ -17,11 +17,11 @@ export function InventoryBatchPopover({ title, itemName, entries }: InventoryBat
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={`${title}: ${itemName} (${entries.length})`}
+        aria-label={`${entries.length} · ${title}: ${itemName}`}
         className={cn(
           // The pseudo-element extends the 28px pill to a 44px touch target.
-          "relative z-10 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-input/50 bg-surface px-2 text-xs font-semibold text-muted-foreground tabular-nums",
-          "transition-colors duration-150 ease-out after:absolute after:-inset-2 hover:border-input hover:bg-accent hover:text-foreground data-popup-open:bg-secondary data-popup-open:text-foreground"
+          "relative z-10 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md bg-surface/90 px-2 text-xs font-semibold text-muted-foreground shadow-key tabular-nums",
+          "transition-[color,background-color,scale] duration-150 ease-out active:scale-95 after:absolute after:-inset-2 hover:bg-surface hover:text-foreground data-popup-open:bg-surface data-popup-open:text-foreground"
         )}
         title={title}
       >

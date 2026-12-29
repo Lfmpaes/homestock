@@ -56,7 +56,7 @@ export function OfflineStatus({ title, message }: OfflineStatusProps) {
   return (
     <div className="sticky top-[4.25rem] z-10 md:top-3 print:hidden" role="status" aria-live="polite">
       {online ? null : (
-        <Alert className="mb-4 shadow-card" variant="warning">
+        <Alert className="mb-4 shadow-popover" variant="warning">
           <WifiOff aria-hidden="true" strokeWidth={1.75} />
           <span>
             <strong>{title}</strong> <span>{message}</span>

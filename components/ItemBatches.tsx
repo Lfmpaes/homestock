@@ -1,4 +1,4 @@
-import { Settings2 } from "lucide-react";
+import { CornerRightUp, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "@/components/ExpirationStatus";
 import { Field, FormRow } from "@/components/FormField";
@@ -30,7 +30,7 @@ import { variantLabel } from "@/lib/variants";
 
 const batchNotices = ["amountSet", "finished", "discarded", "expired", "moved", "detailsSaved", "undone"] as const;
 
-const footerLink = "inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-primary tabular-nums underline-offset-4 hover:underline";
+const footerLink = "inline-flex min-h-11 items-center rounded-lg text-sm font-semibold text-link tabular-nums decoration-2 underline-offset-4 hover:underline";
 
 // "What you have": the batches of one item (one purchase or count each), with their actions in a sheet.
 // Empty batches stay behind the "show finished" link so the list stays short.
@@ -70,7 +70,7 @@ export async function ItemBatches({
           {noticeKey ? <VariantMessage kind="notice">{t.batches.notices[noticeKey]}</VariantMessage> : null}
 
           {batches.length ? (
-            <ul className="divide-y divide-border">
+            <ul className="grid gap-2">
               {batches.map((batch) => (
                 <BatchRow
                   batch={batch}
@@ -115,22 +115,28 @@ async function BatchRow({ item, batch, expirationContext, isUseFirst, locations,
   const days = daysUntil(batch.expirationDate, expirationContext.today);
   const showExpiration = canChange && !finished && hasExpirationAlert(state);
   const isExpired = showExpiration && state === "expired";
+  const useFirst = isUseFirst && state !== "expired";
   const relative = showExpiration && days !== null ? expirationRelativeText(days, t.expiration) : null;
 
   return (
-    <li className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-      <div className="grid min-w-0 flex-1 gap-1.5 text-sm leading-5 text-muted-foreground wrap-anywhere">
+    <li
+      className={cn(
+        "flex items-start gap-4 rounded-xl p-4",
+        // The next one to use is the only one that lights up.
+        useFirst ? "bg-highlight text-on-highlight" : finished ? "bg-surface-low opacity-80" : "bg-surface-low"
+      )}
+    >
+      <div className={cn("grid min-w-0 flex-1 gap-1.5 text-sm leading-5 wrap-anywhere", useFirst ? "text-on-highlight/85" : "text-muted-foreground")}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <h3 className="text-[15px] leading-snug text-foreground">{variantLabel(batch)}</h3>
+          <h3 className={cn("text-lg leading-snug", !useFirst && "text-foreground")}>{variantLabel(batch)}</h3>
           {finished ? <Badge variant="outline">{t.batches.finishedChip}</Badge> : null}
           {batch.variantArchived ? <Badge variant="outline">{t.batches.archivedChip}</Badge> : null}
           {showExpiration ? <ExpirationChip state={state} /> : null}
         </div>
-        {isUseFirst && state !== "expired" ? (
-          <p className="w-fit rounded-md bg-primary/10 px-2.5 py-1 text-foreground">
-            <strong className="font-semibold text-primary">{t.expiration.useFirst}</strong>
-            {" · "}
-            {t.expiration.useFirstHelp}
+        {useFirst ? (
+          <p className="flex items-start gap-1.5">
+            <CornerRightUp aria-hidden="true" className="mt-0.5 size-4 shrink-0" strokeWidth={2.5} />
+            <span><strong className="font-bold">{t.expiration.useFirst}.</strong> {t.expiration.useFirstHelp}</span>
           </p>
         ) : null}
         {isExpired ? <p className="text-pretty">{t.expiration.expiredHelp}</p> : null}
@@ -138,7 +144,7 @@ async function BatchRow({ item, batch, expirationContext, isUseFirst, locations,
           <span>{batch.locationName ? text(batch.locationName) : t.batches.noSpot}</span>
           {batch.purchaseDate ? <span>{t.batches.bought(date(batch.purchaseDate))}</span> : null}
           {batch.expirationDate && days !== null ? (
-            <span className={cn(showExpiration && "font-medium", isExpired ? "text-danger" : showExpiration && "text-warning")}>
+            <span className={cn(showExpiration && "font-medium", !useFirst && (isExpired ? "text-danger" : showExpiration && "text-warning"))}>
               {isExpired ? t.expiration.expiredOn(date(batch.expirationDate)) : t.batches.expires(date(batch.expirationDate))}
               {relative ? ` · ${relative}` : ""}
             </span>
@@ -149,8 +155,9 @@ async function BatchRow({ item, batch, expirationContext, isUseFirst, locations,
         {batch.variantArchived && !item.isArchived ? <p>{t.batches.archivedNote}</p> : null}
       </div>
       <div className="flex shrink-0 flex-col items-end gap-2">
-        <strong className="font-heading text-base leading-snug font-semibold whitespace-nowrap tabular-nums">
-          {batch.quantity.toLocaleString(locale)} {unitShort(item.unit)}
+        <strong className="whitespace-nowrap">
+          <span className="figures text-[1.75rem] leading-7">{batch.quantity.toLocaleString(locale)}</span>{" "}
+          <span className={cn("text-xs font-medium", !useFirst && "text-muted-foreground")}>{unitShort(item.unit)}</span>
         </strong>
         {canChange ? (
           <BatchSheet batch={batch} isExpired={isExpired} item={item} locations={locations} showFinished={showFinished} />
@@ -188,7 +195,7 @@ async function BatchSheet({ item, batch, isExpired, locations, showFinished }: {
     content: (
       <div className="grid gap-6">
         <form action={setBatchQuantityAction} className="grid gap-4">
-          <h3 className="text-base leading-snug">{t.batches.setAmountTitle}</h3>
+          <h3 className="text-lg leading-snug">{t.batches.setAmountTitle}</h3>
           {hidden}
           <Field label={t.batches.amountNow}>
             <Input defaultValue={batch.quantity} min="0" name="quantity" required step="1" type="number" />
@@ -214,7 +221,7 @@ async function BatchSheet({ item, batch, isExpired, locations, showFinished }: {
     label: t.batches.move,
     content: otherLocations.length ? (
       <form action={transferBatchAction} className="grid gap-4">
-        <h3 className="text-base leading-snug">{t.batches.moveTitle}</h3>
+        <h3 className="text-lg leading-snug">{t.batches.moveTitle}</h3>
         {hidden}
         <Field label={t.batches.moveTo}>
           <Select defaultValue="" name="toLocationId" required>
@@ -239,7 +246,7 @@ async function BatchSheet({ item, batch, isExpired, locations, showFinished }: {
     label: t.batches.discardTab,
     content: (
       <form action={disposeBatchAction} className="grid gap-4">
-        <h3 className="text-base leading-snug">{t.batches.disposeTitle}</h3>
+        <h3 className="text-lg leading-snug">{t.batches.disposeTitle}</h3>
         {hidden}
         <FormRow short>
           <Field label={t.batches.disposeKind}>
@@ -266,7 +273,7 @@ async function BatchSheet({ item, batch, isExpired, locations, showFinished }: {
     content: (
       <form action={updateBatchDetailsAction} className="grid gap-4">
         <div className="grid gap-1">
-          <h3 className="text-base leading-snug">{t.batches.editTitle}</h3>
+          <h3 className="text-lg leading-snug">{t.batches.editTitle}</h3>
           <p className="text-sm text-pretty text-muted-foreground">{t.batches.detailsHelp}</p>
         </div>
         {hidden}

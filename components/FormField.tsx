@@ -30,8 +30,8 @@ export function CheckboxField({ name, label, defaultChecked, required }: { name:
 /** Related fields under one heading. The floated legend takes part in the grid like any other child. */
 export function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="grid min-w-0 gap-4 border-t border-border pt-5 first-of-type:border-t-0 first-of-type:pt-0">
-      <legend className="float-left font-heading text-base leading-snug font-semibold">{title}</legend>
+    <fieldset className="grid min-w-0 gap-4 border-t border-border pt-6 first-of-type:border-t-0 first-of-type:pt-0">
+      <legend className="float-left font-heading text-lg leading-snug font-bold [font-stretch:92%]">{title}</legend>
       {children}
     </fieldset>
   );

@@ -1,4 +1,5 @@
-import { Check, EyeOff, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { Check, Ellipsis, EyeOff, RotateCcw, Trash2, Undo2 } from "lucide-react";
+import { CheckOffButton } from "@/components/CheckOffButton";
 import { Field, FormRow } from "@/components/FormField";
 import { LocationOptions, type LocationOption } from "@/components/FormOptions";
 import { FormSheet } from "@/components/FormSheet";
@@ -6,7 +7,6 @@ import { PurchaseProductFields } from "@/components/PurchaseProductFields";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
 import { SubmitButton } from "@/components/SubmitButton";
 import { VariantFormFields } from "@/components/VariantFormFields";
-import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -23,7 +23,6 @@ import {
 import type { PurchaseItemOption } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
 import type { BoughtRow, HiddenSuggestion, ShoppingRow } from "@/lib/shopping";
-import { cn } from "@/lib/utils";
 
 type SharedProps = {
   // Query string of the current filter and grouping; posted back so errors return to the same view.
@@ -44,12 +43,12 @@ function ViewField({ view }: SharedProps) {
 }
 
 /**
- * One entry to buy. The button on the left checks it off in one tap, with the suggested amount and the usual
+ * One entry to buy. The circle on the left checks it off in one tap, with the suggested amount and the usual
  * brand; everything else is in the options sheet.
  */
 export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps & { heading: "h2" | "h3" }) {
   const { row, view, purchaseItem } = props;
-  const { t, text } = await getTranslator();
+  const { locale, t, text } = await getTranslator();
   const isSaved = row.itemTypeId !== null;
   // Rows repeat the same buttons, so each one is described by the name of its item.
   const nameId = `row-${row.id}`;
@@ -57,8 +56,8 @@ export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps &
     ? `${t.shopping.youHave(row.currentQuantity)}${row.targetQuantity !== null ? t.shopping.keep(row.targetQuantity) : ""}`
     : null;
   const details = [
-    // Under a group heading the category would only repeat it. The stock part never breaks in the middle.
-    [row.categoryName && Heading === "h2" ? text(row.categoryName) : null, stock?.replaceAll(" ", "\u00a0")].filter(Boolean).join(" · "),
+    // What is left at home comes first. Under a group heading the category would only repeat it.
+    [stock, row.categoryName && Heading === "h2" ? text(row.categoryName) : null].filter(Boolean).join(" · "),
     row.preferredProduct ? t.shopping.usuallyBuy(row.preferredProduct) : null,
     row.isAdjusted && row.neededQuantity !== null ? t.shopping.amountChanged(row.neededQuantity) : null,
     row.notes
@@ -66,7 +65,7 @@ export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps &
   const usualVariant = purchaseItem?.variants.find((variant) => variant.preferred) ?? purchaseItem?.variants[0];
 
   return (
-    <li className="flex items-center gap-3 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3">
+    <li className="group/row flex items-center gap-1 rounded-xl pr-1.5 pl-1 transition-colors duration-150 ease-out hover:bg-surface-low sm:pr-2.5">
       <form action={isSaved ? confirmShoppingItemAction : completeShoppingItemAction} className="shrink-0 print:hidden">
         <ViewField view={view} />
         <input name="listId" type="hidden" value={row.id} />
@@ -79,34 +78,30 @@ export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps &
             {purchaseItem ? <input name="productVariantId" type="hidden" value={usualVariant?.id ?? "new"} /> : null}
           </>
         ) : null}
-        <SubmitButton
-          aria-describedby={nameId}
-          className="max-sm:min-h-13 max-sm:w-15 max-sm:flex-col max-sm:gap-0.5 max-sm:px-0 max-sm:py-1 max-sm:text-xs sm:w-30 sm:px-3"
-          icon={<Check aria-hidden="true" strokeWidth={2.25} />}
-        >
-          {isSaved ? t.shopping.bought : t.shopping.done}
-        </SubmitButton>
+        <CheckOffButton describedBy={nameId} label={isSaved ? t.shopping.bought : t.shopping.done} />
       </form>
 
-      <div className="min-w-0 flex-1">
-        <Heading className="line-clamp-2 font-heading text-[15px] leading-5 font-semibold wrap-anywhere" id={nameId} title={row.name}>
+      {/* The row is struck through while its check is being saved, then leaves the list. */}
+      <div className="min-w-0 flex-1 py-3 transition-opacity duration-200 ease-out group-has-[[data-checking]]/row:opacity-45">
+        <Heading
+          className="line-clamp-2 w-fit bg-linear-to-r from-current to-current bg-size-[0%_1.5px] bg-position-[0_55%] bg-no-repeat font-sans text-base leading-snug font-semibold tracking-normal transition-[background-size] duration-300 ease-out wrap-anywhere group-has-[[data-checking]]/row:bg-size-[100%_1.5px]"
+          id={nameId}
+          title={row.name}
+        >
           {row.name}
         </Heading>
-        {/* On phones the first line may wrap: it says how many are left at home. */}
-        {details.map((line, index) => (
-          <p className={cn("truncate text-xs leading-4.5 text-muted-foreground tabular-nums", index === 0 && isSaved && "max-sm:line-clamp-2 max-sm:whitespace-normal")} key={line} title={line}>
+        {details.map((line) => (
+          <p className="truncate text-[13px] leading-5 text-muted-foreground first-letter:uppercase" key={line} title={line}>
             {line}
           </p>
         ))}
       </div>
 
-      {/* Stacked on phones, which leaves the item name the width it needs. */}
-      <div className="flex shrink-0 flex-col items-end gap-0.5 sm:flex-row sm:items-center sm:gap-2">
-        <Badge className="px-2.5 text-[13px] whitespace-nowrap sm:py-1 sm:text-sm" variant="secondary">
-          {t.common.buy(row.requestedQuantity)}
-        </Badge>
-        <ShoppingRowSheet {...props} />
-      </div>
+      <span className="figures shrink-0 pl-2 text-right text-[1.75rem] leading-8">
+        <span className="sr-only">{t.common.buy(row.requestedQuantity)}</span>
+        <span aria-hidden="true">{row.requestedQuantity.toLocaleString(locale)}</span>
+      </span>
+      <ShoppingRowSheet {...props} />
     </li>
   );
 }
@@ -118,8 +113,8 @@ async function ShoppingRowSheet(props: RowProps) {
   const isSaved = row.itemTypeId !== null;
   const shared = {
     trigger: {
-      className: "print:hidden",
-      content: <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />,
+      className: "rounded-full print:hidden",
+      content: <Ellipsis aria-hidden="true" strokeWidth={2} />,
       label: t.shopping.optionsLabel(row.name),
       size: "icon" as const,
       variant: "ghost" as const

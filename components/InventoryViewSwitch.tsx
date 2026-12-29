@@ -28,21 +28,21 @@ export function InventoryViewSwitch({ layout, label, labels }: { layout: Invento
   }
 
   return (
-    <div aria-label={label} className="flex shrink-0 gap-0.5 rounded-lg bg-secondary p-0.5" role="group">
+    <div aria-label={label} className="flex shrink-0 gap-0.5 rounded-lg bg-secondary p-1" role="group">
       {options.map(({ layout: option, Icon }) => (
         <button
           aria-label={labels[option]}
           aria-pressed={current === option}
           className={cn(
-            "flex h-9 w-10 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground pointer-coarse:size-11",
-            "aria-pressed:bg-surface aria-pressed:text-primary aria-pressed:shadow-card"
+            "flex size-9 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground pointer-coarse:size-11",
+            "aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:shadow-key dark:aria-pressed:bg-surface-highest"
           )}
           key={option}
           onClick={() => choose(option)}
           title={labels[option]}
           type="button"
         >
-          <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+          <Icon aria-hidden="true" className="size-4.5" strokeWidth={2} />
         </button>
       ))}
     </div>

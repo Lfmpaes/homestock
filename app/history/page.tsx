@@ -1,22 +1,23 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
+import { EmptyState } from "@/components/EmptyState";
 import { Field, FormRow } from "@/components/FormField";
-import { HistoryEntryRow } from "@/components/HistoryEntryRow";
+import { HistoryEntryRow, historyTimestamp } from "@/components/HistoryEntryRow";
 import { InventoryFilterSheet } from "@/components/InventoryFilterSheet";
+import { PageHeader } from "@/components/PageHeader";
+import { Pagination } from "@/components/Pagination";
 import { VariantMessage } from "@/components/VariantMessage";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { SheetFooter } from "@/components/ui/sheet";
 import { requireUser } from "@/lib/auth";
 import { getPreferences } from "@/lib/preferences";
 import { db } from "@/lib/db";
-import { getHistoryPage, historyChoices, historyQuery, historyTypes, historyUndoErrors, parseHistoryView } from "@/lib/history";
+import { localToday } from "@/lib/expiration";
+import { getHistoryPage, historyChoices, historyQuery, historyTypes, historyUndoErrors, parseHistoryView, type HistoryEntry } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,27 @@ type Query = Record<string, string | string[] | undefined>;
 export async function generateMetadata() {
   const { t } = await getTranslator();
   return { title: t.history.title };
+}
+
+/** Splits one page of entries by calendar day in the household's time zone, newest first. */
+function groupByDay(entries: HistoryEntry[], timeZone: string | null, locale: string, labels: { today: string; yesterday: string }) {
+  const zone = timeZone ?? undefined;
+  const today = localToday(new Date(), zone);
+  const yesterday = shiftDay(today, -1);
+  const groups = Map.groupBy(entries, (entry) => localToday(new Date(historyTimestamp(entry.createdAt)), zone));
+  return [...groups].map(([day, members]) => ({
+    day,
+    entries: members,
+    label: day === today ? labels.today : day === yesterday ? labels.yesterday : new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
+      weekday: "short", day: "numeric", month: "short", year: day.slice(0, 4) === today.slice(0, 4) ? undefined : "numeric", timeZone: "UTC"
+    })
+  }));
+}
+
+function shiftDay(day: string, change: number) {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + change);
+  return date.toISOString().slice(0, 10);
 }
 
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<Query> }) {
@@ -36,24 +58,25 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   }
   const { entry, ...filters } = parseHistoryView(params);
   const error = historyUndoErrors.get(params.get("error") ?? "");
-  const { entries, page, totalPages } = getHistoryPage(db, { ...(entry ? { entry } : filters), timeZone: getPreferences(db).timeZone });
+  const { timeZone } = getPreferences(db);
+  const { entries, page, totalPages } = getHistoryPage(db, { ...(entry ? { entry } : filters), timeZone });
   const { items, categories } = historyChoices(db);
-  const { t, text, movementLabel } = await getTranslator();
+  const { locale, t, text, movementLabel } = await getTranslator();
   const h = t.history;
   const filterQuery = historyQuery({ ...filters, page: undefined });
   const activeCount = new URLSearchParams(filterQuery).size;
   const view = historyQuery({ ...filters, page: entry ? filters.page : page });
+  const days = groupByDay(entries, timeZone, locale, { today: h.today, yesterday: h.yesterday });
   const pageUrl = (page: number) => page === 1 && !filterQuery ? "/history" : `/history?${historyQuery({ ...filters, page })}`;
 
   return (
     <AppShell active="history">
       <div className="mx-auto w-full max-w-5xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{h.title}</h1>
+        <PageHeader title={h.title}>
           {entry ? (
             <BackLink href={view ? `/history?${view}` : "/history"} label={h.back} />
           ) : (
-            <div className="flex shrink-0 gap-2">
+            <>
               {activeCount > 0 ? <Link className={buttonVariants({ variant: "ghost" })} href="/history">{h.clear}</Link> : null}
               {/* The key closes the drawer when its Clear link changes the filters. */}
               <InventoryFilterSheet
@@ -94,42 +117,36 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
                   </SheetFooter>
                 </form>
               </InventoryFilterSheet>
-            </div>
+            </>
           )}
-        </header>
+        </PageHeader>
 
         {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
         {query.notice === "undone" ? <VariantMessage kind="notice">{h.notice.undone}</VariantMessage> : null}
 
         {entries.length ? (
-          <Card className="block divide-y divide-border px-5 py-2">
-            {entries.map((entry) => <HistoryEntryRow entry={entry} key={entry.key} view={view} />)}
-          </Card>
+          <div className="space-y-7">
+            {days.map(({ day, label, entries }) => (
+              <section aria-labelledby={`day-${day}`} className="grid gap-x-6 gap-y-2.5 lg:grid-cols-[9rem_minmax(0,1fr)]" key={day}>
+                <h2 className="text-xl leading-tight first-letter:uppercase lg:sticky lg:top-8 lg:self-start lg:pt-4" id={`day-${day}`}>{label}</h2>
+                <div className="divide-y divide-border rounded-2xl bg-card px-4 py-1.5 shadow-card sm:px-5">
+                  {entries.map((entry) => <HistoryEntryRow entry={entry} key={entry.key} view={view} />)}
+                </div>
+              </section>
+            ))}
+          </div>
         ) : (
-          <Card className="items-center gap-4 px-5 py-12 text-center">
-            <p className="max-w-prose text-pretty text-muted-foreground">{entry || activeCount > 0 ? h.noMatches : h.empty}</p>
-            {!entry && activeCount > 0 ? (
+          <EmptyState
+            action={!entry && activeCount > 0 ? (
               <Link className={buttonVariants({ variant: "outline" })} href="/history">{t.inventory.clearFilters}</Link>
             ) : null}
-          </Card>
+          >
+            {entry || activeCount > 0 ? h.noMatches : h.empty}
+          </EmptyState>
         )}
 
         {totalPages > 1 ? (
-          <nav aria-label={h.pages} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            {page > 1 ? (
-              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-start pl-3")} href={pageUrl(page - 1)}>
-                <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
-                {h.previous}
-              </Link>
-            ) : <span />}
-            <span className="text-center text-sm text-muted-foreground tabular-nums">{h.page(page, totalPages)}</span>
-            {page < totalPages ? (
-              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-end pr-3")} href={pageUrl(page + 1)}>
-                {h.next}
-                <ChevronRight aria-hidden="true" strokeWidth={1.75} />
-              </Link>
-            ) : null}
-          </nav>
+          <Pagination label={h.pages} next={page < totalPages ? pageUrl(page + 1) : null} page={page} previous={page > 1 ? pageUrl(page - 1) : null} totalPages={totalPages} />
         ) : null}
       </div>
     </AppShell>

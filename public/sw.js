@@ -9,7 +9,7 @@
  *
  * Bump VERSION when this file's caching rules change; old caches are removed on activate.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `homestock-static-${VERSION}`;
 const PAGES_CACHE = `homestock-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";

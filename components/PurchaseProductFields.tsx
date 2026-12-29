@@ -92,8 +92,8 @@ export function PurchaseProductFields({
       )}
 
       {choice === "new" ? (
-        // 12px corners around 8px controls; the floated legend takes part in the grid.
-        <fieldset className="grid min-w-0 gap-4 rounded-xl border border-border bg-surface-low p-4">
+        // The floated legend takes part in the grid.
+        <fieldset className="grid min-w-0 gap-4 rounded-xl bg-surface-low p-4 shadow-[inset_0_0_0_1px_var(--border)]">
           <legend className="float-left text-sm text-pretty text-muted-foreground">{newVariantHint}</legend>
           {newVariantFields}
           <CheckboxField label={makeUsualLabel} name="newPreferred" />

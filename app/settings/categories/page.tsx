@@ -1,6 +1,6 @@
 import { AppShell } from "@/components/AppShell";
-import { BackLink } from "@/components/BackLink";
 import { CategoryManagement } from "@/components/SettingsManagement";
+import { PageHeader } from "@/components/PageHeader";
 import { VariantMessage } from "@/components/VariantMessage";
 import { requireUser } from "@/lib/auth";
 import { getTranslator } from "@/lib/locale";
@@ -25,11 +25,8 @@ export default async function CategoriesSettingsPage({
 
   return (
     <AppShell active="settings">
-      <div className="mx-auto w-full max-w-6xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.settings.groupsTitle}</h1>
-          <BackLink href="/settings" label={t.common.back} />
-        </header>
+      <div className="mx-auto w-full max-w-6xl space-y-5">
+        <PageHeader back={{ href: "/settings", label: t.common.back }} title={t.settings.groupsTitle} />
 
         {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
 

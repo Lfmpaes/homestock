@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { Toaster } from "@/components/ui/sonner";
 import { getLocale, getTranslator } from "@/lib/locale";
 import "./globals.css";
 
 // Downloaded at build time and served by the app itself, so no visitor request reaches Google.
-// Keep `weight` unset: these are variable fonts, so every weight is included (headings use 500-700, text
-// 400-700). Listing weights makes Google randomly answer with file URLs that crash the Next 15 font loader.
-const headingFont = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-heading" });
-const bodyFont = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// Keep `weight` unset: these are variable fonts, so every weight is included. Listing weights makes Google
+// randomly answer with file URLs that crash the font loader. The width axis draws the condensed amounts.
+const headingFont = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz", "wdth"], variable: "--font-heading" });
+const bodyFont = Figtree({ subsets: ["latin"], variable: "--font-sans" });
 
 const themeScript = `
 (() => {
@@ -54,8 +54,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // Keep in sync with --background in app/globals.css (light and dark themes).
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f9ff" },
-    { media: "(prefers-color-scheme: dark)", color: "#071417" }
+    { media: "(prefers-color-scheme: light)", color: "#f3f0f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#160d15" }
   ]
 };
 

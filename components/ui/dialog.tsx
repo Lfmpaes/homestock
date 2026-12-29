@@ -20,7 +20,7 @@ export function DialogBackdrop() {
 /** The corner close button of dialogs and sheets. */
 export function DialogCloseButton({ label }: { label: string }) {
   return (
-    <DialogPrimitive.Close aria-label={label} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-2 right-2")}>
+    <DialogPrimitive.Close aria-label={label} className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "absolute top-3 right-3")}>
       <X aria-hidden="true" strokeWidth={1.75} />
     </DialogPrimitive.Close>
   );
@@ -40,8 +40,8 @@ export function DialogContent({ className, children, closeLabel, ...props }: Dia
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-5 text-popover-foreground shadow-popover outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-          "transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+          "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-y-auto overscroll-contain rounded-2xl bg-popover p-6 text-popover-foreground shadow-popover outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+          "transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.96] data-starting-style:opacity-0",
           className
         )}
         {...props}
@@ -63,7 +63,7 @@ export function DialogFooter({ className, ...props }: ComponentProps<"div">) {
 }
 
 export function DialogTitle({ className, ...props }: Omit<DialogPrimitive.Title.Props, "className"> & { className?: string }) {
-  return <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-lg leading-snug font-semibold tracking-[-0.01em] wrap-anywhere", className)} {...props} />;
+  return <DialogPrimitive.Title data-slot="dialog-title" className={cn("text-2xl leading-tight wrap-anywhere", className)} {...props} />;
 }
 
 export function DialogDescription({ className, ...props }: Omit<DialogPrimitive.Description.Props, "className"> & { className?: string }) {

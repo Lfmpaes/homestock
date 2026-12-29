@@ -17,8 +17,8 @@ export function PopoverContent({ className, align = "center", side = "bottom", s
         <PopoverPrimitive.Popup
           data-slot="popover-content"
           className={cn(
-            "flex max-h-(--available-height) w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-4 text-sm text-popover-foreground shadow-popover outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+            "flex max-h-(--available-height) w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 overflow-y-auto overscroll-contain rounded-xl bg-popover p-4 text-sm text-popover-foreground shadow-popover outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.95] data-ending-style:opacity-0 data-starting-style:scale-[0.95] data-starting-style:opacity-0",
             className
           )}
           {...props}
@@ -29,7 +29,7 @@ export function PopoverContent({ className, align = "center", side = "bottom", s
 }
 
 export function PopoverTitle({ className, ...props }: Omit<PopoverPrimitive.Title.Props, "className"> & { className?: string }) {
-  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base leading-snug font-semibold", className)} {...props} />;
+  return <PopoverPrimitive.Title data-slot="popover-title" className={cn("text-base leading-snug", className)} {...props} />;
 }
 
 export function PopoverDescription({ className, ...props }: Omit<PopoverPrimitive.Description.Props, "className"> & { className?: string }) {

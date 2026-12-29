@@ -15,7 +15,7 @@ const toasterStyle = {
   "--normal-bg": "var(--popover)",
   "--normal-text": "var(--popover-foreground)",
   "--normal-border": "var(--border)",
-  "--border-radius": "0.75rem",
+  "--border-radius": "1rem",
   fontFamily: "inherit"
 } as CSSProperties;
 
@@ -32,13 +32,13 @@ export function Toaster({ label }: { label: string }) {
       containerAriaLabel={label}
       icons={{
         success: <CircleCheck aria-hidden="true" className="size-4.5 text-success" />,
-        info: <Info aria-hidden="true" className="size-4.5 text-primary" />,
+        info: <Info aria-hidden="true" className="size-4.5 text-link" />,
         warning: <TriangleAlert aria-hidden="true" className="size-4.5 text-warning" />,
         error: <CircleAlert aria-hidden="true" className="size-4.5 text-danger" />,
         loading: <LoaderCircle aria-hidden="true" className="size-4.5 animate-spin text-muted-foreground" />
       }}
       // Phones: sit above the bottom navigation.
-      mobileOffset={{ bottom: "calc(5.5rem + env(safe-area-inset-bottom))" }}
+      mobileOffset={{ bottom: "calc(6.5rem + env(safe-area-inset-bottom))" }}
       position="bottom-right"
       style={toasterStyle}
       theme={theme}

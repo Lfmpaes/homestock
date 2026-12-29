@@ -19,10 +19,10 @@ export function SectionCollapsible({ title, count, tone, defaultOpen, id, classN
   return (
     <Collapsible className={cn("print:hidden", className)} defaultOpen={defaultOpen} id={id}>
       <h2>
-        <CollapsibleTrigger className={cn("min-h-13 px-5 focus-visible:-outline-offset-2", tone === "danger" && "text-danger hover:text-danger/85")}>
+        <CollapsibleTrigger className={cn("min-h-14 rounded-2xl px-5 font-heading text-base font-bold [font-stretch:92%] focus-visible:-outline-offset-2", tone === "danger" && "text-danger hover:text-danger/85")}>
           <span>
             {title}
-            {count === undefined ? null : <span className="font-medium text-muted-foreground tabular-nums"> ({count})</span>}
+            {count === undefined ? null : <span className="ml-1 inline-flex h-5.5 min-w-5.5 items-center justify-center rounded-full bg-secondary px-1.5 font-sans text-xs font-semibold text-muted-foreground tabular-nums">{count}</span>}
           </span>
         </CollapsibleTrigger>
       </h2>

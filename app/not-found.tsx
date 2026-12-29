@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { AuthScreen } from "@/components/AuthScreen";
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { getTranslator } from "@/lib/locale";
 
 export async function generateMetadata() {
@@ -12,8 +11,8 @@ export async function generateMetadata() {
 export default async function NotFound() {
   const { t } = await getTranslator();
   return (
-    <AuthScreen title={t.notFound.title}>
-      <Link className={cn(buttonVariants(), "w-full")} href="/dashboard">{t.notFound.back}</Link>
+    <AuthScreen empty hint={t.notFound.message} title={t.notFound.title}>
+      <Link className={buttonVariants({ size: "lg" })} href="/dashboard">{t.notFound.back}</Link>
     </AuthScreen>
   );
 }

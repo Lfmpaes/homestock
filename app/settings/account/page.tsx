@@ -1,9 +1,9 @@
 import { Download, Laptop, Smartphone, Trash2, TriangleAlert } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { BackLink } from "@/components/BackLink";
 import { Field } from "@/components/FormField";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PageHeader } from "@/components/PageHeader";
 import { VariantMessage } from "@/components/VariantMessage";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -45,11 +45,8 @@ export default async function AccountSettingsPage({
 
   return (
     <AppShell active="settings">
-      <div className="mx-auto w-full max-w-3xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.account.title}</h1>
-          <BackLink href="/settings" label={t.common.back} />
-        </header>
+      <div className="mx-auto w-full max-w-3xl space-y-5">
+        <PageHeader back={{ href: "/settings", label: t.common.back }} title={t.account.title} />
 
         {error ? <VariantMessage kind="error">{error}</VariantMessage> : null}
         {saved ? <VariantMessage kind="notice">{saved}</VariantMessage> : null}
@@ -98,8 +95,8 @@ export default async function AccountSettingsPage({
                     <DeviceIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
                     <div className="min-w-0 flex-1 basis-44">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <h3 className="text-[15px] leading-snug wrap-anywhere" id={`device-${index}`}>{t.account.deviceName(browser, os)}</h3>
-                        {session.isCurrent ? <Badge variant="secondary">{t.account.thisDevice}</Badge> : null}
+                        <h3 className="font-sans text-[15px] leading-snug font-semibold tracking-normal wrap-anywhere" id={`device-${index}`}>{t.account.deviceName(browser, os)}</h3>
+                        {session.isCurrent ? <Badge variant="success">{t.account.thisDevice}</Badge> : null}
                       </div>
                       <p className="leading-5 text-pretty text-muted-foreground tabular-nums">
                         {t.account.lastActive(dateTime(session.lastSeenAt))} · {t.account.signedInOn(dateTime(session.createdAt))}
@@ -119,7 +116,7 @@ export default async function AccountSettingsPage({
           </CardContent>
         </Card>
 
-        <Card className="border-danger/40">
+        <Card className="shadow-[0_0_0_1.5px_var(--danger-bg)]">
           <CardHeader>
             <CardTitle>{t.account.deleteTitle}</CardTitle>
             <CardDescription>{t.account.deleteSubtitle}</CardDescription>
@@ -137,7 +134,7 @@ export default async function AccountSettingsPage({
               </a>
             </div>
           </CardContent>
-          <SectionCollapsible className="-mb-5 border-t border-danger/40" title={t.account.deleteOpen} tone="danger">
+          <SectionCollapsible className="-mb-5 border-t border-border" title={t.account.deleteOpen} tone="danger">
             <form action={deleteAccountAction} className="grid max-w-md gap-4">
               <HiddenUsername value={user.username} />
               <Alert role="alert">

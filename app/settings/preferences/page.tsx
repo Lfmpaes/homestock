@@ -1,7 +1,7 @@
 import { AppShell } from "@/components/AppShell";
-import { BackLink } from "@/components/BackLink";
 import { CheckboxField, Field } from "@/components/FormField";
 import { SubmitButton } from "@/components/SubmitButton";
+import { PageHeader } from "@/components/PageHeader";
 import { VariantMessage } from "@/components/VariantMessage";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -28,11 +28,8 @@ export default async function PreferencesPage({ searchParams }: {
 
   return (
     <AppShell active="settings">
-      <div className="mx-auto w-full max-w-2xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.preferences.title}</h1>
-          <BackLink href="/settings" label={t.common.back} />
-        </header>
+      <div className="mx-auto w-full max-w-2xl space-y-5">
+        <PageHeader back={{ href: "/settings", label: t.common.back }} title={t.preferences.title} />
 
         {params.error === "invalid" ? <VariantMessage kind="error">{t.preferences.invalid}</VariantMessage> : null}
         {params.saved === "preferences" ? <VariantMessage kind="notice">{t.preferences.saved}</VariantMessage> : null}

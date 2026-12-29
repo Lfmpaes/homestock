@@ -1,10 +1,12 @@
-import { ClipboardList, FileSpreadsheet, FileText, Layers, List, Plus, Printer } from "lucide-react";
+import { FileSpreadsheet, FileText, Layers, List, Printer } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { EmptyState } from "@/components/EmptyState";
 import { FilterPills } from "@/components/FilterPills";
 import { Field } from "@/components/FormField";
 import { ManualShoppingForm } from "@/components/Forms";
 import { HeaderAction } from "@/components/HeaderAction";
+import { PageHeader } from "@/components/PageHeader";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
 import { BoughtSection, HiddenSuggestions, ShoppingRowCard } from "@/components/ShoppingRows";
 import { VariantMessage } from "@/components/VariantMessage";
@@ -84,91 +86,79 @@ export default async function ShoppingListPage({
   return (
     <AppShell active="shopping-list">
       <div className="mx-auto w-full max-w-7xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl leading-tight md:text-[1.75rem]">{t.shopping.title}</h1>
-            {/* Announced as the list gets shorter. */}
-            <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
-              {list.open.length ? t.shopping.itemCount(rows.length) : null}
-            </p>
-          </div>
-          <div className="flex shrink-0 gap-2 print:hidden">
-            {canGroup ? (
-              <HeaderAction
-                href={listHref("/shopping-list", shoppingViewQuery(view, { grouped: !view.grouped }))}
-                icon={view.grouped ? List : Layers}
-                label={view.grouped ? t.shopping.oneList : t.shopping.groupByGroup}
-                variant="outline"
-              />
-            ) : null}
-            {/* The add form follows the list until it fits beside it. */}
-            <div className="xl:hidden">
-              <HeaderAction href="#add-to-list" icon={Plus} label={t.shoppingForm.title} />
-            </div>
-          </div>
-        </header>
+        <PageHeader
+          meta={
+            // Announced as the list gets shorter.
+            <p aria-live="polite">{list.open.length ? t.shopping.itemCount(rows.length) : null}</p>
+          }
+          title={t.shopping.title}
+        >
+          {canGroup ? (
+            <HeaderAction
+              href={listHref("/shopping-list", shoppingViewQuery(view, { grouped: !view.grouped }))}
+              icon={view.grouped ? List : Layers}
+              label={view.grouped ? t.shopping.oneList : t.shopping.groupByGroup}
+              variant="outline"
+            />
+          ) : null}
+        </PageHeader>
 
         {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
 
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:gap-6">
           <div className="min-w-0 space-y-4 xl:col-span-8">
+            <div className="scroll-mt-6 print:hidden" id="add-to-list"><ManualShoppingForm view={query} /></div>
+
             {filtering ? <div><FilterPills label={t.shopping.filterLabel} pills={pills} /></div> : null}
 
             {rows.length ? (
               groups.map((group) => (
-                <section aria-labelledby={view.grouped ? `group-${group.key}` : undefined} className="space-y-2" key={group.key}>
+                <section aria-labelledby={view.grouped ? `group-${group.key}` : undefined} className="rounded-2xl bg-card p-2 shadow-card" key={group.key}>
                   {view.grouped ? (
-                    <h2 className="flex items-baseline gap-2 px-1 pt-1 text-base leading-snug" id={`group-${group.key}`}>
+                    <h2 className="flex items-baseline justify-between gap-2 px-4 pt-3 pb-1 text-xl leading-tight" id={`group-${group.key}`}>
                       {group.label}
-                      <span aria-hidden="true" className="text-sm font-medium text-muted-foreground tabular-nums">{group.rows.length}</span>
+                      <span aria-hidden="true" className="figures text-xl text-muted-foreground">{group.rows.length}</span>
                     </h2>
                   ) : null}
-                  <Card className="block py-0">
-                    <ul className="divide-y divide-border">
-                      {group.rows.map((row) => (
-                        <ShoppingRowCard
-                          heading={view.grouped ? "h3" : "h2"}
-                          key={row.id}
-                          locations={locations}
-                          purchaseItem={row.itemTypeId ? purchaseItems.get(row.itemTypeId) : undefined}
-                          row={row}
-                          savedItems={savedItems}
-                          view={query}
-                        />
-                      ))}
-                    </ul>
-                  </Card>
+                  <ul>
+                    {group.rows.map((row) => (
+                      <ShoppingRowCard
+                        heading={view.grouped ? "h3" : "h2"}
+                        key={row.id}
+                        locations={locations}
+                        purchaseItem={row.itemTypeId ? purchaseItems.get(row.itemTypeId) : undefined}
+                        row={row}
+                        savedItems={savedItems}
+                        view={query}
+                      />
+                    ))}
+                  </ul>
                 </section>
               ))
             ) : (
-              <Card className="items-center gap-3 px-5 py-12 text-center text-muted-foreground">
-                <ClipboardList aria-hidden="true" className="size-6" strokeWidth={1.75} />
-                <p className="text-pretty">{list.open.length ? t.shopping.emptyFiltered : t.shopping.empty}</p>
-              </Card>
+              <EmptyState mood="full">{list.open.length ? t.shopping.emptyFiltered : t.shopping.empty}</EmptyState>
             )}
-
-            <HiddenSuggestions hidden={list.hidden} view={query} />
-            <BoughtSection bought={list.bought} view={query} />
           </div>
 
-          <div className="min-w-0 space-y-4 xl:col-span-4 print:hidden" id="add-to-list">
-            <ManualShoppingForm view={query} />
+          <div className="min-w-0 space-y-4 xl:col-span-4 print:hidden">
+            <BoughtSection bought={list.bought} view={query} />
+            <HiddenSuggestions hidden={list.hidden} view={query} />
             <Card className="block py-0">
               <SectionCollapsible title={t.shopping.shareTitle}>
                 <div className="grid gap-4">
                   <div className="flex flex-wrap gap-2">
                     {downloads.map(({ format, label, Icon }) => (
                       <a
-                        className={buttonVariants({ variant: "outline" })}
+                        className={buttonVariants({ variant: "secondary" })}
                         href={listHref("/api/export/shopping-list", new URLSearchParams(`format=${format}&${query}`).toString())}
                         key={format}
                       >
-                        <Icon aria-hidden="true" strokeWidth={1.75} />
+                        <Icon aria-hidden="true" strokeWidth={2} />
                         {label}
                       </a>
                     ))}
-                    <Link className={buttonVariants({ variant: "outline" })} href={listHref("/shopping-list/print", query)}>
-                      <Printer aria-hidden="true" strokeWidth={1.75} />
+                    <Link className={buttonVariants({ variant: "secondary" })} href={listHref("/shopping-list/print", query)}>
+                      <Printer aria-hidden="true" strokeWidth={2} />
                       {t.shopping.printView}
                     </Link>
                   </div>

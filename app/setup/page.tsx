@@ -30,7 +30,7 @@ export default async function SetupPage({
   const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
-    <AuthScreen title={t.auth.setupTitle}>
+    <AuthScreen hint={t.auth.setupHint} title={t.auth.setupTitle}>
       <form action={setupAction} className="grid gap-4">
         {error ? (
           <Alert role="alert">
@@ -59,7 +59,7 @@ export default async function SetupPage({
           />
           <p className="text-[13px] leading-5 text-muted-foreground" id="password-hint">{t.account.newPasswordHint}</p>
         </div>
-        <Button className="mt-1 w-full" type="submit">
+        <Button className="mt-2 w-full" size="lg" type="submit">
           {t.auth.createAccount}
         </Button>
       </form>

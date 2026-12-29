@@ -1,10 +1,12 @@
+import { Plus } from "lucide-react";
 import { CategoryOptions, LocationOptions } from "@/components/FormOptions";
 import { Field, FormRow, FormSection } from "@/components/FormField";
 import { FileUploadField } from "@/components/FileUploadField";
 import { PurchaseProductFields } from "@/components/PurchaseProductFields";
+import { QuickAddField } from "@/components/QuickAddField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { VariantFormFields } from "@/components/VariantFormFields";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -19,8 +21,8 @@ export async function ItemForm() {
   const firstGroup = categories.find((category) => !category.parentCategoryId);
 
   return (
-    <Card>
-      <CardContent>
+    <Card className="py-6 sm:py-7">
+      <CardContent className="sm:px-7">
         <form action={createItemAction} aria-label={t.common.addItem} className="grid gap-6">
           <FormSection title={t.itemForm.basics}>
             <Field label={t.common.item}>
@@ -92,7 +94,7 @@ export async function ItemForm() {
             </Field>
           </div>
 
-          <SubmitButton className="sm:justify-self-end sm:px-6">{t.itemForm.saveItem}</SubmitButton>
+          <SubmitButton className="min-h-12 sm:justify-self-end sm:px-7">{t.itemForm.saveItem}</SubmitButton>
         </form>
       </CardContent>
     </Card>
@@ -110,8 +112,8 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
   }));
 
   return (
-    <Card>
-      <CardContent>
+    <Card className="py-6 sm:py-7">
+      <CardContent className="sm:px-7">
         <form action={addPurchaseAction} aria-label={t.common.addPurchase} className="grid gap-4">
           <PurchaseProductFields
             initialItemId={selectedItemId}
@@ -150,7 +152,7 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
               <Input name="notes" placeholder={t.common.optional} />
             </Field>
           </FormRow>
-          <SubmitButton className="mt-2 sm:justify-self-end sm:px-6">{t.common.addPurchase}</SubmitButton>
+          <SubmitButton className="mt-2 min-h-12 sm:justify-self-end sm:px-7">{t.common.addPurchase}</SubmitButton>
         </form>
       </CardContent>
     </Card>
@@ -159,36 +161,25 @@ export async function PurchaseForm({ selectedItemId }: { selectedItemId?: number
 
 export async function ManualShoppingForm({ view = "" }: { view?: string }) {
   const { t } = await getTranslator();
+  const f = t.shoppingForm;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t.shoppingForm.title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form action={addManualShoppingItemAction} className="grid gap-4">
-          <input name="view" type="hidden" value={view} />
-          <Field label={t.shoppingForm.savedItem}>
-            <Select name="itemTypeId">
-              <option value="">{t.shoppingForm.noSavedItem}</option>
-              {getInventoryItems().map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-end gap-3">
-            <Field label={t.common.quantity}>
-              <Input defaultValue="1" min="0.01" name="quantity" step="any" type="number" />
-            </Field>
-            <Field label={t.common.note}>
-              <Input name="notes" placeholder={t.shoppingForm.notePlaceholder} />
-            </Field>
-          </div>
-          <SubmitButton>{t.shoppingForm.submit}</SubmitButton>
-        </form>
-      </CardContent>
-    </Card>
+    <form action={addManualShoppingItemAction} aria-label={f.title} className="rounded-2xl bg-card p-4 shadow-card sm:p-5">
+      <input name="view" type="hidden" value={view} />
+      <QuickAddField
+        items={getInventoryItems().map(({ id, name }) => ({ id, name }))}
+        labels={{
+          what: f.what,
+          placeholder: f.whatPlaceholder,
+          note: f.noteLabel,
+          notePlaceholder: f.notePlaceholder,
+          quantity: t.common.quantity,
+          saved: f.savedHint,
+          less: f.lessLabel,
+          more: f.moreLabel
+        }}
+        submit={<SubmitButton className="min-h-12 max-sm:flex-1 sm:px-5" icon={<Plus aria-hidden="true" strokeWidth={2.5} />}>{f.add}</SubmitButton>}
+      />
+    </form>
   );
 }

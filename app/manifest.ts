@@ -3,7 +3,7 @@ import { getLocale, getTranslator } from "@/lib/locale";
 
 // Colors mirror the light theme tokens in app/globals.css (--background). A manifest cannot
 // follow the in-app theme, so the light background is used for the splash screen.
-const themeColor = "#f8f9ff";
+const themeColor = "#f3f0f3";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const locale = await getLocale();

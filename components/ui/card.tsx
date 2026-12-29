@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** 12px corners: a control inset by 4px keeps concentric corners at 8px (`rounded-lg`). */
+/** 22px corners. Media inset by 8px uses `rounded-inset` (14px) so the corners stay concentric. */
 export function Card({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
-      className={cn("flex flex-col gap-5 rounded-xl border border-border bg-card py-5 text-card-foreground shadow-card", className)}
+      className={cn("flex flex-col gap-5 rounded-2xl bg-card py-5 text-card-foreground shadow-card", className)}
       {...props}
     />
   );
@@ -17,7 +17,7 @@ export function CardHeader({ className, ...props }: ComponentProps<"div">) {
 }
 
 export function CardTitle({ className, ...props }: ComponentProps<"h2">) {
-  return <h2 data-slot="card-title" className={cn("text-lg leading-snug font-semibold tracking-[-0.01em]", className)} {...props} />;
+  return <h2 data-slot="card-title" className={cn("text-xl leading-tight", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: ComponentProps<"p">) {

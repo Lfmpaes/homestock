@@ -65,8 +65,8 @@ export async function ProductVariants({
                     {showPhotos ? <VariantThumbnail imagePath={variant.imagePath} /> : null}
                     <div className="grid min-w-0 flex-1 gap-1 text-sm leading-5 text-muted-foreground wrap-anywhere">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <h3 className="text-[15px] leading-snug text-foreground" id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
-                        {variant.preferred ? <Badge variant="secondary">{t.itemDetail.usuallyBuy}</Badge> : null}
+                        <h3 className="font-sans text-[15px] leading-snug font-semibold tracking-normal text-foreground" id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
+                        {variant.preferred ? <Badge variant="highlight">{t.itemDetail.usuallyBuy}</Badge> : null}
                       </div>
                       {meta.length ? <p>{meta.join(" · ")}</p> : null}
                       {variant.barcode ? <p className="tabular-nums">{t.variants.barcodeLine(variant.barcode)}</p> : null}
@@ -77,7 +77,7 @@ export async function ProductVariants({
                         <VariantForm action={setPreferredVariantAction} itemTypeId={item.id} variantId={variant.id}>
                           <SubmitButton
                             aria-describedby={`brand-${variant.id}`}
-                            className="-ml-2.5 px-2.5 text-primary hover:text-primary"
+                            className="-ml-2.5 px-2.5 text-link hover:text-link"
                             icon={<Star aria-hidden="true" className="size-4" strokeWidth={1.75} />}
                             size="sm"
                             variant="ghost"
@@ -109,7 +109,7 @@ export async function ProductVariants({
                 return (
                   <li className="flex items-center gap-3 py-2.5 text-sm last:pb-0" key={variant.id}>
                     <div className="min-w-0 flex-1 wrap-anywhere">
-                      <h3 className="leading-5" id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
+                      <h3 className="font-sans leading-5 font-semibold tracking-normal" id={`brand-${variant.id}`}>{variantDisplayName(variant)}</h3>
                       {size ? <p className="text-muted-foreground">{size}</p> : null}
                     </div>
                     {editable ? (
@@ -139,13 +139,13 @@ function VariantThumbnail({ imagePath }: { imagePath: string | null }) {
   return imagePath ? (
     <Image
       alt=""
-      className="size-12 shrink-0 rounded-lg bg-surface-container object-cover outline-1 -outline-offset-1 outline-border"
-      height={48}
+      className="size-14 shrink-0 rounded-lg bg-surface-container object-cover shadow-[0_0_0_1px_var(--border)]"
+      height={56}
       src={imagePath}
-      width={48}
+      width={56}
     />
   ) : (
-    <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-container text-muted-foreground">
+    <span aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-surface-container text-muted-foreground">
       <Package className="size-5" strokeWidth={1.75} />
     </span>
   );

@@ -49,7 +49,7 @@ export default async function LoginPage({
           <Label htmlFor="password">{t.auth.password}</Label>
           <Input autoComplete="current-password" id="password" name="password" required type="password" />
         </div>
-        <Button className="mt-1 w-full" type="submit">
+        <Button className="mt-2 w-full" size="lg" type="submit">
           {t.auth.signIn}
         </Button>
       </form>

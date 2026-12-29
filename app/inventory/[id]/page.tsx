@@ -1,16 +1,18 @@
 import { ShoppingBag } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
-import { HeaderAction } from "@/components/HeaderAction";
 import { ItemDetails } from "@/components/ItemDetails";
 import { VariantMessage } from "@/components/VariantMessage";
+import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { getItemBatches } from "@/lib/batches";
 import { db, getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
 import { householdExpirationContext } from "@/lib/preferences";
 import { getHistoryEntries } from "@/lib/history";
 import { getTranslator } from "@/lib/locale";
+import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -57,21 +59,16 @@ export default async function InventoryItemPage({
 
   return (
     <AppShell active="inventory">
-      <div className="mx-auto w-full max-w-7xl space-y-6">
-        <header className="flex min-h-11 items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-2xl leading-tight wrap-anywhere md:text-[1.75rem]">{item.name}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              {[item.categoryName, item.locationName].filter((value) => value !== null).map(text).join(" · ")}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-3">
-            {item.isArchived ? null : (
-              <HeaderAction href={`/inventory/add?mode=purchase&item=${item.id}`} icon={ShoppingBag} label={t.common.addPurchase} />
-            )}
-            <BackLink href={backHref} label={t.common.back} />
-          </div>
-        </header>
+      <div className="mx-auto w-full max-w-6xl space-y-4">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <BackLink href={backHref} label={t.common.back} />
+          {item.isArchived ? null : (
+            <Link className={cn(buttonVariants(), "pl-3.5")} href={`/inventory/add?mode=purchase&item=${item.id}`}>
+              <ShoppingBag aria-hidden="true" strokeWidth={2} />
+              {t.common.addPurchase}
+            </Link>
+          )}
+        </div>
 
         {query.error ? <VariantMessage kind="error">{text(query.error)}</VariantMessage> : null}
         {query.updated === "1" ? <VariantMessage kind="notice">{t.itemDetail.saved}</VariantMessage> : null}

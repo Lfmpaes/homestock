@@ -34,18 +34,18 @@ function buildPage() {
   <title>HomeStock</title>
   <link rel="icon" href="/homestock-icon.svg">
   <style>
-    :root { color-scheme: light; --bg: #f8f9ff; --text: #0b1c30; --muted: #404847; --primary: #30635e; --on-primary: #ffffff; --outline: #bfc8c6; }
-    :root[data-theme="dark"] { color-scheme: dark; --bg: #071417; --text: #edf7f5; --muted: #a9bbb7; --primary: #9fd6cf; --on-primary: #09201e; --outline: #526863; }
+    :root { color-scheme: light; --bg: #f3f0f3; --text: #2a1426; --muted: #6a5566; --primary: #3d1837; --on-primary: #fff4cf; --secondary: #e3dae3; --panel: #fbe28a; --ink: #3d1837; --glass: #fff0b8; }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #160d15; --text: #f8eff4; --muted: #bca7b5; --primary: #fbe08a; --on-primary: #2a1426; --secondary: #332330; --panel: #3a1c34; --ink: #fbe08a; --glass: #4b2844; }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
-    main { width: min(100%, 26rem); text-align: center; }
-    img { width: 4rem; height: 4rem; }
-    h1 { margin: 1rem 0 0.5rem; font-size: 1.4rem; }
+    main { width: min(100%, 26rem); }
+    svg { display: block; width: 100%; height: auto; border-radius: 1.75rem; background: var(--panel); color: var(--ink); }
+    h1 { margin: 1.75rem 0 0.5rem; font-size: 2rem; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
     p { margin: 0 0 1.5rem; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
-    button, a { min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.5rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    button, a { min-height: 2.75rem; padding: 0.65rem 1.25rem; border-radius: 0.75rem; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; }
     button { border: 0; background: var(--primary); color: var(--on-primary); }
-    a { border: 1px solid var(--outline); color: var(--primary); }
+    a { background: var(--secondary); color: var(--text); }
     :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
   </style>
   <script>
@@ -59,7 +59,12 @@ function buildPage() {
 </head>
 <body>
   <main>
-    <img src="/homestock-icon.svg" alt="" width="64" height="64">
+    <svg aria-hidden="true" viewBox="0 0 416 200" fill="var(--glass)" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+      <path d="M81 71h60c8 4 12 10 12 18v53a16 16 0 0 1-16 16H85a16 16 0 0 1-16-16V89c0-8 4-14 12-18ZM80 49h62a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H80a6 6 0 0 1-6-6V55a6 6 0 0 1 6-6Z"/>
+      <path d="M196 50h24v18c0 12 22 18 22 40v36a14 14 0 0 1-14 14h-40a14 14 0 0 1-14-14v-36c0-22 22-28 22-40ZM194 32h28v18h-28Z"/>
+      <path d="M271 70h72v80a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8ZM273 58h68v12h-68Z"/>
+      <path d="M32 162h352" stroke-width="10"/>
+    </svg>
     ${sections}
   </main>
   <script>

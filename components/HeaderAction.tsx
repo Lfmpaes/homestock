@@ -21,7 +21,7 @@ export function HeaderAction({ href, icon: Icon, label, accessibleLabel = label,
       href={href}
       title={accessibleLabel}
     >
-      <Icon aria-hidden="true" strokeWidth={1.75} />
+      <Icon aria-hidden="true" strokeWidth={2} />
       <span className="max-lg:sr-only">{label}</span>
     </Link>
   );

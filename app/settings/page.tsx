@@ -2,10 +2,10 @@ import { ChevronRight, Database, FolderTree, MapPin, SlidersHorizontal, User, ty
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { LanguageSettings } from "@/components/LanguageSettings";
+import { PageHeader } from "@/components/PageHeader";
 import { SignOutForm } from "@/components/SignOutForm";
 import { ThemeSettings } from "@/components/ThemeSettings";
 import { VariantMessage } from "@/components/VariantMessage";
-import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { getTranslator } from "@/lib/locale";
 
@@ -27,15 +27,13 @@ export default async function SettingsPage({
 
   return (
     <AppShell active="settings">
-      <div className="mx-auto w-full max-w-3xl space-y-6">
-        <header className="flex min-h-11 items-center">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.settings.title}</h1>
-        </header>
+      <div className="mx-auto w-full max-w-3xl space-y-8">
+        <PageHeader title={t.settings.title} />
 
         {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
 
         <SettingsGroup title={t.account.title}>
-          <SettingsLink detail={t.settings.usernameLine(user.username)} href="/settings/account" icon={User} label={user.displayName} />
+          <SettingsLink detail={t.settings.usernameLine(user.username)} href="/settings/account" icon={User} pigment="beet" label={user.displayName} />
         </SettingsGroup>
 
         <SettingsGroup title={t.settings.deviceTitle}>
@@ -50,10 +48,10 @@ export default async function SettingsPage({
         </SettingsGroup>
 
         <SettingsGroup title={t.settings.householdTitle}>
-          <SettingsLink href="/settings/preferences" icon={SlidersHorizontal} label={t.preferences.title} />
-          <SettingsLink href="/settings/categories" icon={FolderTree} label={t.settings.groupsTitle} />
-          <SettingsLink href="/settings/locations" icon={MapPin} label={t.settings.spotsTitle} />
-          <SettingsLink href="/settings/data" icon={Database} label={t.data.title} />
+          <SettingsLink href="/settings/preferences" icon={SlidersHorizontal} pigment="turmeric" label={t.preferences.title} />
+          <SettingsLink href="/settings/categories" icon={FolderTree} pigment="pistachio" label={t.settings.groupsTitle} />
+          <SettingsLink href="/settings/locations" icon={MapPin} pigment="paprika" label={t.settings.spotsTitle} />
+          <SettingsLink href="/settings/data" icon={Database} pigment="blueberry" label={t.data.title} />
         </SettingsGroup>
 
         {/* Phones have no sidebar, which holds this button on wider screens. */}
@@ -67,25 +65,28 @@ export default async function SettingsPage({
 
 function SettingsGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-2.5">
-      <h2 className="text-base leading-snug">{title}</h2>
-      <Card className="gap-0 divide-y divide-border overflow-hidden py-0">{children}</Card>
+    <section className="space-y-3">
+      <h2 className="text-2xl leading-tight">{title}</h2>
+      <div className="divide-y divide-border overflow-hidden rounded-2xl bg-card shadow-card">{children}</div>
     </section>
   );
 }
 
-function SettingsLink({ href, icon: Icon, label, detail }: { href: string; icon: LucideIcon; label: string; detail?: string }) {
+function SettingsLink({ href, icon: Icon, label, detail, pigment }: { href: string; icon: LucideIcon; label: string; detail?: string; pigment: string }) {
   return (
     <Link
-      className="flex min-h-14 items-center gap-3 px-5 py-3 transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2"
+      className="group/link flex min-h-17 items-center gap-4 px-4 py-3 transition-colors duration-150 ease-out hover:bg-surface-low focus-visible:-outline-offset-2 sm:px-5"
       href={href}
+      style={{ "--pigment": `var(--${pigment})` } as React.CSSProperties}
     >
-      <Icon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+      <span aria-hidden="true" className="bg-pigment-wash flex size-10 shrink-0 items-center justify-center rounded-lg text-foreground">
+        <Icon className="size-5" strokeWidth={2} />
+      </span>
       <span className="min-w-0 flex-1 wrap-anywhere">
-        <span className="block text-[15px] leading-snug font-semibold">{label}</span>
+        <span className="block text-base leading-snug font-semibold">{label}</span>
         {detail ? <span className="block text-sm leading-5 text-muted-foreground">{detail}</span> : null}
       </span>
-      <ChevronRight aria-hidden="true" className="size-4.5 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+      <ChevronRight aria-hidden="true" className="size-4.5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out group-hover/link:translate-x-0.5" strokeWidth={2} />
     </Link>
   );
 }

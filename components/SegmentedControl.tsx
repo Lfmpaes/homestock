@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/** Radio buttons that look like `TabsList`: 12px corners around 8px options with a 4px inset. */
+/** Radio buttons that look like `TabsList`: 16px corners around 12px options with a 4px inset. */
 export function SegmentedControl({ label, children }: { label: string; children: React.ReactNode }) {
   return <div aria-label={label} className="flex gap-1 rounded-xl bg-secondary p-1" role="radiogroup">{children}</div>;
 }
@@ -14,7 +14,7 @@ export function SegmentedOption({ children, lang, ...props }: Omit<ComponentProp
       <span
         className={cn(
           "flex min-h-11 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-2 py-1.5 text-center text-sm leading-tight font-semibold text-muted-foreground transition-colors duration-150 ease-out",
-          "peer-hover:text-foreground peer-checked:bg-surface peer-checked:text-primary peer-checked:shadow-card",
+          "peer-hover:text-foreground peer-checked:bg-surface peer-checked:text-foreground peer-checked:shadow-key dark:peer-checked:bg-surface-highest",
           "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-1 peer-focus-visible:outline-ring"
         )}
       >
@@ -25,4 +25,4 @@ export function SegmentedOption({ children, lang, ...props }: Omit<ComponentProp
 }
 
 /** Settings row that holds a title and its control, side by side once there is room. */
-export const settingControlRowClass = "grid items-center gap-x-6 gap-y-2.5 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]";
+export const settingControlRowClass = "grid items-center gap-x-6 gap-y-2.5 px-4 py-4 sm:px-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]";

@@ -13,7 +13,7 @@ type LanguageSettingsLabels = {
 export function LanguageSettings({ locale, labels }: { locale: Locale; labels: LanguageSettingsLabels }) {
   return (
     <form action={setLocaleAction} className={settingControlRowClass}>
-      <h3 className="text-[15px] leading-snug">{labels.title}</h3>
+      <h3 className="font-sans text-base leading-snug font-semibold tracking-normal">{labels.title}</h3>
       <SegmentedControl label={labels.title}>
         {locales.map((value) => (
           <SegmentedOption

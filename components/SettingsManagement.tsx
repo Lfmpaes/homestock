@@ -1,4 +1,5 @@
-import { Archive, CornerDownRight, Pencil, Plus, RotateCcw } from "lucide-react";
+import { Archive, Pencil, Plus, RotateCcw } from "lucide-react";
+import { categoryLook, type CategoryLook } from "@/components/category-look";
 import { Field } from "@/components/FormField";
 import { FormSheet } from "@/components/FormSheet";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
@@ -18,6 +19,7 @@ import {
 } from "@/lib/actions";
 import type { ManagedCategory, ManagedLocation } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
+import { cn } from "@/lib/utils";
 
 export async function CategoryManagement({ categories, returnTo }: { categories: ManagedCategory[]; returnTo: string }) {
   const { t, text } = await getTranslator();
@@ -82,6 +84,7 @@ export async function CategoryManagement({ categories, returnTo }: { categories:
           id={category.id}
           idName="categoryId"
           key={category.id}
+          look={categoryLook(category.id, category.categoryKey)}
           name={text(category.name)}
           nested={category.parentCategoryId !== null}
           returnTo={returnTo}
@@ -219,8 +222,9 @@ type RowProps = {
 type FormAction = (formData: FormData) => Promise<void>;
 
 /** One active group or spot. Its Edit sheet holds the given fields, with Archive set apart below them. */
-async function ManagedRow({ id, idName, name, detail, returnTo, nested = false, updateAction, archiveAction, children }: RowProps & {
+async function ManagedRow({ id, idName, name, detail, returnTo, nested = false, look, updateAction, archiveAction, children }: RowProps & {
   nested?: boolean;
+  look?: CategoryLook;
   updateAction: FormAction;
   archiveAction: FormAction;
   children: React.ReactNode;
@@ -228,9 +232,17 @@ async function ManagedRow({ id, idName, name, detail, returnTo, nested = false, 
   const { t } = await getTranslator();
   return (
     <li className="flex min-h-14 items-center gap-3 py-2 text-sm">
-      {nested ? <CornerDownRight aria-hidden="true" className="ml-1 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} /> : null}
+      {look ? (
+        <span
+          aria-hidden="true"
+          className={cn("bg-pigment-wash flex size-9 shrink-0 items-center justify-center rounded-md text-foreground", nested && "ml-6 sm:ml-12")}
+          style={{ "--pigment": `var(--${look.pigment})` } as React.CSSProperties}
+        >
+          <look.Icon className="size-4.5" strokeWidth={2} />
+        </span>
+      ) : null}
       <div className="min-w-0 flex-1 wrap-anywhere">
-        <h3 className={nested ? "font-sans leading-5 font-medium" : "text-[15px] leading-5"}>{name}</h3>
+        <h3 className={nested ? "font-sans text-[15px] leading-5 font-medium tracking-normal" : "text-lg leading-6"}>{name}</h3>
         {detail ? <p className="leading-5 text-muted-foreground">{detail}</p> : null}
       </div>
       <FormSheet
@@ -272,7 +284,7 @@ async function ArchivedRow({ id, idName, name, detail, returnTo, action }: RowPr
   return (
     <li className="flex items-center gap-3 py-2.5 text-sm last:pb-0">
       <div className="min-w-0 flex-1 wrap-anywhere">
-        <h3 className="leading-5" id={headingId}>{name}</h3>
+        <h3 className="font-sans leading-5 font-semibold tracking-normal" id={headingId}>{name}</h3>
         {detail ? <p className="leading-5 text-muted-foreground">{detail}</p> : null}
       </div>
       <form action={action}>

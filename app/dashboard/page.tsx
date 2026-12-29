@@ -1,19 +1,22 @@
-import { ArrowLeftRight, ChevronRight, ClipboardList, PencilLine, Plus, ShoppingBag } from "lucide-react";
+import { ArrowLeftRight, ArrowRight, PencilLine, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
-import { HeaderAction } from "@/components/HeaderAction";
 import { InventoryCard } from "@/components/InventoryCard";
+import { PantryShelf, percentFull } from "@/components/PantryShelf";
 import { UseSoonSection } from "@/components/UseSoonSection";
-import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 import { db, getDashboardStats, getInventoryItems } from "@/lib/db";
 import { getHistoryEntries, type HistoryEntry } from "@/lib/history";
 import { roundQuantity } from "@/lib/inventory";
 import { householdExpirationContext } from "@/lib/preferences";
 import { getTranslator } from "@/lib/locale";
+import { getShoppingList, type ShoppingRow } from "@/lib/shopping";
 import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+const LIST_PREVIEW = 5;
 
 export async function generateMetadata() {
   const { t } = await getTranslator();
@@ -23,77 +26,94 @@ export async function generateMetadata() {
 export default async function DashboardPage() {
   await requireUser();
   const stats = getDashboardStats();
+  const items = getInventoryItems();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
   const changes = getHistoryEntries(db, { limit: 7 });
   const expirationContext = householdExpirationContext(db);
   const { locale, t, movementLabel } = await getTranslator();
+  const d = t.dashboard;
 
+  const headline = !items.length
+    ? d.headlineEmpty
+    : stats.outOfStock > 0
+      ? d.headlineOut(stats.outOfStock)
+      : stats.belowTarget > 0
+        ? d.headlineLow(stats.belowTarget)
+        : d.headlineFine;
   const metrics = [
-    { href: "/inventory", label: t.dashboard.statItems, value: stats.itemTypes, tone: "" },
-    { href: "/inventory", label: t.dashboard.statInStock, value: stats.totalUnits, tone: "" },
-    { href: "/inventory?status=running_low", label: t.dashboard.statLow, value: stats.belowTarget, tone: "text-warning" },
-    { href: "/inventory?status=out_of_stock", label: t.dashboard.statOutOfStock, value: stats.outOfStock, tone: "text-danger" }
+    { href: "/inventory", label: d.statItems, value: stats.itemTypes },
+    { href: "/inventory", label: d.statInStock, value: stats.totalUnits },
+    { href: "/inventory?status=running_low", label: d.statLow, value: stats.belowTarget },
+    { href: "/inventory?status=out_of_stock", label: d.statOutOfStock, value: stats.outOfStock }
   ];
 
   return (
     <AppShell active="dashboard">
-      <div className="mx-auto w-full max-w-7xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{t.dashboard.title}</h1>
-          <div className="flex shrink-0 gap-2">
-            <HeaderAction href="/inventory/add?mode=purchase" icon={ShoppingBag} label={t.common.addPurchase} variant="outline" />
-            <HeaderAction href="/inventory/add?mode=item" icon={Plus} label={t.common.addItem} />
+      <div className="mx-auto w-full max-w-7xl space-y-5 md:space-y-6">
+        <section aria-labelledby="home-title" className="animate-rise overflow-hidden rounded-3xl bg-panel px-4 pt-6 pb-6 text-on-panel sm:px-7 sm:pt-8 sm:pb-8 lg:px-9">
+          <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
+            <div className="min-w-0 max-w-2xl">
+              <h1 className="text-[2.6rem] leading-[0.95] font-extrabold sm:text-6xl lg:text-[4.25rem]" id="home-title">
+                <span className="sr-only">{d.title}: </span>
+                {headline}
+              </h1>
+              <p className="mt-3 text-base font-medium text-pretty text-on-panel-muted tabular-nums sm:text-lg">
+                {items.length ? d.shelvesFull(percentFull(items)) : d.emptyHelp}
+              </p>
+            </div>
+            <div className="flex shrink-0 gap-2 max-sm:w-full max-sm:*:flex-1">
+              <Link className={cn(buttonVariants({ variant: "ghost" }), "bg-panel-raised px-4 text-on-panel hover:bg-panel-raised/70 hover:text-on-panel active:bg-panel-raised")} href="/inventory/add?mode=purchase">
+                <ShoppingBag aria-hidden="true" strokeWidth={2} />
+                {t.common.addPurchase}
+              </Link>
+              <Link className={cn(buttonVariants(), "px-4")} href="/inventory/add?mode=item">
+                <Plus aria-hidden="true" strokeWidth={2.25} />
+                {t.common.addItem}
+              </Link>
+            </div>
           </div>
-        </header>
 
-        <Card className="gap-0 overflow-hidden py-0">
-          {/* The 1px gaps over the border color draw the dividers at both column counts. */}
-          <ul className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
-            {metrics.map(({ href, label, value, tone }) => (
-              <li className="bg-card" key={label}>
-                <Link
-                  className="flex h-full flex-col-reverse justify-end px-5 py-4 transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2"
-                  href={href}
-                >
-                  <span className={cn("font-heading text-2xl leading-8 font-semibold tracking-[-0.02em] tabular-nums", value > 0 && tone)}>
-                    {value.toLocaleString(locale)}
-                  </span>{" "}
-                  <span className="text-sm text-muted-foreground">{label}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link
-            className="group flex min-h-13 items-center gap-3 border-t border-border px-5 py-3 text-sm transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2"
-            href="/shopping-list"
-          >
-            <ClipboardList aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
-            <span className="font-semibold">{t.dashboard.shoppingList}</span>
-            <span className="ml-auto text-right text-muted-foreground tabular-nums">{t.shopping.itemCount(stats.shoppingItems)}</span>
-            <RowChevron />
-          </Link>
-        </Card>
-
-        <UseSoonSection context={expirationContext} />
+          {items.length ? (
+            <>
+              <div className="mt-8 sm:mt-10"><PantryShelf items={items} /></div>
+              <ul className="mt-7 grid grid-cols-4 gap-x-2 sm:flex sm:flex-wrap sm:gap-x-10 lg:mt-8">
+                {metrics.map(({ href, label, value }) => (
+                  <li key={label}>
+                    <Link className="group/stat -mx-1.5 -my-1 flex min-h-11 flex-col rounded-lg px-1.5 py-1 focus-visible:outline-current sm:flex-row sm:items-baseline sm:gap-2" href={href}>
+                      <span className="figures text-[1.75rem] leading-8 sm:text-3xl">{value.toLocaleString(locale)}</span>{" "}
+                      <span className="text-xs leading-4 font-semibold text-on-panel-muted decoration-2 underline-offset-4 group-hover/stat:underline sm:text-sm">{label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
+        </section>
 
         {/* Two columns start at 1280px: beside the sidebar, a 1024px screen would squeeze the cards. */}
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          <section aria-labelledby="restock-soon" className="min-w-0 space-y-3 xl:col-span-7">
-            <SectionHeader href="/inventory?sort=lowest_stock" id="restock-soon" title={t.dashboard.restockSoon} viewAll={t.dashboard.viewAll} />
-            {attention.length ? (
-              <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2">
-                {attention.map((item) => <InventoryCard item={item} key={item.id} />)}
-              </div>
-            ) : (
-              <Card className="px-5 text-sm text-muted-foreground">{t.dashboard.noLowStock}</Card>
-            )}
-          </section>
+        <div className="grid grid-cols-1 items-start gap-5 md:gap-6 xl:grid-cols-12">
+          <div className="min-w-0 space-y-5 md:space-y-6 xl:col-span-8">
+            <UseSoonSection context={expirationContext} pictures={new Map(items.map((item) => [item.id, item]))} />
 
-          <section aria-labelledby="recent-changes" className="min-w-0 space-y-3 xl:col-span-5">
-            <SectionHeader href="/history" id="recent-changes" title={t.dashboard.recentChanges} viewAll={t.dashboard.viewAll} />
-            {changes.length ? (
-              <Card className="block p-2">
-                <ul className="divide-y divide-border">
+            <section aria-labelledby="restock-soon" className="min-w-0 space-y-3">
+              <SectionHeader href="/inventory?sort=lowest_stock" id="restock-soon" title={d.restockSoon} viewAll={d.viewAll} />
+              {attention.length ? (
+                <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-4 lg:grid-cols-4">
+                  {attention.map((item) => <InventoryCard item={item} key={item.id} />)}
+                </div>
+              ) : (
+                <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground shadow-card">{d.noLowStock}</p>
+              )}
+            </section>
+          </div>
+
+          <div className="grid min-w-0 gap-5 md:grid-cols-2 md:gap-6 xl:col-span-4 xl:grid-cols-1">
+            <ShoppingReceipt count={stats.shoppingItems} rows={getShoppingList(db).open.slice(0, LIST_PREVIEW)} />
+
+            <section aria-labelledby="recent-changes" className="min-w-0 space-y-3">
+              <SectionHeader href="/history" id="recent-changes" title={d.recentChanges} viewAll={d.viewAll} />
+              {changes.length ? (
+                <ul className="rounded-2xl bg-card p-2 shadow-card">
                   {changes.map((entry) => (
                     <ChangeRow
                       entry={entry}
@@ -107,14 +127,55 @@ export default async function DashboardPage() {
                     />
                   ))}
                 </ul>
-              </Card>
-            ) : (
-              <Card className="px-5 text-sm text-muted-foreground">{t.dashboard.noRecentChanges}</Card>
-            )}
-          </section>
+              ) : (
+                <p className="rounded-2xl bg-card p-5 text-sm text-muted-foreground shadow-card">{d.noRecentChanges}</p>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/** The next things to buy, torn off like a till receipt. The whole slip opens the list. */
+async function ShoppingReceipt({ rows, count }: { rows: ShoppingRow[]; count: number }) {
+  const { t, locale } = await getTranslator();
+  const rest = count - rows.length;
+  return (
+    <section aria-labelledby="shopping-title" className="group/slip relative self-start transition-transform duration-300 ease-out hover:-translate-y-0.5">
+      <div className="receipt-edge rounded-t-2xl bg-feature px-6 pt-6 pb-9 text-on-feature">
+        <div className="flex items-end justify-between gap-4">
+          <h2 className="text-xl leading-tight" id="shopping-title">
+            <Link className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring" href="/shopping-list">
+              {t.dashboard.shoppingList}
+            </Link>
+          </h2>
+          <span aria-hidden="true" className="figures text-6xl leading-[0.8]">{count.toLocaleString(locale)}</span>
+        </div>
+        <p className="mt-2 border-b-2 border-dotted border-on-feature-muted/50 pb-4 text-sm text-on-feature-muted tabular-nums">
+          {count ? t.shopping.itemCount(count) : t.shopping.empty}
+        </p>
+        {rows.length ? (
+          <ul className="grid gap-2.5 pt-4 text-[15px] leading-snug font-medium">
+            {rows.map((row) => (
+              <li className="flex items-baseline gap-3" key={row.id}>
+                <span className="min-w-0 truncate">{row.name}</span>
+                <span aria-hidden="true" className="min-w-4 flex-1 border-b-2 border-dotted border-on-feature-muted/40" />
+                <span className="figures shrink-0 text-lg leading-5">{row.requestedQuantity.toLocaleString(locale)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <p aria-hidden="true" className="mt-5 flex items-center justify-between gap-3 text-sm font-semibold">
+          <span className="text-on-feature-muted tabular-nums">{rest > 0 ? t.dashboard.andMore(rest) : null}</span>
+          <span className="inline-flex items-center gap-1.5">
+            {t.dashboard.openList}
+            <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover/slip:translate-x-1" strokeWidth={2.5} />
+          </span>
+        </p>
+      </div>
+    </section>
   );
 }
 
@@ -124,11 +185,11 @@ function isTransfer(entry: HistoryEntry) {
 
 function SectionHeader({ href, id, title, viewAll }: { href: string; id: string; title: string; viewAll: string }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-3">
-      <h2 className="text-lg leading-snug tracking-[-0.01em]" id={id}>{title}</h2>
+    <div className="flex min-h-11 items-end justify-between gap-3">
+      <h2 className="pb-1.5 text-2xl leading-tight" id={id}>{title}</h2>
       <Link
         aria-label={`${viewAll}: ${title}`}
-        className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+        className="-mr-2 inline-flex min-h-11 shrink-0 items-center rounded-lg px-2 text-sm font-semibold text-link decoration-2 underline-offset-4 hover:underline"
         href={href}
       >
         {viewAll}
@@ -144,33 +205,17 @@ function ChangeRow({ entry, label, locale }: { entry: HistoryEntry; label: strin
   return (
     <li>
       <Link
-        className="group flex min-h-14 items-center gap-3 rounded-lg px-3 py-2 transition-colors duration-150 ease-out hover:bg-accent focus-visible:-outline-offset-2"
+        className="flex min-h-13 items-center gap-3 rounded-lg px-3 py-1.5 transition-colors duration-150 ease-out hover:bg-surface-low focus-visible:-outline-offset-2"
         href={`/inventory/${entry.itemTypeId}`}
       >
-        <span
-          className={cn(
-            "flex h-8 min-w-12 shrink-0 items-center justify-center rounded-md px-1.5 text-sm font-semibold tabular-nums",
-            delta > 0 ? "bg-success-bg text-success" : "bg-secondary text-muted-foreground"
-          )}
-        >
-          {delta === 0 ? <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} /> : delta.toLocaleString(locale, { signDisplay: "always" })}
-        </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold" title={entry.itemName}>{entry.itemName}</span>{" "}
+          <span className="block truncate text-[15px] leading-5 font-semibold" title={entry.itemName}>{entry.itemName}</span>{" "}
           <span className="block truncate text-xs leading-5 text-muted-foreground">{label}</span>
         </span>
-        <RowChevron />
+        <span className={cn("figures flex shrink-0 items-center text-xl leading-6", delta > 0 ? "text-success" : "text-muted-foreground")}>
+          {delta === 0 ? <Icon aria-hidden="true" className="size-4" strokeWidth={2} /> : delta.toLocaleString(locale, { signDisplay: "always" })}
+        </span>
       </Link>
     </li>
-  );
-}
-
-function RowChevron() {
-  return (
-    <ChevronRight
-      aria-hidden="true"
-      className="size-4.5 shrink-0 text-muted-foreground transition-transform duration-150 ease-out group-hover:translate-x-0.5"
-      strokeWidth={1.75}
-    />
   );
 }

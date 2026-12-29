@@ -28,6 +28,8 @@ type ExpirationChipProps = {
   days?: number | null;
   /** The chip shares its row with a stock badge, so the short text is needed sooner. */
   paired?: boolean;
+  /** Always uses the short text, where the chip has no container to measure. */
+  short?: boolean;
 };
 
 // The nearest `@container` decides when "Expires in 4 days" becomes "4d"; without one, the full text stays.
@@ -36,11 +38,11 @@ const shorten = {
   paired: { full: "@max-[17rem]:sr-only", short: "hidden @max-[17rem]:inline" }
 };
 
-export async function ExpirationChip({ state, days = null, paired = false }: ExpirationChipProps) {
+export async function ExpirationChip({ state, days = null, paired = false, short = false }: ExpirationChipProps) {
   if (!hasExpirationAlert(state)) return null;
   const { t } = await getTranslator();
   const label = days !== null ? expirationRelativeText(days, t.expiration) : state === "expired" ? t.expiration.expired : t.expiration.expiringSoon;
-  const size = shorten[paired ? "paired" : "alone"];
+  const size = short ? { full: "sr-only", short: "inline" } : shorten[paired ? "paired" : "alone"];
   const Icon = state === "expired" ? CircleAlert : Clock;
 
   return (

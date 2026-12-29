@@ -46,10 +46,10 @@ export function DataFile({ labels, onSelect }: { labels: Labels; onSelect?: () =
           required
           type="file"
         />
-        <span className="flex min-h-14 items-center gap-3 rounded-lg border border-dashed border-input bg-surface-low px-3.5 py-2.5 text-sm transition-[background-color,border-color] duration-150 ease-out group-hover:border-primary group-hover:bg-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
-          <FileUp aria-hidden="true" className="size-5 shrink-0 text-primary" strokeWidth={1.75} />
+        <span className="flex min-h-14 items-center gap-3 rounded-xl border-[1.5px] border-dashed border-input/60 bg-surface-low px-3.5 py-2.5 text-sm transition-[background-color,border-color] duration-150 ease-out group-hover:border-link group-hover:bg-secondary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring">
+          <FileUp aria-hidden="true" className="size-5 shrink-0 text-link" strokeWidth={1.75} />
           <span className="grid min-w-0">
-            <span className="font-semibold text-primary">{labels.choose} ({csv ? "CSV" : "ZIP"})</span>
+            <span className="font-semibold text-link">{labels.choose} ({csv ? "CSV" : "ZIP"})</span>
             <span aria-live="polite" className="truncate empty:hidden" title={name || undefined}>{name}</span>
           </span>
         </span>

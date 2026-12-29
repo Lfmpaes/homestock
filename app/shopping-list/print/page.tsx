@@ -37,9 +37,9 @@ export default async function ShoppingListPrintPage({
         <PrintButton label={t.shopping.printNow} />
       </div>
 
-      <header className="mb-4 border-b-2 border-current pb-3">
-        <h1 className="text-2xl leading-tight">{t.shopping.title}</h1>
-        <p className="text-sm text-muted-foreground tabular-nums print:text-black">
+      <header className="mb-4 border-b-4 border-current pb-4">
+        <h1 className="text-4xl leading-none">{t.shopping.title}</h1>
+        <p className="mt-2 text-sm text-muted-foreground tabular-nums print:text-black">
           {today} • {t.shopping.itemCount(rows.length)}
         </p>
       </header>
@@ -47,12 +47,12 @@ export default async function ShoppingListPrintPage({
       {rows.length ? (
         groups.map((group) => (
           <section className="mt-5 first-of-type:mt-0" key={group.key}>
-            {view.grouped ? <h2 className="break-after-avoid text-base leading-snug">{group.label}</h2> : null}
+            {view.grouped ? <h2 className="break-after-avoid text-xl leading-snug">{group.label}</h2> : null}
             <ul className="divide-y divide-border print:divide-black/25">
               {group.rows.map((row) => (
                 <li className="flex break-inside-avoid items-start gap-3 py-2.5 text-base leading-6" key={row.id}>
-                  <span aria-hidden="true" className="mt-0.5 size-5 shrink-0 rounded-[5px] border-2 border-current" />
-                  <span className="min-w-12 shrink-0 font-semibold whitespace-nowrap tabular-nums">{row.requestedQuantity} ×</span>
+                  <span aria-hidden="true" className="mt-0.5 size-5 shrink-0 rounded-full border-2 border-current" />
+                  <span className="figures min-w-10 shrink-0 text-xl leading-6 whitespace-nowrap">{row.requestedQuantity} ×</span>
                   <span className="min-w-0 wrap-anywhere">
                     <strong className="font-semibold">{row.name}</strong>
                     {row.preferredProduct ? <span className="text-muted-foreground print:text-black"> ({row.preferredProduct})</span> : null}

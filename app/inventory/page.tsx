@@ -1,10 +1,13 @@
-import { Archive, ChevronLeft, ChevronRight, CircleAlert, Package, Plus, ShoppingBag } from "lucide-react";
+import { Archive, CircleAlert, Package, Plus, ShoppingBag } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { EmptyState } from "@/components/EmptyState";
 import { HeaderAction } from "@/components/HeaderAction";
 import { InventoryCard, InventoryRow } from "@/components/InventoryCard";
 import { InventoryFilters, inventoryHref } from "@/components/InventoryFilters";
+import { PageHeader } from "@/components/PageHeader";
+import { Pagination } from "@/components/Pagination";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,7 +16,6 @@ import { db, getCategories, getLocations } from "@/lib/db";
 import { inventoryLayoutCookie, inventoryLayoutFrom } from "@/lib/inventory-layout";
 import { getInventoryPage, inventoryQuery, parseInventoryView } from "@/lib/inventory-query";
 import { getTranslator } from "@/lib/locale";
-import { cn } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -59,20 +61,17 @@ export default async function InventoryPage({
   return (
     <AppShell active="inventory">
       <div className="mx-auto w-full max-w-7xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{showArchived ? labels.archivedTitle : labels.title}</h1>
-          <div className="flex shrink-0 gap-2">
-            <HeaderAction
-              accessibleLabel={showArchived ? labels.showActive : labels.showArchived}
-              href={inventoryHref({ ...view, page: undefined, archived: !showArchived })}
-              icon={showArchived ? Package : Archive}
-              label={showArchived ? labels.activeItems : labels.archived}
-              variant="ghost"
-            />
-            <HeaderAction href="/inventory/add?mode=purchase" icon={ShoppingBag} label={t.common.addPurchase} variant="outline" />
-            <HeaderAction href="/inventory/add?mode=item" icon={Plus} label={t.common.addItem} />
-          </div>
-        </header>
+        <PageHeader title={showArchived ? labels.archivedTitle : labels.title}>
+          <HeaderAction
+            accessibleLabel={showArchived ? labels.showActive : labels.showArchived}
+            href={inventoryHref({ ...view, page: undefined, archived: !showArchived })}
+            icon={showArchived ? Package : Archive}
+            label={showArchived ? labels.activeItems : labels.archived}
+            variant="ghost"
+          />
+          <HeaderAction href="/inventory/add?mode=purchase" icon={ShoppingBag} label={t.common.addPurchase} variant="outline" />
+          <HeaderAction href="/inventory/add?mode=item" icon={Plus} label={t.common.addItem} />
+        </PageHeader>
 
         <InventoryFilters
           activeCount={activeCount}
@@ -85,18 +84,17 @@ export default async function InventoryPage({
         {error ? <Alert role="alert"><CircleAlert aria-hidden="true" strokeWidth={1.75} />{error}</Alert> : null}
 
         {items.length === 0 ? (
-          <Card className="items-center gap-4 px-5 py-12 text-center">
-            <p className="max-w-prose text-pretty text-muted-foreground">
-              {filtered ? labels.noMatches : showArchived ? labels.noArchived : labels.emptyState}
-            </p>
-            {filtered ? (
+          <EmptyState
+            action={filtered ? (
               <Link className={buttonVariants({ variant: "outline" })} href={inventoryHref({ archived: showArchived })}>{labels.clearFilters}</Link>
             ) : (
               <Link className={buttonVariants()} href={showArchived ? "/inventory" : "/inventory/add?mode=item"}>
                 {showArchived ? labels.viewActive : t.common.addItem}
               </Link>
             )}
-          </Card>
+          >
+            {filtered ? labels.noMatches : showArchived ? labels.noArchived : labels.emptyState}
+          </EmptyState>
         ) : layout === "list" ? (
           <Card className="@container block py-0">
             <ul className="divide-y divide-border">
@@ -104,27 +102,19 @@ export default async function InventoryPage({
             </ul>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 2xl:grid-cols-5">
             {items.map((item) => <InventoryCard heading="h2" item={item} key={item.id} summary={summaries.get(item.id)} view={currentView} />)}
           </div>
         )}
 
         {totalPages > 1 ? (
-          <nav aria-label={labels.pages} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-            {page > 1 ? (
-              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-start pl-3")} href={inventoryHref({ ...view, page: page - 1 })}>
-                <ChevronLeft aria-hidden="true" strokeWidth={1.75} />
-                {t.history.previous}
-              </Link>
-            ) : <span />}
-            <span className="text-center text-sm text-muted-foreground tabular-nums">{t.history.page(page, totalPages)}</span>
-            {page < totalPages ? (
-              <Link className={cn(buttonVariants({ variant: "outline" }), "justify-self-end pr-3")} href={inventoryHref({ ...view, page: page + 1 })}>
-                {t.history.next}
-                <ChevronRight aria-hidden="true" strokeWidth={1.75} />
-              </Link>
-            ) : null}
-          </nav>
+          <Pagination
+            label={labels.pages}
+            next={page < totalPages ? inventoryHref({ ...view, page: page + 1 }) : null}
+            page={page}
+            previous={page > 1 ? inventoryHref({ ...view, page: page - 1 }) : null}
+            totalPages={totalPages}
+          />
         ) : null}
       </div>
     </AppShell>

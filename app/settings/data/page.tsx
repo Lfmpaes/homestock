@@ -1,9 +1,9 @@
 import { Download, TriangleAlert } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { BackLink } from "@/components/BackLink";
 import { CsvImport, DataFile, RestoreButton, RestoreError } from "@/components/DataManagement";
 import { CheckboxField, Field } from "@/components/FormField";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
+import { PageHeader } from "@/components/PageHeader";
 import { VariantMessage } from "@/components/VariantMessage";
 import { Alert } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -30,11 +30,8 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
 
   return (
     <AppShell active="settings">
-      <div className="mx-auto w-full max-w-3xl space-y-6">
-        <header className="flex min-h-11 items-center justify-between gap-3">
-          <h1 className="min-w-0 text-2xl leading-tight md:text-[1.75rem]">{labels.title}</h1>
-          <BackLink href="/settings" label={t.common.back} />
-        </header>
+      <div className="mx-auto w-full max-w-3xl space-y-5">
+        <PageHeader back={{ href: "/settings", label: t.common.back }} title={labels.title} />
 
         {error === "backup" ? <VariantMessage kind="error">{labels.backupError}</VariantMessage> : null}
         {saved === "restored" ? <VariantMessage kind="notice">{labels.restored}</VariantMessage> : null}
@@ -59,7 +56,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
               {Object.entries(labels.links).map(([kind, label]) => (
                 <li className="grid" key={kind}>
                   <a
-                    className={cn(buttonVariants({ variant: "outline" }), "justify-start px-3 text-left leading-tight")}
+                    className={cn(buttonVariants({ variant: "secondary" }), "justify-start px-3 text-left leading-tight")}
                     href={`/api/export/${kind}${kind === "shopping-list" ? "?format=csv" : ""}`}
                   >
                     <Download aria-hidden="true" className="size-4 text-muted-foreground" strokeWidth={1.75} />
@@ -85,7 +82,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
           </CardContent>
         </Card>
 
-        <Card className="border-danger/40 py-0">
+        <Card className="shadow-[0_0_0_1.5px_var(--danger-bg)] py-0">
           {/* The key opens the section when a failed restore comes back, and closes it after a successful one. */}
           <SectionCollapsible className="scroll-mt-4" defaultOpen={!!problem} id="restore" key={problem ? "problem" : saved} title={labels.restore} tone="danger">
             <div className="grid max-w-md gap-4">

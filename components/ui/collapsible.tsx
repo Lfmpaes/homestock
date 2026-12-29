@@ -11,7 +11,7 @@ export function CollapsibleTrigger({ className, children, ...props }: Omit<Colla
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       className={cn(
-        "group/collapsible flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:text-primary data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "group/collapsible flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-lg text-left text-sm font-semibold text-foreground transition-colors duration-150 ease-out hover:text-link data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}

@@ -16,8 +16,8 @@ type InventoryFilterSheetProps = {
 export function InventoryFilterSheet({ activeCount, labels, children }: InventoryFilterSheetProps) {
   return (
     <Sheet>
-      <SheetTrigger className={cn(buttonVariants({ variant: "outline" }), "px-3 sm:px-4")}>
-        <SlidersHorizontal aria-hidden="true" strokeWidth={1.75} />
+      <SheetTrigger className={cn(buttonVariants({ variant: "outline" }), "min-h-12 rounded-xl px-3.5 sm:px-4")}>
+        <SlidersHorizontal aria-hidden="true" strokeWidth={2} />
         <span className="max-sm:sr-only">{labels.button}</span>
         {activeCount > 0 ? (
           <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs leading-none font-bold text-primary-foreground tabular-nums">

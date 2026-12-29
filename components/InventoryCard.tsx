@@ -1,12 +1,11 @@
-import { Package, SprayCan, Utensils } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { ExpirationChip, hasExpirationAlert, pairedBadgeClass } from "@/components/ExpirationStatus";
 import { InventoryBatchPopover } from "@/components/InventoryBatchPopover";
-import { InventoryQuickStepper } from "@/components/InventoryQuickStepper";
+import { InventoryQuickStepper, StockReadout } from "@/components/InventoryQuickStepper";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
+import { Vessel } from "@/components/Vessel";
+import { categoryLook, vesselShape } from "@/components/category-look";
 import type { InventoryItem } from "@/lib/db";
 import type { InventorySummary } from "@/lib/inventory-query";
 import { getTranslator } from "@/lib/locale";
@@ -20,7 +19,7 @@ type InventoryEntryProps = {
   heading?: "h2" | "h3";
 };
 
-// The title link stretches over the whole entry. The batch popover and the stepper sit above it as
+// The title link stretches over the whole entry. The batch popover and the keys sit above it as
 // siblings, so buttons are never nested inside the link.
 const stretchedLink =
   "after:absolute after:inset-0 after:rounded-[inherit] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ring";
@@ -28,91 +27,94 @@ const stretchedLink =
 /** Every zone keeps its height with or without content, so cards in one row always line up. */
 export async function InventoryCard({ item, summary, view, heading: Heading = "h3" }: InventoryEntryProps) {
   return (
-    <Card className="relative h-full min-w-0 gap-3 p-4 transition-colors duration-150 ease-out hover:border-primary/60">
-      <div className="flex items-center gap-3">
-        <ItemThumbnail item={item} />
-        <div className="min-w-0 flex-1">
-          <Heading className="line-clamp-1 font-heading text-[15px] leading-snug font-semibold break-all" title={item.name}>
-            <Link className={cn(stretchedLink, "after:rounded-xl focus-visible:after:outline-offset-2")} href={`/inventory/${item.id}`}>{item.name}</Link>
-          </Heading>
-          <ItemMeta item={item} />
-        </div>
-      </div>
-
-      <div className="flex min-h-7 items-center gap-1.5">
+    <div className="group/card relative flex h-full min-w-0 flex-col rounded-2xl bg-card p-2 shadow-card transition-shadow duration-200 ease-out hover:shadow-card-hover">
+      <div className="relative">
+        <ItemPicture className="aspect-[4/3] w-full rounded-inset" item={item} sizes="(min-width: 1280px) 240px, (min-width: 640px) 33vw, 50vw" stands vesselClass="h-[72%]" />
         {/* The badges measure this space to pick full or short text. */}
-        <div className="@container min-w-0 flex-1">
+        <div className="@container pointer-events-none absolute inset-x-1.5 top-1.5">
           <ItemBadges item={item} />
         </div>
-        <ItemBatches item={item} summary={summary} />
-      </div>
-
-      <div className="mt-auto space-y-3 border-t border-border/60 pt-3">
-        <div className="flex min-h-11.5 items-center justify-between gap-2">
-          <ItemStock item={item} />
-          <ItemStepper item={item} view={view} />
+        <div className="absolute right-1.5 bottom-1.5">
+          <ItemBatches item={item} summary={summary} />
         </div>
-        <StockBar item={item} />
       </div>
-    </Card>
+      <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1.5 sm:px-2 sm:pb-2">
+        <Heading className="line-clamp-2 font-sans text-[15px] leading-tight font-semibold tracking-normal text-pretty wrap-anywhere" title={item.name}>
+          <Link className={cn(stretchedLink, "after:rounded-2xl focus-visible:after:outline-offset-2")} href={`/inventory/${item.id}`}>{item.name}</Link>
+        </Heading>
+        <ItemMeta item={item} />
+        <div className="mt-auto pt-2.5">
+          <ItemStepper item={item} layout="card" view={view} />
+        </div>
+      </div>
+    </div>
   );
 }
 
 /** One line per item from about 670px of list width; below that the stock moves to a second line. */
 export async function InventoryRow({ item, summary, view, heading: Heading = "h2" }: InventoryEntryProps) {
   return (
-    <li className="relative grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 px-4 py-3 transition-colors duration-150 ease-out first:rounded-t-[11px] last:rounded-b-[11px] hover:bg-accent @2xl:grid-cols-[2.75rem_minmax(0,1fr)_auto_auto] @2xl:gap-x-4 @2xl:py-2">
-      <ItemThumbnail item={item} />
+    <li className="relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-2 px-3 py-2.5 transition-colors duration-150 ease-out first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-low @2xl:grid-cols-[3rem_minmax(0,1fr)_auto_auto] @2xl:gap-x-5 @2xl:pr-4">
+      <ItemPicture className="size-12 rounded-lg" item={item} sizes="48px" vesselClass="h-10" />
       <div className="min-w-0">
-        <Heading className="line-clamp-1 font-heading text-[15px] leading-snug font-semibold break-all" title={item.name}>
+        <Heading className="line-clamp-2 font-sans text-[15px] leading-snug font-semibold tracking-normal wrap-anywhere @2xl:line-clamp-1" title={item.name}>
           <Link className={cn(stretchedLink, "focus-visible:after:-outline-offset-2")} href={`/inventory/${item.id}`}>{item.name}</Link>
         </Heading>
         <ItemMeta item={item} />
       </div>
-      <div className="col-span-full row-start-2 flex items-center justify-between gap-3 @2xl:col-span-1 @2xl:row-start-auto @2xl:gap-4">
-        <div className="order-2 flex min-h-7 min-w-0 flex-1 items-center gap-2 @2xl:order-none">
-          <div className="@container flex min-w-0 flex-1 justify-end @2xl:w-36 @2xl:flex-none @4xl:w-70">
-            <ItemBadges item={item} />
-          </div>
-          <span className="flex w-11 shrink-0 justify-end">
-            <ItemBatches item={item} summary={summary} />
-          </span>
+      <div className="col-start-3 row-start-1 flex min-h-7 items-center justify-end gap-2 self-start @2xl:w-64 @2xl:self-center @4xl:w-80">
+        <div className="@2xl:hidden">
+          <ItemBadges item={item} short />
         </div>
-        <div className="w-24 shrink-0 space-y-1.5 @max-xs:w-20 @2xl:w-32">
-          <ItemStock hint={false} item={item} />
-          <StockBar item={item} />
+        <div className="@container flex min-w-0 flex-1 justify-end @max-2xl:hidden">
+          <ItemBadges item={item} />
         </div>
+        <span className="flex w-11 shrink-0 justify-end @max-2xl:hidden">
+          <ItemBatches item={item} summary={summary} />
+        </span>
       </div>
-      <div className="flex min-h-11.5 items-center justify-end @2xl:min-w-[82px]">
-        <ItemStepper item={item} view={view} />
+      <div className="col-span-2 col-start-2 flex items-center justify-between gap-2 @2xl:col-span-1 @2xl:col-start-4">
+        <ItemStepper item={item} layout="row" view={view} />
+        <span className="shrink-0 @2xl:hidden">
+          <ItemBatches item={item} summary={summary} />
+        </span>
       </div>
     </li>
   );
 }
 
-export const categoryTiles = {
-  food: { Icon: Utensils, className: "bg-food/10 text-food" },
-  cleaning: { Icon: SprayCan, className: "bg-cleaning/10 text-cleaning" },
-  custom: { Icon: Package, className: "bg-primary/10 text-primary" }
-};
+type Pictured = Pick<InventoryItem, "categoryKey" | "categoryId" | "unit" | "imagePath" | "currentQuantity" | "targetQuantity">;
 
-function ItemThumbnail({ item }: { item: InventoryItem }) {
-  if (item.imagePath) {
-    return (
-      <Image
-        alt=""
-        className="size-11 shrink-0 rounded-lg bg-surface-container object-cover outline-1 -outline-offset-1 outline-border"
-        height={44}
-        src={item.imagePath}
-        width={44}
-      />
-    );
-  }
-  const { Icon, className } = categoryTiles[item.categoryKey];
+/** The photo, or the item's container filled to its current level on a wash of the group's color. */
+export function ItemPicture({ item, className, vesselClass, sizes, stands = false, stroke }: {
+  item: Pictured;
+  className?: string;
+  vesselClass: string;
+  sizes: string;
+  /** Puts the container on a counter instead of centering it. */
+  stands?: boolean;
+  stroke?: number;
+}) {
+  const look = categoryLook(item.categoryId, item.categoryKey);
+  const fill = item.targetQuantity ? item.currentQuantity / item.targetQuantity : item.currentQuantity > 0 ? 1 : 0;
   return (
-    <span aria-hidden="true" className={cn("flex size-11 shrink-0 items-center justify-center rounded-lg", className)}>
-      <Icon className="size-5" strokeWidth={1.75} />
-    </span>
+    <div className={cn("bg-pigment-wash relative flex shrink-0 justify-center overflow-hidden", stands ? "items-end pb-[7%]" : "items-center", className)} style={{ "--pigment": `var(--${look.pigment})` } as React.CSSProperties}>
+      {item.imagePath ? (
+        <Image alt="" className="object-cover" fill sizes={sizes} src={item.imagePath} />
+      ) : (
+        <>
+          {stands ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[14%] bg-(--pigment) opacity-25" /> : null}
+          <Vessel
+            className={cn("relative w-auto transition-transform duration-300 ease-out group-hover/card:-translate-y-0.5 group-hover/card:-rotate-2", vesselClass)}
+            fill={fill}
+            Icon={look.Icon}
+            pigment={look.pigment}
+            shape={vesselShape(look, item.unit)}
+            stroke={stroke}
+          />
+        </>
+      )}
+    </div>
   );
 }
 
@@ -123,14 +125,13 @@ async function ItemMeta({ item }: { item: InventoryItem }) {
 }
 
 /** Only states that need attention get a badge; everything else reads from the amounts. */
-async function ItemBadges({ item }: { item: InventoryItem }) {
+async function ItemBadges({ item, short = false }: { item: InventoryItem; short?: boolean }) {
   const { t } = await getTranslator();
   const { state, daysUntilExpiration } = item.expiration;
   const showStock = item.status === "low" || item.status === "out_of_stock";
-
   const showExpiration = hasExpirationAlert(state);
 
-  if (item.isArchived) return <Badge variant="outline">{t.common.archived}</Badge>;
+  if (item.isArchived) return <Badge className="bg-surface" variant="outline">{t.common.archived}</Badge>;
   return (
     <span className="flex min-w-0 items-center gap-1">
       {showStock ? (
@@ -138,7 +139,7 @@ async function ItemBadges({ item }: { item: InventoryItem }) {
           <span className="truncate">{item.status === "low" ? t.status.low : t.status.out_of_stock}</span>
         </Badge>
       ) : null}
-      {showExpiration ? <ExpirationChip days={daysUntilExpiration} paired={showStock} state={state} /> : null}
+      {showExpiration ? <ExpirationChip days={daysUntilExpiration} paired={showStock} short={short} state={state} /> : null}
     </span>
   );
 }
@@ -156,52 +157,24 @@ async function ItemBatches({ item, summary = [] }: { item: InventoryItem; summar
   return <InventoryBatchPopover entries={entries} itemName={item.name} title={t.inventory.summary} />;
 }
 
-async function ItemStock({ item, hint = true }: { item: InventoryItem; hint?: boolean }) {
+/** Amount, gauge, and keys. Archived items only show the amount. */
+export async function ItemStepper({ item, view, layout }: { item: InventoryItem; view?: string; layout: "card" | "row" | "hero" }) {
   const { locale, t, unitShort } = await getTranslator();
-  const target = item.targetQuantity === null ? "" : `/ ${item.targetQuantity.toLocaleString(locale)} `;
-  const buy = !item.isArchived && item.suggestedQuantity > 0;
-  const settled = item.status === "adequate" || item.status === "not_configured";
-
-  return (
-    <div className="min-w-0 tabular-nums">
-      <p className="truncate text-xs leading-5 text-muted-foreground">
-        <span className="text-[15px] font-semibold text-foreground">{item.currentQuantity.toLocaleString(locale)}</span>{" "}
-        {target}
-        {unitShort(item.unit)}
-      </p>
-      {hint ? (
-        <p className={cn("min-h-5 truncate text-xs leading-5 text-muted-foreground", buy && "font-medium text-foreground")}>
-          {buy ? t.common.buy(item.suggestedQuantity.toLocaleString(locale)) : settled ? t.status[item.status] : null}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-/** Decorative: the amounts next to it already say the same. Without a target the track stays empty. */
-function StockBar({ item }: { item: InventoryItem }) {
-  const empty = item.status === "out_of_stock";
-  const share = item.targetQuantity ? Math.min((item.currentQuantity / item.targetQuantity) * 100, 100) : 0;
-  return (
-    <Progress
-      aria-hidden="true"
-      indicatorClassName={empty ? "bg-danger" : item.status === "low" ? "bg-warning" : undefined}
-      // An empty shelf keeps a sliver of color, so it differs from an item without a target.
-      value={empty ? 4 : share}
-    />
-  );
-}
-
-async function ItemStepper({ item, view }: { item: InventoryItem; view?: string }) {
-  if (item.isArchived) return null;
-  const { t } = await getTranslator();
-  return (
-    <InventoryQuickStepper
-      canDecrease={item.currentQuantity > 0}
-      decreaseLabel={t.inventory.decrease(item.name)}
-      increaseLabel={t.inventory.increase(item.name)}
-      itemTypeId={item.id}
-      view={view}
-    />
-  );
+  const props = {
+    layout,
+    locale,
+    minimum: item.minimumQuantity,
+    quantity: item.currentQuantity,
+    target: item.targetQuantity,
+    unit: unitShort(item.unit),
+    labels: {
+      decrease: t.inventory.decrease(item.name),
+      increase: t.inventory.increase(item.name),
+      buy: item.isArchived ? "" : t.common.buyLabel,
+      settled: { adequate: t.status.adequate, not_configured: t.status.not_configured },
+      use: t.itemDetail.use,
+      add: t.itemDetail.add
+    }
+  };
+  return item.isArchived ? <StockReadout {...props} /> : <InventoryQuickStepper {...props} itemTypeId={item.id} view={view} />;
 }

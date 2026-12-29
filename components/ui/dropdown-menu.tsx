@@ -10,7 +10,7 @@ export const DropdownMenuGroup = MenuPrimitive.Group;
 type DropdownMenuContentProps = Omit<MenuPrimitive.Popup.Props, "className"> &
   Pick<MenuPrimitive.Positioner.Props, "align" | "side" | "sideOffset"> & { className?: string };
 
-/** 12px corners around 8px items with a 4px inset. */
+/** 16px corners around 12px items with a 4px inset. */
 export function DropdownMenuContent({ className, align = "end", side = "bottom", sideOffset = 6, ...props }: DropdownMenuContentProps) {
   return (
     <MenuPrimitive.Portal>
@@ -18,8 +18,8 @@ export function DropdownMenuContent({ className, align = "end", side = "bottom",
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "max-h-(--available-height) max-w-(--available-width) min-w-48 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-popover outline-none",
-            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-starting-style:scale-[0.98] data-starting-style:opacity-0",
+            "max-h-(--available-height) max-w-(--available-width) min-w-48 origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl bg-popover p-1 text-popover-foreground shadow-popover outline-none",
+            "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-[0.95] data-ending-style:opacity-0 data-starting-style:scale-[0.95] data-starting-style:opacity-0",
             className
           )}
           {...props}

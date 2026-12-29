@@ -48,17 +48,17 @@ export async function InventoryFilters({ view, activeCount, categories, location
   ] satisfies { label: string; active: boolean; change: InventoryView }[];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex gap-2">
         {/* The key resets the box when a link changes the filters. */}
-        <form className="relative min-w-0 flex-1 lg:max-w-xl" key={inventoryQuery(view)} method="get" role="search">
+        <form className="relative min-w-0 flex-1 lg:max-w-2xl" key={inventoryQuery(view)} method="get" role="search">
           {/* Searching keeps the filters chosen in the drawer. */}
           {[...new URLSearchParams(inventoryQuery({ ...firstPage, q: undefined }))].map(([name, value]) => (
             <input key={name} name={name} type="hidden" value={value} />
           ))}
           <button
             aria-label={labels.search}
-            className="absolute inset-y-0 left-0 flex w-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
+            className="absolute inset-y-0 left-0 flex w-12 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground"
             type="submit"
           >
             <Search aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
@@ -66,7 +66,7 @@ export async function InventoryFilters({ view, activeCount, categories, location
           <Input
             aria-label={labels.searchPlaceholder}
             autoComplete="off"
-            className={cn("pl-11 text-ellipsis [&::-webkit-search-cancel-button]:hidden", view.q && "pr-11")}
+            className={cn("h-12 rounded-xl border-transparent bg-surface pl-12 text-base text-ellipsis shadow-card md:text-[15px] dark:bg-surface [&::-webkit-search-cancel-button]:hidden", view.q && "pr-11")}
             defaultValue={view.q}
             enterKeyHint="search"
             id={searchId}

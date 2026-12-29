@@ -91,6 +91,7 @@ const en = {
     addItem: "Add item",
     addPurchase: "Add purchase",
     dropPhoto: "or drop it here",
+    buyLabel: "Buy",
     buy: (quantity: number | string) => `Buy ${quantity}`
   },
   status: {
@@ -134,6 +135,8 @@ const en = {
     fallback: "Updated stock"
   } as Record<string, string> & { fallback: string },
   auth: {
+    tagline: "Know what’s home before you leave it.",
+    setupHint: "This is the first account. It manages the whole household.",
     username: "Username",
     password: "Password",
     loginTitle: "Sign in to HomeStock",
@@ -144,6 +147,15 @@ const en = {
     createAccount: "Create account"
   },
   dashboard: {
+    headlineOut: (count: number) => `${count} ${count === 1 ? "thing has" : "things have"} run out`,
+    headlineLow: (count: number) => `${count} ${count === 1 ? "thing is" : "things are"} running low`,
+    headlineFine: "Everything is in its place",
+    headlineEmpty: "Your shelves are waiting",
+    shelvesFull: (percent: number) => `Your shelves are ${percent}% full.`,
+    emptyHelp: "Add what you keep at home and watch the shelves fill up.",
+    shelves: "How full each group is",
+    openList: "Open list",
+    andMore: (count: number) => `and ${count} more`,
     title: "Home",
     shoppingList: "Shopping list",
     statItems: "Items",
@@ -156,7 +168,7 @@ const en = {
     viewAll: "View all",
     noRecentChanges: "Changes appear here after you update stock."
   },
-  notFound: { title: "Page not found", back: "Back to dashboard" },
+  notFound: { title: "Page not found", message: "There is nothing on this shelf.", back: "Back to dashboard" },
   inventory: {
     pages: "Inventory pages",
     title: "Inventory",
@@ -236,6 +248,13 @@ const en = {
     makeUsual: "Make this the usual choice"
   },
   shoppingForm: {
+    what: "What do you need?",
+    whatPlaceholder: "Milk, batteries, birthday candles",
+    noteLabel: "Note (optional)",
+    add: "Add",
+    savedHint: "In your inventory",
+    lessLabel: "One less",
+    moreLabel: "One more",
     title: "Add to list",
     savedItem: "Saved item",
     noSavedItem: "No saved item",
@@ -243,6 +262,8 @@ const en = {
     submit: "Add to list"
   },
   itemDetail: {
+    use: "Use one",
+    add: "Add one",
     saved: "Item details saved.",
     restored: "Item restored to active inventory.",
     savedProducts: "Brands & sizes",
@@ -291,6 +312,8 @@ const en = {
     save: "Save"
   },
   history: {
+    today: "Today",
+    yesterday: "Yesterday",
     title: "History",
     item: "Item",
     allItems: "All items",
@@ -414,6 +437,10 @@ const en = {
     }
   },
   expiration: {
+    today: "Today",
+    later: "Later",
+    all: "All",
+    dayCount: (day: string, count: number) => `${day}: ${count} ${count === 1 ? "item" : "items"}`,
     expired: "Expired",
     expiringSoon: "Expires soon",
     expiresToday: "Expires today",
@@ -430,8 +457,6 @@ const en = {
     quantityExpiringSoon: (quantity: string) => `Expires soon: ${quantity}`,
     sectionTitle: "Use soon",
     sectionSubtitle: (days: number) => `Expired, or expiring in the next ${days} days.`,
-    expiredGroup: (count: number) => `Expired (${count})`,
-    allGroup: (count: number) => `All (${count})`,
     expiringSoonGroup: (count: number) => `Expires soon (${count})`,
     showMore: (count: number) => `Show ${count} more`,
     showLess: "Show less",
@@ -678,6 +703,7 @@ const ptBR: Dictionary = {
     addItem: "Adicionar item",
     addPurchase: "Adicionar compra",
     dropPhoto: "ou solte aqui",
+    buyLabel: "Comprar",
     buy: (quantity: number | string) => `Comprar ${quantity}`
   },
   status: {
@@ -731,6 +757,8 @@ const ptBR: Dictionary = {
     fallback: "Estoque atualizado"
   },
   auth: {
+    tagline: "Saiba o que tem em casa antes de sair.",
+    setupHint: "Esta é a primeira conta. Ela cuida da casa toda.",
     username: "Usuário",
     password: "Senha",
     loginTitle: "Entrar no HomeStock",
@@ -741,6 +769,15 @@ const ptBR: Dictionary = {
     createAccount: "Criar conta"
   },
   dashboard: {
+    headlineOut: (count: number) => `${count} ${count === 1 ? "item acabou" : "itens acabaram"}`,
+    headlineLow: (count: number) => `${count} ${count === 1 ? "item está" : "itens estão"} acabando`,
+    headlineFine: "Tudo no seu lugar",
+    headlineEmpty: "Suas prateleiras estão esperando",
+    shelvesFull: (percent: number) => `Suas prateleiras estão ${percent}% cheias.`,
+    emptyHelp: "Adicione o que você mantém em casa e veja as prateleiras se encherem.",
+    shelves: "Quanto há em cada grupo",
+    openList: "Abrir lista",
+    andMore: (count: number) => `e mais ${count}`,
     title: "Início",
     shoppingList: "Lista de compras",
     statItems: "Itens",
@@ -753,7 +790,7 @@ const ptBR: Dictionary = {
     viewAll: "Ver tudo",
     noRecentChanges: "As alterações aparecem aqui depois que você atualizar o estoque."
   },
-  notFound: { title: "Página não encontrada", back: "Voltar ao painel" },
+  notFound: { title: "Página não encontrada", message: "Não há nada nesta prateleira.", back: "Voltar ao painel" },
   inventory: {
     pages: "Páginas do estoque",
     title: "Estoque",
@@ -833,6 +870,13 @@ const ptBR: Dictionary = {
     makeUsual: "Tornar esta a escolha habitual"
   },
   shoppingForm: {
+    what: "Do que você precisa?",
+    whatPlaceholder: "Leite, pilhas, velas de aniversário",
+    noteLabel: "Observação (opcional)",
+    add: "Adicionar",
+    savedHint: "Está no seu estoque",
+    lessLabel: "Um a menos",
+    moreLabel: "Um a mais",
     title: "Adicionar à lista",
     savedItem: "Item cadastrado",
     noSavedItem: "Nenhum item cadastrado",
@@ -840,6 +884,8 @@ const ptBR: Dictionary = {
     submit: "Adicionar à lista"
   },
   itemDetail: {
+    use: "Usar um",
+    add: "Adicionar um",
     saved: "Detalhes do item salvos.",
     restored: "Item restaurado para o estoque ativo.",
     savedProducts: "Marcas e tamanhos",
@@ -888,6 +934,8 @@ const ptBR: Dictionary = {
     save: "Salvar"
   },
   history: {
+    today: "Hoje",
+    yesterday: "Ontem",
     title: "Histórico",
     item: "Item",
     allItems: "Todos os itens",
@@ -1011,6 +1059,10 @@ const ptBR: Dictionary = {
     }
   },
   expiration: {
+    today: "Hoje",
+    later: "Depois",
+    all: "Todos",
+    dayCount: (day: string, count: number) => `${day}: ${count} ${count === 1 ? "item" : "itens"}`,
     expired: "Vencido",
     expiringSoon: "Vence em breve",
     expiresToday: "Vence hoje",
@@ -1028,8 +1080,6 @@ const ptBR: Dictionary = {
     sectionTitle: "Usar em breve",
     sectionSubtitle: (days: number) =>
       `Vencidos ou vencendo ${days === 1 ? "no próximo dia" : `nos próximos ${days} dias`}.`,
-    expiredGroup: (count: number) => `Vencidos (${count})`,
-    allGroup: (count: number) => `Todos (${count})`,
     expiringSoonGroup: (count: number) => `Vence em breve (${count})`,
     showMore: (count: number) => `Mostrar mais ${count}`,
     showLess: "Mostrar menos",

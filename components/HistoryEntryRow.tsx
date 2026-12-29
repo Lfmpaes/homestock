@@ -9,7 +9,7 @@ import { roundQuantity } from "@/lib/inventory";
 import { cn } from "@/lib/utils";
 
 // SQLite timestamps have no suffix but CURRENT_TIMESTAMP is UTC.
-function historyTimestamp(value: string) {
+export function historyTimestamp(value: string) {
   return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value) ? value.replace(" ", "T") + "Z" : value;
 }
 
@@ -85,7 +85,7 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
             <span className="max-w-28 text-xs leading-5 text-muted-foreground">{t.history.totalUnchanged}</span>
           ) : (
             <p className="tabular-nums">
-              <span className={cn("block font-heading text-base leading-6 font-semibold", delta > 0 && "text-success")}>
+              <span className={cn("figures block text-2xl leading-7", delta > 0 && "text-success")}>
                 {delta.toLocaleString(locale, { signDisplay: "always" })}
               </span>
               <span className="flex items-center justify-end gap-1 text-xs leading-5 text-muted-foreground">
@@ -100,7 +100,7 @@ async function MovementEntry({ entry, showItem, returnItemId, view }: {
           {relatedKey ? (
             <Link
               aria-label={`${relatedLabel}: ${entry.itemName}`}
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-link decoration-2 underline-offset-4 hover:underline"
               href={`/history?${view ? view + "&" : ""}entry=${encodeURIComponent(relatedKey)}`}
             >
               {relatedLabel}
@@ -160,17 +160,17 @@ async function HistoryRow({ entry, label, showItem, subject, side, children }: {
   ].filter(Boolean).join(" · ");
 
   return (
-    <article className="flex items-start justify-between gap-4 py-3 text-sm leading-5" id={entry.key}>
+    <article className="flex items-start justify-between gap-4 py-3.5 text-sm leading-5" id={entry.key}>
       <div className="min-w-0 flex-1 text-muted-foreground wrap-anywhere">
         {showItem ? (
           <Link
-            className="relative inline-block font-semibold text-foreground underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-3 hover:text-primary hover:underline"
+            className="relative inline-block text-[15px] font-semibold text-foreground decoration-2 underline-offset-4 after:absolute after:-inset-x-1 after:-inset-y-3 hover:underline"
             href={`/inventory/${entry.itemTypeId}`}
           >
             {entry.itemName}
           </Link>
         ) : (
-          <p className="font-semibold text-foreground">{label}</p>
+          <p className="text-[15px] font-semibold text-foreground">{label}</p>
         )}
         {subject && subject !== entry.itemName ? <p>{subject}</p> : null}
         {children}

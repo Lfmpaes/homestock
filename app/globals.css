@@ -6,39 +6,74 @@
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
+/*
+ * "Larder": aubergine ink on porcelain, with butter yellow as the light inside the cupboard.
+ * Dark mode turns the pair around: butter on an aubergine room.
+ */
 :root {
   color-scheme: light;
-  --background: #f8f9ff;
+  --background: #f3f0f3;
   --surface: #ffffff;
-  --surface-low: #eff4ff;
-  --surface-container: #e5eeff;
-  --surface-high: #dce9ff;
-  --surface-highest: #d3e4fe;
-  --on-surface: #0b1c30;
-  --on-surface-muted: #404847;
-  --outline: #bfc8c6;
-  --outline-soft: #dbe1e3;
-  --outline-control: #7f8b89;
-  --primary: #30635e;
-  --primary-container: #4a7c77;
-  --on-primary: #ffffff;
-  --food: #e67e22;
-  --cleaning: #3498db;
-  --warning: #944a00;
-  --warning-bg: #ffdcc5;
-  --danger: #ba1a1a;
-  --danger-bg: #ffdad6;
-  --success: #2f6f4e;
-  --success-bg: #d9f4df;
-  --focus-ring: var(--primary);
+  --surface-low: #f8f5f8;
+  --surface-container: #ede7ed;
+  --surface-high: #e3dae3;
+  --surface-highest: #d8cdd8;
+  --on-surface: #2a1426;
+  --on-surface-muted: #6a5566;
+  --outline-control: #9b8897;
+  --primary: #3d1837;
+  --primary-hover: #54264c;
+  --on-primary: #fff4cf;
+  --link: #7a2f6b;
 
-  /* Hairline edges and soft depth. */
-  --border: rgba(11, 28, 48, 0.09);
-  --card-shadow: 0 1px 2px rgba(11, 28, 48, 0.04), 0 4px 12px rgba(11, 28, 48, 0.03);
-  --popover-shadow: 0 2px 6px rgba(11, 28, 48, 0.06), 0 12px 32px rgba(11, 28, 48, 0.12);
-  --overlay: rgba(11, 28, 48, 0.4);
+  /* The butter panel, and the dark "feature" card that answers it. */
+  --panel: #fbe28a;
+  --panel-raised: #fff0b8;
+  --on-panel: #3d1837;
+  --on-panel-muted: #6b4a3e;
+  --plank: #3d1837;
+  --feature: #3d1837;
+  --feature-raised: #54264c;
+  --on-feature: #fff4cf;
+  --on-feature-muted: #d6bccb;
+  --highlight: #fbe28a;
+  --on-highlight: #3d1837;
 
-  /* shadcn semantic names, all aliases of the HomeStock palette (they follow the theme on their own). */
+  --warning: #844700;
+  --warning-bg: #ffe9b8;
+  --danger: #b02a14;
+  --danger-bg: #ffe0d8;
+  --success: #41631a;
+  --success-bg: #e4f0cd;
+
+  /* Fill colors of stock gauges. */
+  --level-ok: #7fa63f;
+  --level-low: #eb9a0b;
+  --level-out: #cf3d22;
+  --level-track: #e3dae3;
+
+  /* Pigments tell household groups apart. They color shapes, never text. */
+  --beet: #b8406a;
+  --paprika: #dc5a32;
+  --turmeric: #e7a615;
+  --pistachio: #8db255;
+  --mint: #4aa48c;
+  --blueberry: #6272bd;
+  --oat: #cfa877;
+  --cocoa: #94604a;
+  --tint: 20%;
+  --glass: rgba(255, 255, 255, 0.62);
+  --vessel-ink: #3d1837;
+  --vessel-label: #fffdf5;
+
+  --border: rgba(61, 24, 55, 0.1);
+  --card-shadow: 0 0 0 1px rgba(61, 24, 55, 0.055), 0 1px 1px rgba(61, 24, 55, 0.04), 0 10px 24px -14px rgba(61, 24, 55, 0.16);
+  --card-shadow-hover: 0 0 0 1px rgba(61, 24, 55, 0.1), 0 2px 4px rgba(61, 24, 55, 0.05), 0 18px 34px -16px rgba(61, 24, 55, 0.26);
+  --key-shadow: 0 0 0 1px rgba(61, 24, 55, 0.08), 0 1px 0 rgba(61, 24, 55, 0.14), 0 2px 5px -1px rgba(61, 24, 55, 0.12);
+  --popover-shadow: 0 0 0 1px rgba(61, 24, 55, 0.08), 0 4px 10px rgba(61, 24, 55, 0.06), 0 24px 48px -16px rgba(61, 24, 55, 0.3);
+  --overlay: rgba(42, 20, 38, 0.42);
+
+  /* shadcn semantic names, all aliases of the palette (they follow the theme on their own). */
   --foreground: var(--on-surface);
   --card: var(--surface);
   --card-foreground: var(--on-surface);
@@ -54,45 +89,85 @@
   --destructive: var(--danger);
   --destructive-foreground: var(--surface);
   --input: var(--outline-control);
-  --ring: var(--focus-ring);
+  --ring: var(--link);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #071417;
-  --surface: #101f23;
-  --surface-low: #172a2e;
-  --surface-container: #20363a;
-  --surface-high: #294347;
-  --surface-highest: #335155;
-  --on-surface: #edf7f5;
-  --on-surface-muted: #a9bbb7;
-  --outline: #526863;
-  --outline-soft: #2b4044;
-  --outline-control: #708883;
-  --primary: #9fd6cf;
-  --primary-container: #74aaa2;
-  --on-primary: #09201e;
-  --food: #ffb16e;
-  --cleaning: #8dccff;
-  --warning: #ffb36b;
-  --warning-bg: #492812;
-  --danger: #ffb4ab;
-  --danger-bg: #5a1f1d;
-  --success: #9bd9ad;
-  --success-bg: #1b3a27;
-  --focus-ring: var(--primary);
+  --background: #160d15;
+  --surface: #22161f;
+  --surface-low: #2a1c27;
+  --surface-container: #332330;
+  --surface-high: #402d3c;
+  --surface-highest: #503a4b;
+  --on-surface: #f8eff4;
+  --on-surface-muted: #bca7b5;
+  --outline-control: #836b7c;
+  --primary: #fbe08a;
+  --primary-hover: #ffeaa6;
+  --on-primary: #2a1426;
+  --link: #f7d774;
 
-  --border: rgba(237, 247, 245, 0.09);
-  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
-  --popover-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.45);
-  --overlay: rgba(0, 0, 0, 0.6);
+  --panel: #3a1c34;
+  --panel-raised: #4b2844;
+  --on-panel: #fdebb0;
+  --on-panel-muted: #d3b3bf;
+  --plank: #fbe08a;
+  --feature: #fbe08a;
+  --feature-raised: #ffeeb6;
+  --on-feature: #2a1426;
+  --on-feature-muted: #6b4a3e;
+  --highlight: #fbe08a;
+  --on-highlight: #2a1426;
+
+  --warning: #ffc95f;
+  --warning-bg: #46300f;
+  --danger: #ffa38e;
+  --danger-bg: #54201a;
+  --success: #bfdf8a;
+  --success-bg: #2e3d1a;
+
+  --level-ok: #a3c95f;
+  --level-low: #f7b13a;
+  --level-out: #f0694b;
+  --level-track: #463242;
+
+  --beet: #d9628a;
+  --paprika: #ec7650;
+  --turmeric: #f0b93c;
+  --pistachio: #a3c96b;
+  --mint: #62bda5;
+  --blueberry: #8492db;
+  --oat: #d9b88c;
+  --cocoa: #b57e65;
+  --tint: 18%;
+  --glass: rgba(255, 244, 207, 0.09);
+  --vessel-ink: #f3dfe8;
+  --vessel-label: #fff4d6;
+
+  --border: rgba(255, 236, 246, 0.1);
+  --card-shadow: 0 0 0 1px rgba(255, 236, 246, 0.055), inset 0 1px 0 rgba(255, 236, 246, 0.04), 0 12px 24px -14px rgba(0, 0, 0, 0.6);
+  --card-shadow-hover: 0 0 0 1px rgba(255, 236, 246, 0.14), inset 0 1px 0 rgba(255, 236, 246, 0.05), 0 18px 34px -16px rgba(0, 0, 0, 0.8);
+  --key-shadow: 0 0 0 1px rgba(255, 236, 246, 0.08), inset 0 1px 0 rgba(255, 236, 246, 0.07), 0 1px 0 rgba(0, 0, 0, 0.5);
+  --popover-shadow: 0 0 0 1px rgba(255, 236, 246, 0.1), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+  --overlay: rgba(8, 3, 7, 0.66);
 }
 
 @theme inline {
   /* Both families are set on <html> by next/font in app/layout.tsx. */
   --font-sans: var(--font-sans);
   --font-heading: var(--font-heading);
+
+  /* 22px cards, 16px popovers, 14px media inset by 8px in a card, 12px controls. */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-inset: 0.875rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.375rem;
+  --radius-3xl: 1.75rem;
+
+  /* One quick, spring-like curve for everything that moves. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -101,7 +176,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
-  --color-primary-container: var(--primary-container);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -114,23 +189,72 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-overlay: var(--overlay);
   --color-surface: var(--surface);
   --color-surface-low: var(--surface-low);
   --color-surface-container: var(--surface-container);
   --color-surface-high: var(--surface-high);
   --color-surface-highest: var(--surface-highest);
-  --color-food: var(--food);
-  --color-cleaning: var(--cleaning);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-on-panel: var(--on-panel);
+  --color-on-panel-muted: var(--on-panel-muted);
+  --color-plank: var(--plank);
+  --color-feature: var(--feature);
+  --color-feature-raised: var(--feature-raised);
+  --color-on-feature: var(--on-feature);
+  --color-on-feature-muted: var(--on-feature-muted);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
   --color-warning: var(--warning);
   --color-warning-bg: var(--warning-bg);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
+  --color-level-ok: var(--level-ok);
+  --color-level-low: var(--level-low);
+  --color-level-out: var(--level-out);
+  --color-level-track: var(--level-track);
 
   --shadow-card: var(--card-shadow);
+  --shadow-card-hover: var(--card-shadow-hover);
+  --shadow-key: var(--key-shadow);
   --shadow-popover: var(--popover-shadow);
+
+  --animate-rise: rise 420ms var(--ease-out) backwards;
+  --animate-pour: pour 700ms var(--ease-out) backwards;
+  --animate-roll-up: roll-up 220ms var(--ease-out);
+  --animate-roll-down: roll-down 220ms var(--ease-out);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Vessels fill from the bottom when a page opens. */
+@keyframes pour {
+  from {
+    transform: translateY(64px);
+  }
+}
+
+@keyframes roll-up {
+  from {
+    opacity: 0;
+    transform: translateY(45%);
+  }
+}
+
+@keyframes roll-down {
+  from {
+    opacity: 0;
+    transform: translateY(-45%);
+  }
 }
 
 @layer base {
@@ -140,6 +264,7 @@
 
   html {
     background: var(--background);
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -150,17 +275,27 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  :is(a, button, label, input, select) {
+    touch-action: manipulation;
+  }
+
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
-    font-weight: 600;
+    font-stretch: 92%;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    /* The condensed cut has a very narrow space, so small headings need it opened up. */
+    word-spacing: 0.08em;
     text-wrap: balance;
   }
 
   h1 {
-    letter-spacing: -0.02em;
+    font-stretch: 86%;
+    letter-spacing: -0.025em;
+    word-spacing: 0.04em;
   }
 
   ::placeholder {
@@ -169,20 +304,40 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--primary) 24%, transparent);
+    background: var(--highlight);
+    color: var(--on-highlight);
   }
 
   :is(a, button):focus-visible {
-    outline: 2px solid var(--focus-ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
-  /* Keeps focused controls and jump targets clear of the fixed top bar and bottom nav. */
+  /* Keeps focused controls and jump targets clear of the fixed top bar and the dock. */
   @media (max-width: 767px) {
     html {
-      scroll-padding: 4.5rem 0 calc(5.5rem + env(safe-area-inset-bottom));
+      scroll-padding: 4.5rem 0 calc(6.5rem + env(safe-area-inset-bottom));
     }
   }
+}
+
+/* Amounts read like shelf-edge price labels: condensed, heavy, and in columns. */
+@utility figures {
+  font-family: var(--font-heading), var(--font-sans), system-ui, sans-serif;
+  font-stretch: 78%;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* Saw-tooth bottom edge of a till receipt. */
+@utility receipt-edge {
+  mask: conic-gradient(from -45deg at bottom, transparent, #000 1deg 89deg, transparent 90deg) 50% / 14px 100%;
+}
+
+/* A soft wash of the group's pigment. Set `--pigment` on the element or a parent. */
+@utility bg-pigment-wash {
+  background-color: color-mix(in oklab, var(--pigment) var(--tint), var(--surface));
 }
 
 /*
@@ -200,6 +355,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
