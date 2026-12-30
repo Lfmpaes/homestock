@@ -9,7 +9,7 @@
   ![React](https://img.shields.io/badge/React-19-149eca?style=for-the-badge&logo=react&logoColor=white)
   ![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?style=for-the-badge&logo=typescript&logoColor=white)
   ![SQLite](https://img.shields.io/badge/SQLite-local-003b57?style=for-the-badge&logo=sqlite&logoColor=white)
-  ![Version](https://img.shields.io/badge/version-0.1.0-f59e0b?style=for-the-badge)
+  ![Version](https://img.shields.io/badge/version-1.0.0--rc1-f59e0b?style=for-the-badge)
   ![License](https://img.shields.io/badge/license-GPLv3-2f855a?style=for-the-badge)
 </div>
 
@@ -23,7 +23,7 @@ HomeStock helps you answer the practical questions that usually get solved by me
 - 📦 Where is a product stored?
 - 🕒 When did stock change, and by how much?
 
-The current app is a self-hosted, single-household `v0.1.0` release built with Next.js App Router and SQLite. It runs locally, keeps inventory data in a local database, and stores uploaded item images on disk.
+The current app is a self-hosted, single-household `v1.0.0-rc1` release candidate built with Next.js App Router and SQLite. It runs locally, keeps inventory data in a local database, and stores uploaded item images on disk.
 
 ## 🚀 Major Features
 
@@ -64,7 +64,7 @@ The current app is a self-hosted, single-household `v0.1.0` release built with N
 
 ## 🏗️ Current Status
 
-HomeStock **v0.1.0** is feature-complete for self-hosted, single-household daily use, while visual design refinements are still underway ahead of `1.0.0`. See [`CHANGELOG.md`](CHANGELOG.md) for the full release summary and Semantic Versioning policy.
+HomeStock **v1.0.0-rc1** is the first release candidate for `1.0.0` for self-hosted, single-household daily use, featuring the **Larder** interface with five selectable light/dark color palettes. See [`CHANGELOG.md`](CHANGELOG.md) for the full release summary and Semantic Versioning policy.
 
 Currently implemented:
 

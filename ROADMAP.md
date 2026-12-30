@@ -44,7 +44,7 @@ This roadmap describes the project direction, not a promise of dates. Priorities
 - [x] Installable PWA with offline reading.
 - [x] English and Brazilian Portuguese interface.
 - [x] Accessibility review (WCAG 2.2 AA), responsive verification, and broad automated coverage.
-- [ ] Docker/compose deployment, operator docs, changelog, UI design sign-off, and a `1.0.0` release (currently at `0.1.0`).
+- [ ] Docker/compose deployment, operator docs, changelog, UI design sign-off, and a `1.0.0` release (currently at `1.0.0-rc1`).
 
 The detailed work packages, order, and progress live in [docs/agents/v1.md](docs/agents/v1.md).
 

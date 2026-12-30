@@ -10,7 +10,9 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 - **MINOR (`1.X.0`)**: new user-facing features, workflows, exports, or preferences added in a backward-compatible way (including additive SQLite migrations).
 - **PATCH (`1.0.X`)**: bug fixes, security patches, accessibility and responsive refinements, and documentation updates.
 
-## [Unreleased]
+## [1.0.0-rc1] - 2026-12-30
+
+First release candidate for `v1.0.0`, introducing the completely rebuilt **Larder** interface with five selectable light/dark color palettes and refreshed README screenshots while keeping all v0.1.0 household workflows, storage, and security intact.
 
 ### Added
 
@@ -24,6 +26,7 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 - **Shopping list:** one quick-add box for saved items and free-form entries, and visible feedback while an entry is checked off.
 - **History and alerts:** history grouped by day, alerts grouped by kind.
 - **Navigation:** sidebar on desktop, icon rail on tablets, floating dock on phones, and the number of items to buy next to List.
+- **Release docs and screenshots:** refreshed README screenshots for the Larder interface across desktop and mobile light/dark views.
 
 ## [0.1.0] - 2026-12-28
 
