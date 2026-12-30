@@ -18,7 +18,7 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 
 ## Color Palettes
 
-- People choose one of five palettes in Settings, each with a light and a dark theme: **Larder** (default), **Original** (the first Teal-Sage look), **Azulejo** (cobalt and lemon), **Matcha** (green tea and olive), and **Papaya** (papaya and espresso). The names above for colors, such as "butter", describe Larder; the token does the same job in every palette.
+- People choose one of five palettes in Settings, each with a light and a dark theme: **Larder** (default), **Mint** (the first Teal-Sage look), **Azulejo** (cobalt and lemon), **Matcha** (green tea and olive), and **Papaya** (papaya and espresso). The names above for colors, such as "butter", describe Larder; the token does the same job in every palette.
 - All colors live in `app/palettes.css`. Its header explains how to add a palette. Never put a color literal or a `dark:` color in a component; add a token to every palette instead.
 - `data-palette` and `data-theme` on `<html>` are set only by the script in `lib/appearance.ts`. It runs before the first paint and also handles other tabs, system changes, and the browser's `theme-color`. To change the look from code, dispatch its `appearanceEvent`, as `components/ThemeSettings.tsx` does.
 - Previews wrap an element in `data-palette` or `data-theme` and use the normal tokens, so they never copy colors.

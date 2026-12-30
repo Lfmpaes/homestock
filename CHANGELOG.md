@@ -16,7 +16,7 @@ First release candidate for `v1.0.0`, introducing the completely rebuilt **Larde
 
 ### Added
 
-- **Color palettes:** choose between Larder (default), Original (the Teal-Sage colors of v0.1.0), Azulejo, Matcha, and Papaya in Settings. Each has a light and a dark theme, applies at once on every open tab, and is remembered on the device.
+- **Color palettes:** choose between Larder (default), Mint (the Teal-Sage colors of v0.1.0), Azulejo, Matcha, and Papaya in Settings. Each has a light and a dark theme, applies at once on every open tab, and is remembered on the device.
 
 ### Changed
 

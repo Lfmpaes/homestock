@@ -14,7 +14,7 @@ The original agent guidance was created without direct access to earlier chats. 
 - Barcode scanning: planned, not implemented. v1.0 only stores barcodes as manual text.
 - Offline/PWA behavior: v1.0 covers installability and offline reading only (manifest, `public/sw.js`, offline indicator). Offline write queue and conflict handling remain planned, not implemented.
 - Advanced expiration workflows: planned, not fully implemented.
-- Component library & styling: Tailwind CSS v4 + shadcn/ui (Base UI) + Lucide React + Sonner, with `Bricolage Grotesque` (headings and amounts) and `Figtree` (body) via `next/font/google`, in the "Larder" design. Five selectable light/dark palettes: Larder (default), Original (Teal-Sage), Azulejo, Matcha, and Papaya; see `docs/agents/ui.md`.
+- Component library & styling: Tailwind CSS v4 + shadcn/ui (Base UI) + Lucide React + Sonner, with `Bricolage Grotesque` (headings and amounts) and `Figtree` (body) via `next/font/google`, in the "Larder" design. Five selectable light/dark palettes: Larder (default), Mint (Teal-Sage), Azulejo, Matcha, and Papaya; see `docs/agents/ui.md`.
 - Languages: English and Brazilian Portuguese through `lib/i18n.ts` (see `docs/agents/ui.md`).
 - Lint tool: ESLint 9 with `eslint-config-next` (`bun run lint`, zero warnings allowed, enforced in `.github/workflows/ci.yml`).
 - Dependencies: small, focused runtime dependencies (for example `fflate` for backup archives) are allowed when clearly justified and listed in the change report. ORMs, UI kits, state managers, and styling frameworks still need explicit approval.

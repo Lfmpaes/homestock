@@ -1,5 +1,5 @@
 /** Per-device look of the app. The colors of each palette are in app/palettes.css. */
-export const palettes = ["larder", "original", "azulejo", "matcha", "papaya"] as const;
+export const palettes = ["larder", "mint", "azulejo", "matcha", "papaya"] as const;
 export type Palette = (typeof palettes)[number];
 export const defaultPalette: Palette = "larder";
 
@@ -35,11 +35,12 @@ export const appearanceScript = `
   const apply = () => {
     const storedTheme = read("${themeStorageKey}");
     const storedPalette = read("${paletteStorageKey}");
+    const normalizedPalette = storedPalette === "original" ? "mint" : storedPalette;
     const preference = storedTheme === "light" || storedTheme === "dark" ? storedTheme : "system";
     const theme = preference === "system" ? (systemDark.matches ? "dark" : "light") : preference;
     root.dataset.theme = theme;
     root.dataset.themePreference = preference;
-    root.dataset.palette = palettes.includes(storedPalette) ? storedPalette : "${defaultPalette}";
+    root.dataset.palette = palettes.includes(normalizedPalette) ? normalizedPalette : "${defaultPalette}";
     root.style.colorScheme = theme;
     // Browsers use the first matching tag, so this one wins over the static pair from the viewport metadata.
     let meta = document.getElementById("theme-color");

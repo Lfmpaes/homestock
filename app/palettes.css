@@ -171,8 +171,8 @@
 }
 
 /* HomeStock's first look: teal and sage on a pale morning blue. */
-[data-palette="original"],
-[data-palette="original"] [data-theme="light"] {
+[data-palette="mint"],
+[data-palette="mint"] [data-theme="light"] {
   --background: #f8f9ff;
   --surface: #ffffff;
   --surface-low: #eff4ff;
@@ -222,9 +222,9 @@
   --shade: 11 28 48;
 }
 
-[data-palette="original"][data-theme="dark"],
-[data-palette="original"] [data-theme="dark"],
-[data-theme="dark"] [data-palette="original"] {
+[data-palette="mint"][data-theme="dark"],
+[data-palette="mint"] [data-theme="dark"],
+[data-theme="dark"] [data-palette="mint"] {
   --background: #071417;
   --surface: #101f23;
   --surface-low: #172a2e;
