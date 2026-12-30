@@ -2,9 +2,9 @@
 
 Read this when touching UI, layout, styling, theme behavior, responsive behavior, or user-facing copy.
 
-HomeStock's look is called **Larder**: aubergine ink on cool porcelain, with butter yellow as the light inside the cupboard. Dark mode flips the pair (butter on an aubergine room). It is built on **Tailwind CSS v4**, **shadcn/ui (Base UI)** in `components/ui/`, **Lucide React** icons, **Sonner** toasts, and **`Bricolage Grotesque` + `Figtree`** via `next/font/google` (self-hosted at build time). `design/DESIGN.md` and `design/*/code.html` describe the older Teal-Sage look and are kept only as history.
+HomeStock's look is called **Larder**: aubergine ink on cool porcelain, with butter yellow as the light inside the cupboard. Dark mode flips the pair (butter on an aubergine room). It is built on **Tailwind CSS v4**, **shadcn/ui (Base UI)** in `components/ui/`, **Lucide React** icons, **Sonner** toasts, and **`Bricolage Grotesque` + `Figtree`** via `next/font/google` (self-hosted at build time).
 
-The previous `homestock-ui` skill was archived under `docs/archive/skills/homestock-ui` and must not be used. Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
+Active UI engineering skills live in `.agents/skills/` (and symlinked in `.claude/skills/`): `impeccable`, `make-interfaces-feel-better`, and `web-design-guidelines`.
 
 ## Visual Language
 
@@ -71,6 +71,7 @@ The previous `homestock-ui` skill was archived under `docs/archive/skills/homest
 
 ## PWA and Offline
 
+- The app icon source is `public/homestock-icon.svg` (matching `components/BrandMark.tsx`: aubergine `#3D1837` cupboard glyph on a butter `#FBE28A` tile) and is used by Next metadata, README, and `/offline`. Regenerate `public/icons/*` with `bun run icons:pwa` whenever it changes.
 - The manifest lives in `app/manifest.ts`; theme colors there and in the `viewport` export of `app/layout.tsx` mirror Larder's `--background` in `app/palettes.css`. Update them together if it changes.
 - `public/sw.js` is plain JavaScript and is registered only in production builds by `components/ServiceWorkerRegister.tsx`. Bump its `VERSION` when its caching rules change.
 - It uses two caches: a static cache (offline page, icons, hashed `/_next/static` assets) and a private pages cache (app pages and uploaded photos) named `homestock-pages-*`. Anything that shows household data belongs in the private pages cache so `clearOfflinePageCaches()` (`lib/offline.ts`) removes it on sign-out.

@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./logo/logo-v4.svg" alt="HomeStock logo" width="96" />
+  <img src="./public/homestock-icon.svg" alt="HomeStock logo" width="96" />
 
   <h1>HomeStock</h1>
 

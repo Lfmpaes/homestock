@@ -12,11 +12,9 @@ Local runtime data: uploads live under `public/uploads`, and the SQLite database
 
 Core product docs:
 
-- Current feature status and setup: `README.md`
-- Product requirements and domain language: `PRD.md`
-- Implementation direction: `PLAN.md` and `CHECKLIST.md`
-- Release direction: `ROADMAP.md`; the v1.0 work plan and progress live in `docs/agents/v1.md`
-- Design system: `docs/agents/ui.md` (current "Larder" look); `design/DESIGN.md` and `design/*/code.html` are the older reference screens
+- Setup and overview: `README.md` and `README.pt-BR.md`
+- Release history and direction: `CHANGELOG.md` and `ROADMAP.md`
+- Design system: `docs/agents/ui.md` (current "Larder" look)
 
 ## AI Team And Delegation
 
@@ -27,7 +25,7 @@ These rules apply to every agent:
 - Only the orchestrator delegates. If you received a brief, do that task and return a report, without spawning delegates.
 - A reviewer never reviews their own implementation.
 - Security-sensitive changes (`lib/auth.ts`, sessions, CSRF, uploads, account deletion, CSV injection) never go to the free helper alone, and the orchestrator reviews them.
-- `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` must pass on the integrated result before ticking `v1.md`.
+- `bun run lint`, `bun run typecheck`, `bun run test`, and `bun run build` must pass on the integrated result before finalizing a change.
 
 ## On-Demand Guides
 
@@ -38,9 +36,7 @@ Read only the guides relevant to the task:
 - Stock logic, shopping list, purchases, migrations, or inventory data: `docs/agents/domain.md`
 - Browser checks, auth checks, upload checks, or stock verification: `docs/agents/verification.md`
 - Authentication, sessions, server actions, CSV exports, uploads, or reverse-proxy deployment: `docs/security.md`
-- Logo, icon, README branding, or SVG work: `docs/agents/branding.md`
 - Settled and unsettled implementation choices: `docs/agents/decisions.md`
-- Starting, continuing, or reporting on v1.0 work ("start/continue v1.0"): `docs/agents/v1.md`
 
 ## Working Preferences
 
@@ -48,7 +44,7 @@ Read only the guides relevant to the task:
 - Preserve the local-first, self-hosted MVP direction unless the user explicitly changes it.
 - Keep code close to existing patterns before introducing new abstractions.
 - If a dev server is already running, avoid killing or restarting it unless the task requires it.
-- Avoid speculative features that are only planned in the PRD unless the task asks for them.
+- Avoid speculative features that are only planned in `ROADMAP.md` unless the task asks for them.
 - Keep household workflows low-friction: adding stock, consuming stock, checking what is low, and building a shopping list.
 - Favor readable code and explicit domain names over clever generalization.
 - Keep the project open to growth. If a decision is not settled yet, document the assumption instead of hard-coding a narrow future.

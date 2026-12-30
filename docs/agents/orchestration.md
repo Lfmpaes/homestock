@@ -37,12 +37,11 @@ Example call:
 
 The Gemini Neon orchestrator keeps for itself:
 
-- Reading `docs/agents/v1.md` and selecting the next work package.
-- Product, scope, and PRD ambiguity (with `docs/agents/decisions.md` defaults). Ask the user only when no default exists.
-- Architecture that crosses packages, schema decisions, and data-loss risk calls.
+- Scoping tasks and resolving ambiguity (with `docs/agents/decisions.md` defaults). Ask the user only when no default exists.
+- Architecture that crosses modules, schema decisions, and data-loss risk calls.
 - Splitting work into bounded briefs, deciding what can run in parallel, and assigning owners.
 - Reviewing every returned patch, running or trusting the required checks, and accepting or returning it.
-- Updating the status table in `v1.md` and the matching `CHECKLIST.md` checkboxes.
+- Keeping user-facing docs (`README.md`, `README.pt-BR.md`, `CHANGELOG.md`, `ROADMAP.md`) in sync when behavior changes.
 - Committing (only when the user asks) and reporting to the user.
 - Security-sensitive changes in `lib/auth.ts`, sessions, CSRF, uploads, account deletion, and CSV formula protection: assign implementation to `codex` / `gpt-6.3-astra` or do it yourself, never leave it to the free helper alone, and get independent review from `cursor` / `grok-4.7`.
 
@@ -59,7 +58,7 @@ The Gemini Neon orchestrator keeps for itself:
 | Independent UI/UX second-opinion review when Claude Opus was the implementer | `cursor` / `grok-4.7` |
 | Independent UI/UX review when someone other than Claude Opus implemented the UI change | `claudeAgent` / `claude-opus-5-6` |
 | Read-only exploration: locate code, map a flow, summarize files, find call sites | `opencode` / `opencode/deepseek-v4.1-flash-free` |
-| Docs and bookkeeping: `README.md`, `v1.md` task ticks, `CHECKLIST.md`, guide updates, changelog drafts | `opencode` / `opencode/deepseek-v4.1-flash-free` |
+| Docs and bookkeeping: `README.md`, `README.pt-BR.md`, guide updates, changelog drafts | `opencode` / `opencode/deepseek-v4.1-flash-free` |
 | Translations and copy drafts in `lib/i18n.ts` (both `en` and `pt-BR`), seed/sample data tweaks, mechanical renames, formatting-only edits | `opencode` / `opencode/deepseek-v4.1-flash-free` |
 | Run `typecheck`, `test`, `build`, or `seed:sample` and summarize failures | `opencode` / `opencode/deepseek-v4.1-flash-free` |
 | Final acceptance of a package and status update | Orchestrator |
@@ -72,13 +71,13 @@ Children start with no parent history. Every brief must stand alone:
 
 1. **Goal** - one sentence describing the outcome.
 2. **Context** - the work package or bug, the relevant decisions already made, links to the files.
-3. **Required reading** - the matching `docs/agents/*.md` guides (`domain.md`, `ui.md`, `verification.md`, `docs/security.md`, `branding.md`) and `v1.md` for the package.
+3. **Required reading** - the matching `docs/agents/*.md` guides (`domain.md`, `ui.md`, `verification.md`, `docs/security.md`).
 4. **Files in scope** - directories or files to touch, and files to leave alone.
 5. **Constraints** - HomeStock invariants (`AGENTS.md` code style, transactions through `lib/inventory.ts`, migrations via `lib/migrations.ts`, copy in both `en` and `pt-BR`, no unapproved dependencies or abstractions).
 6. **Acceptance criteria** - concrete, testable behavior and which tests or docs must change.
 7. **Verification** - exact commands expected to pass. Use `bun run typecheck`, `bun run test`, `bun run build` as applicable; UI work also follows `docs/agents/verification.md`.
 8. **Return format** - summary, changed files, commands run with results, open questions or risks.
-9. **Boundaries** - no commits, no pushes, no status changes in `v1.md` unless the brief says so.
+9. **Boundaries** - no commits and no pushes unless the brief says so.
 
 Use a short `title`, and set `role` (`implementation`, `research`, `review`, `design`, `test`, `general`) to match the task.
 
@@ -105,13 +104,13 @@ Use a short `title`, and set `role` (`implementation`, `research`, `review`, `de
 2. **Independent review** - for non-trivial changes (schema, stock mutations, auth/security, broad UI work), send the diff or branch to a reviewer on a different model: `grok-4.7` for non-UI review (domain logic, schema/migrations, security, cross-package architecture) and for a UI second opinion when Claude Opus implemented the change; `claude-opus-5-6` for UI/UX review when someone else implemented the change. A reviewer never reviews their own implementation.
 3. **Return findings** - send review findings back to the original implementer with `t3_thread_send`; the implementer produces a new fix commit rather than the reviewer rewriting the work.
 4. **Verification** - run `bun run typecheck`, `bun run test`, and `bun run build` yourself on the integrated result. Do not trust a reported pass alone.
-5. **Docs** - have the fast helper draft the `v1.md`, `CHECKLIST.md`, `README.md`, and `ROADMAP.md` updates when user-visible, then review them. Tick boxes and flip the work-package status only after acceptance.
+5. **Docs** - have the fast helper draft `README.md`, `README.pt-BR.md`, `CHANGELOG.md`, and `ROADMAP.md` updates when user-visible, then review them.
 6. **Commit** - only when the user asks, one Conventional Commit per finished work package, after checks pass. Never push unasked.
 7. **Report** - what changed, how it was verified (real command results), which agent did what, and the next package.
 
 ## Escalation Rules
 
-- A child is blocked, asks a product question, or proposes scope beyond `v1.md`: stop that task, decide with `docs/agents/decisions.md` defaults or ask the user, then send a new brief.
+- A child is blocked, asks a product question, or proposes scope beyond the brief: stop that task, decide with `docs/agents/decisions.md` defaults or ask the user, then send a new brief.
 - A child's fix fails the same check twice: take over the diagnosis or hand it to `codex` / `gpt-6.3-astra` with the failure log and prior attempts; for security, schema, or architecture uncertainty, ask `cursor` / `grok-4.7` for a focused review.
 - A task turns out to need schema or architecture changes: return it to the orchestrator; do not let a child improvise a migration or new abstraction.
 - Provider/model missing or changing: confirm the IDs with the T3 Code `orchestrator_capabilities` tool before delegating, update this guide if the roster changes.

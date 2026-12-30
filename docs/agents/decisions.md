@@ -8,27 +8,26 @@ The original agent guidance was created without direct access to earlier chats. 
 
 ## Living Decisions
 
-- Testing framework: not selected yet.
-- Lint/format setup: ESLint 9 with `eslint-config-next` (`eslint.config.mjs`, `bun run lint` with `--max-warnings=0`, enforced in CI).
+- Testing framework: Bun test + Node built-in test runner (`bun run test`, 194 automated tests).
+- Lint tool: ESLint 9 with `eslint-config-next` (`eslint.config.mjs`, `bun run lint` with `--max-warnings=0`, enforced in `.github/workflows/ci.yml`).
 - Multi-user household model: planned, not implemented. Not part of v1.0.
 - Barcode scanning: planned, not implemented. v1.0 only stores barcodes as manual text.
 - Offline/PWA behavior: v1.0 covers installability and offline reading only (manifest, `public/sw.js`, offline indicator). Offline write queue and conflict handling remain planned, not implemented.
 - Advanced expiration workflows: planned, not fully implemented.
 - Component library & styling: Tailwind CSS v4 + shadcn/ui (Base UI) + Lucide React + Sonner, with `Bricolage Grotesque` (headings and amounts) and `Figtree` (body) via `next/font/google`, in the "Larder" design. Five selectable light/dark palettes: Larder (default), Mint (Teal-Sage), Azulejo, Matcha, and Papaya; see `docs/agents/ui.md`.
 - Languages: English and Brazilian Portuguese through `lib/i18n.ts` (see `docs/agents/ui.md`).
-- Lint tool: ESLint 9 with `eslint-config-next` (`bun run lint`, zero warnings allowed, enforced in `.github/workflows/ci.yml`).
 - Dependencies: small, focused runtime dependencies (for example `fflate` for backup archives) are allowed when clearly justified and listed in the change report. ORMs, UI kits, state managers, and styling frameworks still need explicit approval.
 - Commits during v1.0: one Conventional Commit per finished work package, after checks pass. No push without the user asking.
 - AI team (T3 Code): Gemini Neon (Google AI Pro, Antigravity, `antigravity`) orchestrates; GPT 6.3 Astra (ChatGPT Plus, `codex`) implements; Claude Opus 5.6 (Claude Pro, `claudeAgent`) owns UI/UX implementation, interface review, and visual improvements; Grok 4.7 (Grok Plus, `cursor`) handles independent review of non-UI diffs and UI second opinions; DeepSeek V4.1 Flash 1214 Free (OpenCode Free, `opencode`) handles bounded docs, exploration, copy, and check-running work. Roster, routing, and protocol live in `docs/agents/orchestration.md`, linked from `AGENTS.md`.
 
 ## v1.0 Default Assumptions
 
-v1.0 scope and work order live in `docs/agents/v1.md`. These defaults let agents keep working without blocking. Each one stays open until the user confirms or changes it; when that happens, move it to "Living Decisions" and update the affected work package.
+These settled defaults keep agent work consistent without blocking. Update them here whenever the user changes a product direction.
 
 - Scope: v1.0 is single-user. Movements still record `user_id` so that future households don't need a lossy migration.
 - History corrections: reversal movements only. Original movements are never edited or deleted. Reversals are not reversible (record the change again), and a reversal reason is optional.
 - Non-stock history: product, target, minimum, and batch detail changes go to the `inventory_events` table, not to movement types. Batch location changes only happen through transfers.
-- Expired stock: still counts as available stock (PRD §11) and is flagged as expired until the user records consumption, disposal, or correction.
+- Expired stock: still counts as available stock and is flagged as expired until the user records consumption, disposal, or correction.
 - Shopping lists: one active list. Automatic suggestions are computed from targets and shown alongside manual items; only per-suggestion state (such as hidden) is stored as `source = 'auto'` rows.
 - Quantities: whole packages remain the default. WP3 assessed REAL storage: safe for whole numbers; fractional values need rounding at the write boundary (done in `lib/batches.ts`/`lib/inventory.ts`, 3 decimals) but fractional UI and shopping math stay post-v1.0 (see `domain.md`).
 - Correction reasons: configurable in `/settings/preferences` (defaults to required for exact-amount corrections; optional notes for finish, thrown away/expired, and undo).

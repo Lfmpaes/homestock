@@ -4,7 +4,7 @@ Thanks for helping improve HomeStock. It is an early, local-first MVP, so focuse
 
 ## Before you start
 
-- Read the [README](README.md), [PRD](PRD.md), and [ROADMAP](ROADMAP.md).
+- Read the [README](README.md), [ROADMAP](ROADMAP.md), and [CHANGELOG](CHANGELOG.md).
 - Search existing issues before opening a new one.
 - For a large feature or data-model change, open an issue first to discuss scope.
 - Do not include real household data, database files, uploaded images, or secrets in a commit.
@@ -46,6 +46,7 @@ That file persists between runs. For a throwaway database on systems with a temp
 Run the checks relevant to your change:
 
 ```bash
+bun run lint
 bun run typecheck
 bun run test
 bun run build

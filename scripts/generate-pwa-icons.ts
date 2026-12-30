@@ -1,11 +1,11 @@
-// Generates the PWA icon PNGs in public/icons from the app icon source (assets/homestock-icon.svg).
+// Generates the PWA icon PNGs in public/icons from the app icon source (public/homestock-icon.svg).
 // Run with: bun run icons:pwa
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "..");
-const sourcePath = path.join(root, "assets/homestock-icon.svg");
+const sourcePath = path.join(root, "public/homestock-icon.svg");
 const outDir = path.join(root, "public/icons");
 const source = readFileSync(sourcePath, "utf8");
 
