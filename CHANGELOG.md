@@ -23,6 +23,7 @@ Second release candidate for `v1.0.0`, adding guided first-run onboarding, self-
 
 ### Changed
 
+- **Default HTTP port `7483` and `homestock.localhost`:** switched the default server, Docker, and Compose port from `3000` to `7483` (`http://homestock.localhost:7483`) via `scripts/start-server.cjs`, `scripts/dev-server.cjs`, `Dockerfile`, and `compose.yaml`, added `homestock.localhost` (plus optional `ALLOWED_DEV_ORIGINS`) to `next.config.ts`, and documented local LAN naming (`https://homestock.local`) in `docs/deployment.md`.
 - Operator and release documentation updated for `v1.0.0-rc2`, including the new password recovery guide and plain-HTTP cookie behavior.
 
 ### Fixed

@@ -33,7 +33,7 @@ Everything else (`.next`, `node_modules`, source) can be rebuilt. Back up the da
 | --- | --- | --- |
 | `DATABASE_PATH` | `./data/homestock.db` | Database file. Relative paths resolve against the process working directory. The parent directory is created if it is missing. |
 | `TZ` | Server local time (Compose defaults to `UTC`) | Household time zone as an IANA name, such as `America/Sao_Paulo`; an unknown name silently falls back to UTC. Stock becomes expired at local midnight after its expiration date. |
-| `PORT` | `3000` | Port for `next start` (or pass `-p`). |
+| `PORT` | `7483` | Port for `bun run start` / `next start` (or pass `-p`). |
 | `-H` flag | all interfaces | Bind address, as in `next start -H 127.0.0.1`. Bind to `127.0.0.1` when a reverse proxy runs on the same host. |
 | `NODE_ENV` | `production` under `next start` | In production the login cookie is marked `Secure`; see [HTTPS](#https-and-reverse-proxy). |
 | `COOKIE_SECURE` | unset | `false` drops the `Secure` flag from both the session and language cookies so other devices can sign in over plain HTTP on a trusted home network; `true` forces it. Unset follows `NODE_ENV`. |
@@ -46,7 +46,7 @@ The repository ships a multi-stage `Dockerfile` and an example `compose.yaml`. T
 
 - builds with Bun (the repository uses `bun.lock`) and runs on Node.js 24 (Debian bookworm slim); `better-sqlite3` and `sharp` are installed for that exact base image;
 - contains no database (the build uses a throwaway `DATABASE_PATH`);
-- runs as the non-root `node` user (uid/gid 1000) with `NODE_ENV=production`, listens on port 3000, and has a `HEALTHCHECK` that requests `/login`;
+- runs as the non-root `node` user (uid/gid 1000) with `NODE_ENV=production`, listens on port 7483, and has a `HEALTHCHECK` that requests `/login`;
 - declares two volumes: `/app/data` (database) and `/app/public/uploads` (images).
 
 ### With Docker Compose
@@ -59,7 +59,7 @@ docker compose ps          # STATUS should become "healthy"
 docker compose logs -f homestock
 ```
 
-The example publishes the app on `127.0.0.1:3000` only, which is what you want behind a reverse proxy. Open `http://localhost:3000` on the same machine to create the first user at `/setup`. To reach it directly from other devices over plain HTTP, see the cookie caveat in [HTTPS and reverse proxy](#https-and-reverse-proxy) first.
+The example publishes the app on `127.0.0.1:7483` only, which is what you want behind a reverse proxy. Open `http://homestock.localhost:7483` (or `http://localhost:7483`) on the same machine to create the first user at `/setup`: modern browsers resolve `*.localhost` to `127.0.0.1` automatically (RFC 6761) and treat it as a secure context, so production `Secure` cookies and PWA install work with no extra configuration. To reach it from other devices on your network (such as `https://homestock.local`), see [HTTPS and reverse proxy](#https-and-reverse-proxy).
 
 Data lives in the named volumes `homestock-data` and `homestock-uploads`. They survive `docker compose down` and rebuilds, but not `docker compose down -v`.
 
@@ -70,7 +70,7 @@ docker build -t homestock:local .
 docker volume create homestock-data
 docker volume create homestock-uploads
 docker run -d --name homestock --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
+  -p 127.0.0.1:7483:7483 \
   -e TZ=UTC \
   -v homestock-data:/app/data \
   -v homestock-uploads:/app/public/uploads \
@@ -105,7 +105,7 @@ DATABASE_PATH=/tmp/homestock-build.db bun run build   # throwaway DB: see note b
 rm -f /tmp/homestock-build.db*
 
 export DATABASE_PATH=/var/lib/homestock/homestock.db
-bun run start                                          # next start on port 3000
+bun run start                                          # next start on port 7483
 ```
 
 Notes:
@@ -113,7 +113,7 @@ Notes:
 - `bun run start` runs `next start`, which executes on Node.js. HomeStock does not run on the Bun runtime because `better-sqlite3` is not supported there.
 - The build opens and migrates the database at `DATABASE_PATH`. Using a throwaway path keeps the build from touching production data, which also matters on upgrades (back up first, then build).
 - Set `DATABASE_PATH` to the same value every time you start the app. The default `./data/homestock.db` depends on the working directory.
-- Use `bun run start -- -H 127.0.0.1 -p 3000` to bind to localhost only.
+- Use `bun run start -- -H 127.0.0.1 -p 7483` to bind to localhost only.
 - `public/uploads` is resolved against the working directory (`/opt/homestock/public/uploads` above). To keep images outside the checkout, replace that directory with a symlink: `ln -s /var/lib/homestock/uploads public/uploads`.
 
 ## Running as a systemd service
@@ -142,9 +142,9 @@ Group=homestock
 WorkingDirectory=/opt/homestock
 Environment=NODE_ENV=production
 Environment=DATABASE_PATH=/var/lib/homestock/homestock.db
-Environment=PORT=3000
+Environment=PORT=7483
 # Adjust the node path (`command -v node`). next start runs on Node.js, not Bun.
-ExecStart=/usr/bin/node /opt/homestock/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+ExecStart=/usr/bin/node /opt/homestock/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 7483
 Restart=on-failure
 RestartSec=5
 
@@ -172,8 +172,8 @@ If the application fails at startup with a message such as `Database schema vers
 
 Run HomeStock behind a reverse proxy that terminates HTTPS. This is needed for more than privacy:
 
-- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost`. Opening the app at `http://192.168.1.20:3000` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself. On a trusted home network you can instead set `COOKIE_SECURE=false`; both the session and language cookies then travel unencrypted, so anyone on the network can capture the session.
-- **PWA install and service workers require HTTPS** (again with a `localhost` exception). See [Browser compatibility](#browser-compatibility).
+- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost` and `*.localhost` (such as `http://homestock.localhost:7483`). Opening the app at `http://192.168.1.20:7483` or plain `http://homestock.local` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself. On a trusted home network you can instead set `COOKIE_SECURE=false`; both the session and language cookies then travel unencrypted, so anyone on the network can capture the session.
+- **PWA install and service workers require HTTPS** (again with a `localhost` / `*.localhost` exception). See [Browser compatibility](#browser-compatibility).
 
 Keep the app itself on `127.0.0.1` (or the Docker host loopback) so that only the proxy can reach it.
 
@@ -183,11 +183,29 @@ Caddy obtains and renews certificates automatically for a public domain. `Caddyf
 
 ```caddyfile
 homestock.example.com {
-    reverse_proxy 127.0.0.1:3000
+    reverse_proxy 127.0.0.1:7483
 }
 ```
 
-Caddy forwards the original `Host` and sets `X-Forwarded-Host` and `X-Forwarded-Proto`, so no extra headers are needed. For a name that only exists on your LAN, use `tls internal` (a local CA) and install Caddy's root certificate on your devices.
+Caddy forwards the original `Host` and sets `X-Forwarded-Host` and `X-Forwarded-Proto`, so no extra headers are needed.
+
+### Local network name (`https://homestock.local`)
+
+On the server itself, `http://homestock.localhost:7483` works out of the box without touching `/etc/hosts` or DNS. To give phones and laptops on your home network a clean address without a port number (such as `https://homestock.local` or `https://homestock.home.arpa`), pair a local DNS / mDNS record with a reverse proxy:
+
+1. **Resolve the name on your LAN:**
+   - **Router / Pi-hole / AdGuard Home DNS** (recommended): add a local DNS record pointing `homestock.local` (or `homestock.home.arpa`) to your server's LAN IP.
+   - **mDNS (Avahi on Linux):** publish `homestock.local` from the host (`avahi-publish -a -R homestock.local <server-lan-ip>` or an Avahi alias service). Note that standard bridge-mode Docker containers cannot broadcast mDNS across your LAN on their own.
+2. **Terminate HTTPS with Caddy** so `Secure` login cookies and PWA install work on phones:
+
+```caddyfile
+homestock.local {
+    tls internal
+    reverse_proxy 127.0.0.1:7483
+}
+```
+
+Install Caddy's local root certificate on your household devices so the browser trusts `https://homestock.local`. (If you skip HTTPS on a trusted LAN and serve plain HTTP, you must set `COOKIE_SECURE=false` and browsers will not enable PWA installation.)
 
 ### nginx
 
@@ -205,7 +223,7 @@ server {
     client_max_body_size 12m;
 
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:7483;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Host $host;

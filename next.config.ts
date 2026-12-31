@@ -8,7 +8,13 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "same-origin" }
 ];
 
+const extraDevOrigins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["homestock.localhost", ...extraDevOrigins],
   experimental: { serverActions: { bodySizeLimit: "51mb" } },
   serverExternalPackages: ["better-sqlite3"],
   async headers() {

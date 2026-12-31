@@ -49,7 +49,7 @@ export async function createSession(userId: number) {
 }
 
 // Session cookies are Secure in production. COOKIE_SECURE=false allows plain-HTTP access on a trusted home
-// network (for example http://192.168.1.20:3000 from a phone); see docs/deployment.md.
+// network (for example http://192.168.1.20:7483 from a phone); see docs/deployment.md.
 export function secureCookies() {
   if (process.env.COOKIE_SECURE === "false") return false;
   if (process.env.COOKIE_SECURE === "true") return true;

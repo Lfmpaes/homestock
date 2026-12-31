@@ -52,7 +52,7 @@ cd homestock
 docker compose up -d --build
 ```
 
-Open `http://localhost:3000`, create your first account on `/setup`, and follow the guided 3-step onboarding to set household preferences, optional groups and storage spots, and a starter kit. Persistent data is stored in Docker volumes (`homestock-data` and `homestock-uploads`) defined in [`compose.yaml`](./compose.yaml).
+Open `http://homestock.localhost:7483` (or `http://localhost:7483`), create your first account on `/setup`, and follow the guided 3-step onboarding to set household preferences, optional groups and storage spots, and a starter kit. Persistent data is stored in Docker volumes (`homestock-data` and `homestock-uploads`) defined in [`compose.yaml`](./compose.yaml).
 
 ### Local (Bun + Node.js)
 
@@ -74,11 +74,12 @@ HomeStock runs with sensible defaults and no required environment variables.
 
 | Variable | Description | Default |
 | --- | --- | --- |
+| `PORT` | HTTP port the server listens on | `7483` |
 | `DATABASE_PATH` | Path to the SQLite database file | `./data/homestock.db` |
 | `TZ` | Server time zone (IANA format, e.g. `America/Sao_Paulo`) | `UTC` |
 | `COOKIE_SECURE` | Set to `false` only for plain-HTTP access on a trusted LAN/Tailnet | `true` in production |
 
-For HTTPS reverse proxies (Caddy/nginx), `systemd`, file permissions, and upgrades, see [`docs/deployment.md`](./docs/deployment.md).
+For HTTPS reverse proxies (Caddy/nginx), a `homestock.local` LAN address, `systemd`, file permissions, and upgrades, see [`docs/deployment.md`](./docs/deployment.md).
 
 ## Documentation
 

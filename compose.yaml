@@ -1,6 +1,6 @@
 # HomeStock example Compose file. See docs/deployment.md for the full guide.
 #
-#   docker compose up -d --build     # build the image and start HomeStock on http://localhost:3000
+#   docker compose up -d --build     # build the image and start HomeStock on http://homestock.localhost:7483
 #   docker compose logs -f homestock
 #
 # Data lives in two named volumes, so it survives rebuilds and `docker compose down`
@@ -13,10 +13,11 @@ services:
     container_name: homestock
     restart: unless-stopped
     ports:
-      # Published on localhost only. Put a reverse proxy with HTTPS in front of it (docs/deployment.md).
-      # Change to "3000:3000" only on a trusted network, and note that login cookies are marked
-      # Secure in production, so browsers will not keep a session over plain HTTP except on localhost.
-      - "127.0.0.1:3000:3000"
+      # Published on localhost only. Modern browsers resolve http://homestock.localhost:7483 to 127.0.0.1
+      # and treat it as a Secure Context. Put a reverse proxy with HTTPS in front for LAN devices (docs/deployment.md).
+      # Change to "7483:7483" only on a trusted network, and note that login cookies are marked
+      # Secure in production, so browsers will not keep a session over plain HTTP except on localhost / *.localhost.
+      - "127.0.0.1:7483:7483"
     environment:
       # The image already defaults to these; they are listed so they are easy to find and change.
       DATABASE_PATH: /app/data/homestock.db

@@ -3,7 +3,7 @@ const next = require("next");
 
 const dev = true;
 const hostname = process.env.HOSTNAME || "0.0.0.0";
-const port = Number.parseInt(process.env.PORT || "3000", 10);
+const port = Number.parseInt(process.env.PORT || "7483", 10);
 
 process.title = "homestock";
 
@@ -22,7 +22,7 @@ app
     const server = http.createServer((req, res) => handle(req, res));
     server.listen(port, hostname, () => {
       process.title = "homestock";
-      console.log(`> Ready on http://${hostname}:${port}`);
+      console.log(`> Ready on http://homestock.localhost:${port} (bound to http://${hostname}:${port})`);
     });
   })
   .catch((error) => {

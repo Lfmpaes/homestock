@@ -52,7 +52,7 @@ cd homestock
 docker compose up -d --build
 ```
 
-Abra `http://localhost:3000`, crie sua primeira conta em `/setup` e siga o onboarding guiado em 3 etapas para definir preferências da casa, grupos e locais de armazenamento opcionais e um kit inicial. Os dados ficam salvos nos volumes Docker (`homestock-data` e `homestock-uploads`) configurados em [`compose.yaml`](./compose.yaml).
+Abra `http://homestock.localhost:7483` (ou `http://localhost:7483`), crie sua primeira conta em `/setup` e siga o onboarding guiado em 3 etapas para definir preferências da casa, grupos e locais de armazenamento opcionais e um kit inicial. Os dados ficam salvos nos volumes Docker (`homestock-data` e `homestock-uploads`) configurados em [`compose.yaml`](./compose.yaml).
 
 ### Local (Bun + Node.js)
 
@@ -74,11 +74,12 @@ O HomeStock funciona sem precisar definir nenhuma variável de ambiente.
 
 | Variável | Descrição | Padrão |
 | --- | --- | --- |
+| `PORT` | Porta HTTP em que o servidor escuta | `7483` |
 | `DATABASE_PATH` | Caminho do arquivo de banco SQLite | `./data/homestock.db` |
 | `TZ` | Fuso horário do servidor (formato IANA, ex.: `America/Sao_Paulo`) | `UTC` |
 | `COOKIE_SECURE` | Defina como `false` apenas para HTTP puro em rede local/Tailnet confiável | `true` em produção |
 
-Para proxy reverso com HTTPS (Caddy/nginx), `systemd`, permissões e atualizações, veja [`docs/deployment.md`](./docs/deployment.md).
+Para proxy reverso com HTTPS (Caddy/nginx), endereço `homestock.local` na rede local, `systemd`, permissões e atualizações, veja [`docs/deployment.md`](./docs/deployment.md).
 
 ## Documentação
 
