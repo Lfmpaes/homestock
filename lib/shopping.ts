@@ -338,6 +338,28 @@ export function addManualItem(database: Database.Database, input: { itemTypeId: 
   return Number(result.lastInsertRowid);
 }
 
+/**
+ * Puts a saved item on the list from its own page. Asks for what the list would suggest, and raises the open entry
+ * when there is one, so pressing again never adds a second row or lowers an amount.
+ */
+export function ensureItemOnList(database: Database.Database, itemTypeId: number) {
+  return database.transaction(() => {
+    requireActiveItem(database, itemTypeId);
+    const candidate = suggestionCandidates(database, itemTypeId)[0];
+    const needed = candidate ? Math.round(suggestedQuantity(candidate.currentQuantity, candidate.targetQuantity) * 100) / 100 : 0;
+    const quantity = Math.max(1, suggestionState(database).adjusted.get(itemTypeId) ?? needed);
+    const open = database
+      .prepare("SELECT id FROM shopping_list_items WHERE source = 'manual' AND status = 'open' AND item_type_id = ? ORDER BY id LIMIT 1")
+      .pluck()
+      .get(itemTypeId) as number | undefined;
+    if (open === undefined) return addManualItem(database, { itemTypeId, quantity, notes: null });
+    database
+      .prepare("UPDATE shopping_list_items SET requested_quantity = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND requested_quantity < ?")
+      .run(quantity, open, quantity);
+    return open;
+  }).immediate();
+}
+
 function getManualRow(database: Database.Database, id: number) {
   const row = database
     .prepare("SELECT id, item_type_id as itemTypeId, status FROM shopping_list_items WHERE id = ? AND source = 'manual'")

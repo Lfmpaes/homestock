@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { AuthScreen } from "@/components/AuthScreen";
+import { FieldHint } from "@/components/FormField";
+import { SubmitButton } from "@/components/SubmitButton";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { setupAction } from "@/lib/actions";
@@ -30,7 +31,7 @@ export default async function SetupPage({
   const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
-    <AuthScreen hint={t.auth.setupHint} title={t.auth.setupTitle}>
+    <AuthScreen hint={t.auth.setupHint} returnTo="/setup" title={t.auth.setupTitle}>
       <form action={setupAction} className="grid gap-4">
         {error ? (
           <Alert role="alert">
@@ -40,7 +41,8 @@ export default async function SetupPage({
         ) : null}
         <div className="grid gap-1.5">
           <Label htmlFor="username">{t.auth.username}</Label>
-          <Input autoCapitalize="none" autoComplete="username" id="username" name="username" required spellCheck={false} />
+          <Input aria-describedby="username-hint" autoCapitalize="none" autoComplete="username" id="username" minLength={3} name="username" required spellCheck={false} />
+          <FieldHint id="username-hint">{t.auth.usernameHint}</FieldHint>
         </div>
         <div className="grid gap-1.5">
           <Label htmlFor="displayName">{t.auth.displayName}</Label>
@@ -57,15 +59,13 @@ export default async function SetupPage({
             required
             type="password"
           />
-          <p className="text-[13px] leading-5 text-muted-foreground" id="password-hint">{t.account.newPasswordHint}</p>
+          <FieldHint id="password-hint">{t.account.newPasswordHint}</FieldHint>
         </div>
         <div className="grid gap-1.5">
-          <Label htmlFor="confirmPassword">{t.account.confirmPassword}</Label>
+          <Label htmlFor="confirmPassword">{t.auth.confirmPassword}</Label>
           <Input autoComplete="new-password" id="confirmPassword" minLength={8} name="confirmPassword" required type="password" />
         </div>
-        <Button className="mt-2 w-full" size="lg" type="submit">
-          {t.auth.createAccount}
-        </Button>
+        <SubmitButton className="mt-2 w-full" size="lg">{t.auth.createAccount}</SubmitButton>
       </form>
     </AuthScreen>
   );

@@ -1,11 +1,14 @@
-import { ShoppingBag } from "lucide-react";
+import { ListPlus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { BackLink } from "@/components/BackLink";
 import { ItemDetails } from "@/components/ItemDetails";
+import { NoticeToast } from "@/components/NoticeToast";
+import { SubmitButton } from "@/components/SubmitButton";
 import { VariantMessage } from "@/components/VariantMessage";
 import { buttonVariants } from "@/components/ui/button";
+import { addManualShoppingItemAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { getItemBatches } from "@/lib/batches";
 import { db, getCategories, getInventoryItemDetail, getLocations, getProductVariants } from "@/lib/db";
@@ -30,6 +33,7 @@ export default async function InventoryItemPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     error?: string;
+    notice?: string;
     restored?: string;
     updated?: string;
     variantError?: string;
@@ -57,16 +61,28 @@ export default async function InventoryItemPage({
   const { t, text } = await getTranslator();
   const backHref = item.isArchived ? "/inventory?archived=1" : "/inventory";
 
+  const notice = new Map([["purchaseAdded", t.toasts.purchaseAdded], ["addedToList", t.toasts.addedToList]]).get(String(query.notice));
+
   return (
     <AppShell active="inventory">
+      <NoticeToast message={notice} />
       <div className="mx-auto w-full max-w-6xl space-y-4">
         <div className="flex min-h-11 items-center justify-between gap-3">
           <BackLink href={backHref} label={t.common.back} />
           {item.isArchived ? null : (
-            <Link className={cn(buttonVariants(), "pl-3.5")} href={`/inventory/add?mode=purchase&item=${item.id}`}>
-              <ShoppingBag aria-hidden="true" strokeWidth={2} />
-              {t.common.addPurchase}
-            </Link>
+            <div className="flex min-w-0 items-center gap-2">
+              <form action={addManualShoppingItemAction}>
+                <input name="itemTypeId" type="hidden" value={item.id} />
+                <input name="returnTo" type="hidden" value={`/inventory/${item.id}`} />
+                <SubmitButton className="max-sm:size-11 max-sm:p-0 sm:pl-3.5" icon={<ListPlus aria-hidden="true" strokeWidth={2} />} title={t.itemDetail.addToList} variant="outline">
+                  <span className="max-sm:sr-only">{t.itemDetail.addToList}</span>
+                </SubmitButton>
+              </form>
+              <Link className={cn(buttonVariants(), "pl-3.5")} href={`/inventory/add?mode=purchase&item=${item.id}`}>
+                <ShoppingBag aria-hidden="true" strokeWidth={2} />
+                {t.common.addPurchase}
+              </Link>
+            </div>
           )}
         </div>
 

@@ -1,7 +1,7 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { AuthScreen } from "@/components/AuthScreen";
+import { SubmitButton } from "@/components/SubmitButton";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginAction } from "@/lib/actions";
@@ -27,7 +27,7 @@ export default async function LoginPage({
   const error = isAccountErrorCode(params.error) ? t.account.errors[params.error] : null;
 
   return (
-    <AuthScreen title={t.auth.loginTitle}>
+    <AuthScreen returnTo="/login" title={t.auth.loginTitle}>
       <form action={loginAction} className="grid gap-4">
         {params.notice === "restored" ? (
           <Alert role="status" variant="success">
@@ -49,9 +49,7 @@ export default async function LoginPage({
           <Label htmlFor="password">{t.auth.password}</Label>
           <Input autoComplete="current-password" id="password" name="password" required type="password" />
         </div>
-        <Button className="mt-2 w-full" size="lg" type="submit">
-          {t.auth.signIn}
-        </Button>
+        <SubmitButton className="mt-2 w-full" size="lg">{t.auth.signIn}</SubmitButton>
       </form>
     </AuthScreen>
   );

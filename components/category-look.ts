@@ -65,6 +65,11 @@ export function categoryLook(id: number, key: CategoryKey): CategoryLook {
   return (icon && looks[icon]) || fallbackLook(id, key);
 }
 
+/** Look of a suggested group before it is added, by its icon name. */
+export function iconLook(icon: string): CategoryLook {
+  return looks[icon] ?? fallbackLook(0, "custom");
+}
+
 /** The tracking unit says more about the container than the group does, except for loose produce. */
 const unitShapes: Record<string, VesselShape> = {
   bottle: "bottle",

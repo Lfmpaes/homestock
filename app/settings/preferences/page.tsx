@@ -1,5 +1,6 @@
 import { AppShell } from "@/components/AppShell";
 import { CheckboxField, Field } from "@/components/FormField";
+import { NoticeToast } from "@/components/NoticeToast";
 import { SubmitButton } from "@/components/SubmitButton";
 import { PageHeader } from "@/components/PageHeader";
 import { VariantMessage } from "@/components/VariantMessage";
@@ -28,11 +29,11 @@ export default async function PreferencesPage({ searchParams }: {
 
   return (
     <AppShell active="settings">
+      <NoticeToast message={params.saved === "preferences" ? t.toasts.preferencesSaved : null} param="saved" />
       <div className="mx-auto w-full max-w-2xl space-y-5">
         <PageHeader back={{ href: "/settings", label: t.common.back }} title={t.preferences.title} />
 
         {params.error === "invalid" ? <VariantMessage kind="error">{t.preferences.invalid}</VariantMessage> : null}
-        {params.saved === "preferences" ? <VariantMessage kind="notice">{t.preferences.saved}</VariantMessage> : null}
 
         <Card>
           <CardContent>

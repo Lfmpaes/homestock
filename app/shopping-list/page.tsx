@@ -1,6 +1,7 @@
 import { FileSpreadsheet, FileText, Layers, List, Printer } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { CopyTextButton } from "@/components/CopyTextButton";
 import { EmptyState } from "@/components/EmptyState";
 import { FilterPills } from "@/components/FilterPills";
 import { Field } from "@/components/FormField";
@@ -16,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { requireUser } from "@/lib/auth";
 import { db, getInventoryItems, getLocations, getPurchaseItemOptions } from "@/lib/db";
 import { getTranslator } from "@/lib/locale";
+import { householdExpirationContext } from "@/lib/preferences";
 import {
   filterShoppingRows,
   getShoppingList,
@@ -66,6 +68,7 @@ export default async function ShoppingListPage({
   const purchaseItems = new Map(getPurchaseItemOptions().map((item) => [item.id, item]));
   const locations = getLocations();
   const savedItems = getInventoryItems().map((item) => ({ id: item.id, name: item.name }));
+  const { today } = householdExpirationContext(db);
   const copyText = shoppingListText(rows, view, { title: t.shopping.title, otherLabel: t.shopping.otherGroup, translate: text });
 
   const pills = [
@@ -129,6 +132,7 @@ export default async function ShoppingListPage({
                         purchaseItem={row.itemTypeId ? purchaseItems.get(row.itemTypeId) : undefined}
                         row={row}
                         savedItems={savedItems}
+                        today={today}
                         view={query}
                       />
                     ))}
@@ -147,6 +151,10 @@ export default async function ShoppingListPage({
               <SectionCollapsible title={t.shopping.shareTitle}>
                 <div className="grid gap-4">
                   <div className="flex flex-wrap gap-2">
+                    <CopyTextButton
+                      labels={{ copy: t.shopping.copyList, copied: t.shopping.copied, success: t.toasts.listCopied, failure: t.toasts.copyFailed }}
+                      text={copyText}
+                    />
                     {downloads.map(({ format, label, Icon }) => (
                       <a
                         className={buttonVariants({ variant: "secondary" })}

@@ -68,7 +68,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="scroll-mt-20 md:scroll-mt-6" id="import">
           <CardHeader>
             <CardTitle>{labels.add}</CardTitle>
             <CardDescription>{labels.instructions}</CardDescription>

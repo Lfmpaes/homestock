@@ -6,6 +6,7 @@ import { FormSheet } from "@/components/FormSheet";
 import { PurchaseProductFields } from "@/components/PurchaseProductFields";
 import { SectionCollapsible } from "@/components/SectionCollapsible";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ToastForm } from "@/components/ToastForm";
 import { VariantFormFields } from "@/components/VariantFormFields";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +37,8 @@ type RowProps = SharedProps & {
   purchaseItem: PurchaseItemOption | undefined;
   locations: LocationOption[];
   savedItems: SavedItem[];
+  /** Today in the household time zone. */
+  today: string;
 };
 
 function ViewField({ view }: SharedProps) {
@@ -66,7 +69,7 @@ export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps &
 
   return (
     <li className="group/row flex items-center gap-1 rounded-xl pr-1.5 pl-1 transition-colors duration-150 ease-out hover:bg-surface-low sm:pr-2.5">
-      <form action={isSaved ? confirmShoppingItemAction : completeShoppingItemAction} className="shrink-0 print:hidden">
+      <ToastForm action={isSaved ? confirmShoppingItemAction : completeShoppingItemAction} className="shrink-0 print:hidden" message={t.toasts.boughtFromList}>
         <ViewField view={view} />
         <input name="listId" type="hidden" value={row.id} />
         {isSaved ? (
@@ -79,7 +82,7 @@ export async function ShoppingRowCard({ heading: Heading, ...props }: RowProps &
           </>
         ) : null}
         <CheckOffButton describedBy={nameId} label={isSaved ? t.shopping.bought : t.shopping.done} />
-      </form>
+      </ToastForm>
 
       {/* The row is struck through while its check is being saved, then leaves the list. */}
       <div className="min-w-0 flex-1 py-3 transition-opacity duration-200 ease-out group-has-[[data-checking]]/row:opacity-45">
@@ -139,7 +142,7 @@ async function ShoppingRowSheet(props: RowProps) {
 }
 
 /** Marks a saved item as bought with its brand, spot, dates, and price. */
-async function PurchaseDetailsForm({ row, view, purchaseItem, locations }: RowProps) {
+async function PurchaseDetailsForm({ row, view, purchaseItem, locations, today }: RowProps) {
   const { t } = await getTranslator();
   const purchaseOption = purchaseItem
     ? {
@@ -152,7 +155,7 @@ async function PurchaseDetailsForm({ row, view, purchaseItem, locations }: RowPr
     : null;
 
   return (
-    <form action={confirmShoppingItemAction} className="grid gap-4">
+    <ToastForm action={confirmShoppingItemAction} className="grid gap-4" message={t.toasts.boughtFromList}>
       <ViewField view={view} />
       <input name="listId" type="hidden" value={row.id} />
       {purchaseOption ? null : <input name="itemTypeId" type="hidden" value={row.itemTypeId ?? 0} />}
@@ -186,10 +189,10 @@ async function PurchaseDetailsForm({ row, view, purchaseItem, locations }: RowPr
       </Field>
       <FormRow short>
         <Field label={t.purchaseForm.purchaseDate}>
-          <Input name="purchaseDate" type="date" />
+          <Input className="tabular-nums" defaultValue={today} name="purchaseDate" type="date" />
         </Field>
         <Field label={t.purchaseForm.expirationDate}>
-          <Input name="expirationDate" type="date" />
+          <Input className="tabular-nums" name="expirationDate" type="date" />
         </Field>
       </FormRow>
       <Field label={t.common.notes}>
@@ -198,7 +201,7 @@ async function PurchaseDetailsForm({ row, view, purchaseItem, locations }: RowPr
       <SubmitButton className="mt-1" icon={<Check aria-hidden="true" strokeWidth={2.25} />}>
         {t.shopping.bought}
       </SubmitButton>
-    </form>
+    </ToastForm>
   );
 }
 

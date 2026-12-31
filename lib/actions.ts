@@ -19,7 +19,7 @@ import { maxBackupBytes, NewerBackupError, restoreBackup } from "./backup";
 import { importItemsCsv, maxCsvBytes, type ImportResult } from "./csv-import";
 import { db, type CategoryKey } from "./db";
 import { seedDefaults } from "./db-startup";
-import { isLocale, localeCookieName } from "./i18n";
+import { createTranslator, isLocale, localeCookieName } from "./i18n";
 import {
   disposeBatchStock,
   finishBatch,
@@ -48,6 +48,7 @@ import {
   addManualItem,
   completeFreeFormItem,
   confirmShoppingItem,
+  ensureItemOnList,
   hideSuggestion,
   parseShoppingView,
   pruneSuggestionState,
@@ -213,7 +214,7 @@ export async function setupAction(formData: FormData) {
   }
 
   await createSession(userId);
-  redirect("/dashboard");
+  redirect("/onboarding");
 }
 
 export async function loginAction(formData: FormData) {
@@ -292,8 +293,9 @@ export async function finishOnboardingAction(formData: FormData) {
   const user = await requireUser();
   const itemKeys = formData.getAll("starterItems").map(String);
   const quantities = Object.fromEntries(itemKeys.map(key => [key, optionalNumberValue(formData, `qty_${key}`) ?? NaN]));
+  const { text: translate } = createTranslator(await getLocale());
   db.transaction(() => {
-    if (itemKeys.length) applyStarterItems(db, { itemKeys, quantities, userId: user.id });
+    if (itemKeys.length) applyStarterItems(db, { itemKeys, quantities, userId: user.id, translate });
     setOnboardingCompleted(db, true);
   })();
   revalidateInventorySurfaces();
@@ -854,11 +856,15 @@ export async function addManualShoppingItemAction(formData: FormData) {
   const returnTo = text(formData, "returnTo");
   const detail = /^\/inventory\/\d+$/.test(returnTo) ? returnTo : null;
   try {
-    addManualItem(db, {
-      itemTypeId: numberValue(formData, "itemTypeId") || null,
-      quantity: numberValue(formData, "quantity", 1),
-      notes: optionalText(formData, "notes")
-    });
+    // The item page has no amount to type: the list works it out.
+    if (detail) ensureItemOnList(db, numberValue(formData, "itemTypeId"));
+    else {
+      addManualItem(db, {
+        itemTypeId: numberValue(formData, "itemTypeId") || null,
+        quantity: numberValue(formData, "quantity", 1),
+        notes: optionalText(formData, "notes")
+      });
+    }
   } catch (error) {
     if (error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
       if (detail) redirect(`${detail}?error=${encodeURIComponent(error.message)}`);

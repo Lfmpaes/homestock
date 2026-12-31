@@ -5,6 +5,7 @@ import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
 import { HeaderAction } from "@/components/HeaderAction";
 import { InventoryCard, InventoryRow } from "@/components/InventoryCard";
+import { NoticeToast } from "@/components/NoticeToast";
 import { InventoryFilters, inventoryHref } from "@/components/InventoryFilters";
 import { PageHeader } from "@/components/PageHeader";
 import { Pagination } from "@/components/Pagination";
@@ -58,8 +59,15 @@ export default async function InventoryPage({
   ].includes(params.error) ? text(params.error)
     : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
 
+  const notice = new Map([
+    ["itemAdded", t.toasts.itemAdded()],
+    ["purchaseAdded", t.toasts.purchaseAdded],
+    ["onboardingDone", t.toasts.onboardingComplete]
+  ]).get(String(params.notice));
+
   return (
     <AppShell active="inventory">
+      <NoticeToast message={notice} />
       <div className="mx-auto w-full max-w-7xl space-y-6">
         <PageHeader title={showArchived ? labels.archivedTitle : labels.title}>
           <HeaderAction

@@ -21,6 +21,8 @@ test("structure presets ignore unknown and repeated keys and restore archived pa
   });
   assert.deepEqual(apply(), { addedGroups: 2, addedLocations: 1 });
   assert.deepEqual(apply(), { addedGroups: 0, addedLocations: 0 });
+  assert.deepEqual(db.prepare("SELECT name FROM categories WHERE parent_category_id IS NULL ORDER BY sort_order").pluck().all(),
+    ["Food", "Cleaning", "Pets"]);
   db.exec(`UPDATE categories SET name = lower(name), is_archived = 1 WHERE name IN ('Food', 'Fresh Produce');
     UPDATE storage_locations SET name = 'FREEZER', is_archived = 1 WHERE name = 'Freezer'`);
   assert.deepEqual(apply(), { addedGroups: 1, addedLocations: 1 });
@@ -28,6 +30,17 @@ test("structure presets ignore unknown and repeated keys and restore archived pa
   assert.equal(db.prepare("SELECT count(*) FROM storage_locations").pluck().get(), 5);
   assert.equal(db.prepare("SELECT count(*) FROM categories WHERE is_archived").pluck().get(), 0);
   assert.equal(db.prepare("SELECT is_archived FROM storage_locations WHERE name = 'FREEZER'").pluck().get(), 0);
+});
+
+test("starter items are saved in the household language and still match either name", t => {
+  const db = fixture(t);
+  const translate = (name: string) => (name === "Milk" ? "Leite" : name);
+  const apply = () => applyStarterItems(db, { itemKeys: ["milk"], userId: null, translate });
+  assert.equal(apply().createdItemIds.length, 1);
+  assert.deepEqual(db.prepare(`SELECT i.name, v.commercial_name FROM item_types i
+    JOIN product_variants v ON v.item_type_id = i.id`).get(), { name: "Leite", commercial_name: "Leite" });
+  assert.deepEqual(apply().skippedKeys, ["milk"]);
+  assert.deepEqual(applyStarterItems(db, { itemKeys: ["milk"], userId: null }).createdItemIds.length, 1);
 });
 
 test("starter items use active fallbacks, rounded overrides and one opening movement per positive batch", t => {

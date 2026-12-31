@@ -175,7 +175,7 @@ async function AddVariantSheet({ item }: { item: InventoryItemDetail }) {
       <form action={createVariantAction} className="grid gap-4">
         <input name="itemTypeId" type="hidden" value={item.id} />
         <VariantFormFields />
-        <FileUploadField dropHint={t.common.dropPhoto} label={t.variants.photo} prompt={t.variants.choosePhoto} />
+        <FileUploadField dropHint={t.common.dropPhoto} label={t.variants.photo} labels={t.upload} prompt={t.variants.choosePhoto} />
         <CheckboxField label={t.variants.makeUsual} name="preferred" />
         <SubmitButton>{t.variants.add}</SubmitButton>
       </form>
@@ -210,6 +210,7 @@ async function EditVariantSheet({ item, variant }: { item: InventoryItemDetail; 
         <FileUploadField
           dropHint={t.common.dropPhoto}
           label={t.variants.photo}
+          labels={t.upload}
           prompt={variant.imagePath ? t.variants.chooseNewPhoto : t.variants.choosePhoto}
         />
         {variant.imagePath ? <CheckboxField label={t.variants.removePhoto} name="removeImage" /> : null}

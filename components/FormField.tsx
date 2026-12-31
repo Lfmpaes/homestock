@@ -12,6 +12,11 @@ export function Field({ label, children }: { label: React.ReactNode; children: R
   );
 }
 
+/** One helper line below a field. Point the control at it with `aria-describedby`. */
+export function FieldHint({ id, children }: { id: string; children: React.ReactNode }) {
+  return <p className="text-[13px] leading-5 text-pretty text-muted-foreground" id={id}>{children}</p>;
+}
+
 /** Two related fields. `short` keeps small values, like amounts and dates, side by side on phones too. */
 export function FormRow({ short = false, children }: { short?: boolean; children: React.ReactNode }) {
   // Aligned to the bottom, so the controls stay level when only one label wraps.

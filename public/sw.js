@@ -5,11 +5,11 @@
  * - Static cache (kept across sign-outs): offline page, app icons, and hashed /_next/static assets.
  * - Pages cache (private, cleared on sign-out): recently viewed app pages and uploaded photos.
  * - App pages use network-first with the cached copy as fallback.
- * - Never cached: non-GET requests (forms and server actions), /api/, /login, /setup, redirects.
+ * - Never cached: non-GET requests (forms and server actions), /api/, /login, /setup, /onboarding, redirects.
  *
  * Bump VERSION when this file's caching rules change; old caches are removed on activate.
  */
-const VERSION = "v6";
+const VERSION = "v7";
 const STATIC_CACHE = `homestock-static-${VERSION}`;
 const PAGES_CACHE = `homestock-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -85,8 +85,31 @@ function fetchWithTimeout(request, timeoutMs) {
   });
 }
 
+// With a loading screen (app/loading.tsx), Next.js has already answered 200 when a page redirects, is not found, or
+// fails, so the result has to be read from the page. These match real tags: household text is escaped in the HTML.
+function isRedirectPage(html) {
+  return /<meta\b[^>]*\sid="__next-page-redirect"/.test(html);
+}
+
+// Next.js marks not-found pages with this tag. No page of the app asks for it.
+function isNotFoundPage(html) {
+  return /<meta\b[^>]*\sname="robots"[^>]*\scontent="noindex"/.test(html);
+}
+
+function isFailedPage(html) {
+  return /<template\b[^>]*\sdata-dgst="|\$RX\("/.test(html);
+}
+
 async function savePage(url, response) {
   const cache = await caches.open(PAGES_CACHE);
+  const html = await response.clone().text();
+  // A redirect usually goes to /login because the session ended, and a missing page is gone: drop the saved copy.
+  if (isRedirectPage(html) || isNotFoundPage(html)) {
+    await cache.delete(url);
+    return;
+  }
+  // An error page must not replace a copy that can still be read.
+  if (isFailedPage(html)) return;
   await cache.delete(url); // re-insert so the newest page is last in the eviction order
   await cache.put(url, response);
   await trim(PAGES_CACHE, MAX_PAGES);
@@ -103,7 +126,6 @@ async function handleAppPage(event) {
     if (response.ok && response.type === "basic") {
       event.waitUntil(savePage(request.url, response.clone()));
     } else if (response.type === "opaqueredirect") {
-      // Usually a redirect to /login: the session ended, so the saved copy must not linger.
       event.waitUntil(pages.delete(request.url));
     } else if (response.status >= 500 && cached) {
       return cached;
@@ -122,7 +144,9 @@ async function handleAuthPage(event) {
     const response = await fetch(event.request);
     // A readable login or setup page means nobody is signed in, so drop any saved pages.
     if (response.ok && new URL(event.request.url).pathname !== "/") {
-      event.waitUntil(caches.delete(PAGES_CACHE));
+      // Someone signed in is redirected away instead, and keeps them.
+      const page = response.clone().text();
+      event.waitUntil(page.then((html) => (isRedirectPage(html) ? undefined : caches.delete(PAGES_CACHE))));
     }
     return response;
   } catch {

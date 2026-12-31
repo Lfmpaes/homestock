@@ -13,6 +13,7 @@
     addManualItem,
     completeFreeFormItem,
     confirmShoppingItem,
+    ensureItemOnList,
     filterShoppingRows,
     getShoppingList,
     groupShoppingRows,
@@ -266,6 +267,42 @@
       confirmShoppingItem(db, { listId: -milk, itemTypeId: milk, quantity: 5, expectedQuantity: 5, userId: 1 });
       assert.equal(stock(milk), 5);
       assert.equal(open().length, 0);
+    });
+  });
+
+  describe("adding from the item page", () => {
+    test("asks for the suggested amount and never for less than one", () => {
+      reset();
+      const milk = createItem("Milk", 4);
+      buy(milk, 2);
+      assert.equal(listRow(ensureItemOnList(db, milk))?.quantity, 2);
+      assert.equal(listRow(ensureItemOnList(db, createItem("Salt", null)))?.quantity, 1);
+      const rice = createItem("Rice", 1);
+      buy(rice, 3);
+      assert.equal(listRow(ensureItemOnList(db, rice))?.quantity, 1);
+      assert.equal(errorOf(() => ensureItemOnList(db, 999)), "Item not found.");
+    });
+
+    test("keeps an amount the household chose for the suggestion", () => {
+      reset();
+      const milk = createItem("Milk", 4);
+      setSuggestionQuantity(db, milk, 6);
+      assert.equal(listRow(ensureItemOnList(db, milk))?.quantity, 6);
+    });
+
+    test("reuses the open entry, raising its amount but never lowering it", () => {
+      reset();
+      const milk = createItem("Milk", 4);
+      const id = addManualItem(db, { itemTypeId: milk, quantity: 1, notes: "the big pack" });
+      assert.equal(ensureItemOnList(db, milk), id);
+      assert.equal(listRow(id)?.quantity, 4);
+      updateManualItem(db, { id, itemTypeId: milk, quantity: 9, notes: "the big pack" });
+      assert.equal(ensureItemOnList(db, milk), id);
+      assert.equal(listRow(id)?.quantity, 9);
+      assert.equal(open().length, 1);
+      assert.equal(open()[0].notes, "the big pack");
+      confirmShoppingItem(db, { listId: id, itemTypeId: milk, quantity: 1, userId: 1 });
+      assert.notEqual(ensureItemOnList(db, milk), id);
     });
   });
 

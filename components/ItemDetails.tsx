@@ -236,7 +236,7 @@ async function EditItemSheet({ item, categories, locations }: {
         <Field label={t.common.notes}>
           <Textarea defaultValue={item.notes ?? ""} name="notes" rows={3} />
         </Field>
-        <FileUploadField dropHint={t.common.dropPhoto} label={t.itemDetail.replaceImage} prompt={t.itemDetail.chooseNewPhoto} />
+        <FileUploadField dropHint={t.common.dropPhoto} label={t.itemDetail.replaceImage} labels={t.upload} prompt={t.itemDetail.chooseNewPhoto} />
         <div>
           {item.imagePath ? <CheckboxField label={t.itemDetail.removeImage} name="removeImage" /> : null}
           <CheckboxField defaultChecked={item.notificationsEnabled} label={t.alerts.enabled} name="notificationsEnabled" />

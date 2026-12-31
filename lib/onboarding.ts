@@ -80,8 +80,10 @@ export function applyOnboardingGroupsAndLocations(
       const parent = group.categoryKey === "custom" ? null : database.prepare(`SELECT id FROM categories
         WHERE category_key = ? AND parent_category_id IS NULL ORDER BY is_archived, id LIMIT 1`).pluck().get(group.categoryKey);
       if (parent) database.prepare("UPDATE categories SET is_archived = 0 WHERE id = ? AND is_archived = 1").run(parent);
-      database.prepare("INSERT INTO categories (name, category_key, icon, parent_category_id) VALUES (?, ?, ?, ?)")
-        .run(group.name, group.categoryKey, group.icon, parent ?? null);
+      // After the groups already there: the first one is the default choice for new items.
+      database.prepare(`INSERT INTO categories (name, category_key, icon, parent_category_id, sort_order)
+        VALUES (@name, @categoryKey, @icon, @parent, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM categories WHERE parent_category_id IS @parent))`)
+        .run({ name: group.name, categoryKey: group.categoryKey, icon: group.icon, parent: parent ?? null });
       addedGroups++;
     }
     for (const location of ONBOARDING_LOCATION_PRESETS) {
@@ -102,7 +104,13 @@ export function applyOnboardingGroupsAndLocations(
 
 export function applyStarterItems(
   database: Database.Database,
-  { itemKeys, quantities, userId }: { itemKeys: string[]; quantities?: Record<string, number>; userId: number | null }
+  { itemKeys, quantities, userId, translate = (name) => name }: {
+    itemKeys: string[];
+    quantities?: Record<string, number>;
+    userId: number | null;
+    /** Item names belong to the household, so they are saved in the language it reads. */
+    translate?: (name: string) => string;
+  }
 ) {
   return database.transaction(() => {
     const createdItemIds: number[] = [];
@@ -118,7 +126,8 @@ export function applyStarterItems(
     for (const item of ONBOARDING_STARTER_ITEMS) {
       if (!itemKeys.includes(item.key)) continue;
       const categoryId = category.get({ name: item.category, key: item.fallbackCategoryKey }) as number | undefined;
-      if (!categoryId || duplicate.get(item.name)) {
+      const name = translate(item.name);
+      if (!categoryId || duplicate.get(item.name) || duplicate.get(name)) {
         skippedKeys.push(item.key);
         continue;
       }
@@ -126,7 +135,7 @@ export function applyStarterItems(
       const override = quantities?.[item.key];
       const quantity = override !== undefined && Number.isFinite(override) ? Math.max(0, Math.round(override)) : item.quantity;
       createdItemIds.push(createItem(database, {
-        ...item, quantity, categoryId, defaultLocationId, commercialName: item.name, userId,
+        ...item, name, quantity, categoryId, defaultLocationId, commercialName: name, userId,
         notes: null, imagePath: null, brand: null, packageSize: null, packageUnit: null
       }));
     }

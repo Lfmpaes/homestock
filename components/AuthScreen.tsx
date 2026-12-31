@@ -1,5 +1,9 @@
 import { BrandMark, Wordmark } from "@/components/BrandMark";
+import { ClearSavedPages } from "@/components/ClearSavedPages";
+import { SubmitButton } from "@/components/SubmitButton";
 import { Vessel, type VesselShape } from "@/components/Vessel";
+import { setPublicLocaleAction } from "@/lib/actions";
+import { localeShortNames, locales } from "@/lib/i18n";
 import { getTranslator } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 
@@ -18,16 +22,20 @@ const shelves: { shape: VesselShape; pigment: string; fill: number; className: s
   ]
 ];
 
-/** The pantry beside the form, for screens outside the app shell. `empty` clears its shelves. */
-export async function AuthScreen({ title, hint, empty = false, children }: { title: string; hint?: string; empty?: boolean; children: React.ReactNode }) {
+/** The pantry beside the form, for screens outside the app shell. `empty` clears its shelves. `returnTo` offers the language choice. */
+export async function AuthScreen({ title, hint, empty = false, returnTo, children }: { title: string; hint?: string; empty?: boolean; returnTo?: "/setup" | "/login"; children: React.ReactNode }) {
   const { t } = await getTranslator();
   return (
     <main className="grid min-h-dvh max-md:grid-rows-[auto_1fr] md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:p-3">
       <div className="flex flex-col justify-between gap-8 overflow-hidden panel-surface px-5 pt-5 pb-7 max-md:rounded-b-3xl md:rounded-3xl md:p-9 lg:p-12">
-        <p className="flex items-center gap-2.5">
-          <BrandMark className="bg-primary text-primary-foreground" />
-          <Wordmark />
-        </p>
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <p className="flex items-center gap-2.5">
+            <BrandMark className="bg-primary text-primary-foreground" />
+            <Wordmark />
+          </p>
+          {returnTo ? <LanguageSwitch returnTo={returnTo} /> : null}
+          {returnTo ? <ClearSavedPages /> : null}
+        </div>
         <div aria-hidden="true" className="mx-auto grid w-full max-w-lg gap-10 md:gap-14">
           {shelves.map((shelf, row) => (
             <div className={cn("flex items-end justify-around border-b-8 border-plank", row === 0 && "max-md:hidden")} key={row}>
@@ -47,5 +55,30 @@ export async function AuthScreen({ title, hint, empty = false, children }: { tit
         </div>
       </div>
     </main>
+  );
+}
+
+/** One submit button per language, so it also works before the page is interactive. */
+async function LanguageSwitch({ returnTo }: { returnTo: "/setup" | "/login" }) {
+  const { locale, t } = await getTranslator();
+  return (
+    <form action={setPublicLocaleAction}>
+      <input name="returnTo" type="hidden" value={returnTo} />
+      <div aria-label={t.auth.language} className="flex gap-1 rounded-xl bg-panel-raised p-1" role="group">
+        {locales.map((value) => (
+          <SubmitButton
+            aria-current={value === locale ? "true" : undefined}
+            className={cn("px-3", value === locale ? "shadow-none" : "text-on-panel hover:bg-panel hover:text-on-panel active:bg-panel")}
+            key={value}
+            lang={value}
+            name="locale"
+            value={value}
+            variant={value === locale ? "default" : "ghost"}
+          >
+            {localeShortNames[value]}
+          </SubmitButton>
+        ))}
+      </div>
+    </form>
   );
 }

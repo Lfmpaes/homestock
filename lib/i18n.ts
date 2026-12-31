@@ -40,7 +40,7 @@ const en = {
     title: "Household preferences", currency: "Currency", automatic: "Automatic by language",
     zone: "Time zone", server: "Automatic", days: "Days before expiration to show alerts",
     requireReason: "Require a reason for stock corrections", required: "required", optional: "optional",
-    saved: "Preferences saved.", invalid: "Check the currency, time zone and number of days (0–365)."
+    invalid: "Check the currency, time zone and number of days (0–365)."
   },
   alerts: {
     title: "Notifications", short: "Alerts", empty: "No alerts right now.",
@@ -92,7 +92,9 @@ const en = {
     addPurchase: "Add purchase",
     dropPhoto: "or drop it here",
     buyLabel: "Buy",
-    buy: (quantity: number | string) => `Buy ${quantity}`
+    buy: (quantity: number | string) => `Buy ${quantity}`,
+    keepOnHandHint: "The amount you like to keep. The shopping list suggests what is missing to reach it.",
+    restockAtHint: "When low-stock alerts start for this item."
   },
   status: {
     adequate: "Enough",
@@ -144,7 +146,10 @@ const en = {
     setupTitle: "Create your account",
     displayName: "Display name",
     displayNamePlaceholder: "Home manager",
-    createAccount: "Create account"
+    createAccount: "Create account",
+    confirmPassword: "Repeat password",
+    usernameHint: "At least 3 characters.",
+    language: "Language"
   },
   dashboard: {
     headlineOut: (count: number) => `${count} ${count === 1 ? "thing has" : "things have"} run out`,
@@ -234,7 +239,84 @@ const en = {
     packageSizePlaceholder: "1, 500, 3",
     packageUnit: "Package unit",
     packageUnitPlaceholder: "L, ml, kg",
-    saveItem: "Save item"
+    saveItem: "Save item",
+    saveAndAddAnother: "Save and add another",
+    initialDetails: "First purchase details",
+    initialDetailsHint: "Optional. Add the date or price if you know it."
+  },
+  upload: {
+    previewAlt: "Preview of the chosen photo",
+    changePhoto: "Change photo",
+    clearPhoto: "Remove chosen photo"
+  },
+  toasts: {
+    itemAdded: (name?: string) => (name ? `Item added: ${name}` : "Item added."),
+    purchaseAdded: "Purchase added.",
+    boughtFromList: "Marked as bought.",
+    addedToList: "Added to your shopping list.",
+    listCopied: "Shopping list copied.",
+    copyFailed: "Could not copy the list. Select the text below and copy it.",
+    preferencesSaved: "Preferences saved.",
+    onboardingComplete: "Your home is ready."
+  },
+  onboarding: {
+    title: "Set up your home",
+    step: (step: number, total: number) => `Step ${step} of ${total}`,
+    skip: "Skip for now",
+    next: "Continue",
+    back: "Back",
+    finish: "Finish setup",
+    preferences: {
+      title: "Make it yours",
+      subtitle: "You can change all of this later in Settings.",
+      language: "Language",
+      currency: "Currency",
+      currencyAuto: "Automatic by language",
+      timeZone: "Time zone",
+      timeZoneAuto: "Automatic",
+      timeZoneHint: (zone: string) => `This device is set to ${zone}.`,
+      expirationDays: "Days before expiration to show alerts",
+      useBrowserZone: "Use this time zone"
+    },
+    home: {
+      title: "What does your home have?",
+      subtitle: "Choose the groups and storage spots you use. The basics are already there.",
+      groupsTitle: "Groups",
+      spotsTitle: "Storage spots",
+      alreadyAdded: "Already added",
+      groupDescriptions: {
+        personal_care: "Shampoo, toothpaste, deodorant",
+        pharmacy: "Everyday medicine and first aid",
+        pets: "Food, treats, and litter",
+        paper_goods: "Toilet paper, napkins, foil",
+        produce: "Fruit and vegetables",
+        frozen: "Frozen meals and ice cream"
+      }
+    },
+    shelves: {
+      title: "Start your shelves",
+      subtitle: "“Keep on hand” is the amount you like to have at home; “Restock at” is when low-stock alerts start.",
+      starterTitle: "Common items",
+      starterHelp: "Check what you keep at home and enter how many you have now.",
+      addSelected: "Add selected items",
+      importCsv: "Import CSV",
+      addItemYourself: "Add your first item yourself",
+      or: "or"
+    },
+    card: {
+      title: "Finish setting up your home",
+      description: "Choose your preferences, storage spots, and first items.",
+      primary: "Finish setup",
+      secondary: "Import CSV",
+      dismiss: "Dismiss"
+    }
+  },
+  errorPage: {
+    title: "Something went wrong",
+    message: "This page could not be opened. Try again, or go back to Home.",
+    retry: "Try again",
+    backHome: "Back to Home",
+    loading: "Loading…"
   },
   purchaseForm: {
     usualSpot: "Usual spot",
@@ -245,7 +327,8 @@ const en = {
     usualOption: (label: string) => `${label} (usual)`,
     newBrandOrVersion: "New brand or version...",
     newHint: "Describe what you bought. It is saved under this item.",
-    makeUsual: "Make this the usual choice"
+    makeUsual: "Make this the usual choice",
+    saveAndAddAnother: "Save and add another"
   },
   shoppingForm: {
     what: "What do you need?",
@@ -280,7 +363,8 @@ const en = {
     removeImage: "Remove the current item image",
     saveChanges: "Save changes",
     archiveTitle: "Archive item",
-    archiveSubtitle: "Hide it from active inventory while preserving stock records and history."
+    archiveSubtitle: "Hide it from active inventory while preserving stock records and history.",
+    addToList: "Add to shopping list"
   },
   variants: {
     added: "Brand or version added.",
@@ -470,6 +554,8 @@ const en = {
     usuallyBuy: (product: string) => `Usually buy: ${product}`,
     empty: "Your shopping list is clear.",
     copyAsText: "Copy as text",
+    copyList: "Copy list",
+    copied: "Copied",
     // Shopping list (WP5)
     amountChanged: (suggested: number) => `You changed the amount (suggested ${suggested})`,
     bought: "Bought",
@@ -594,7 +680,7 @@ const en = {
       usernameTooShort: "Use at least 3 characters for the username.",
       passwordTooShort: "Use at least 8 characters for the password.",
       passwordTooLong: "That password is too long. Use 200 characters or fewer.",
-      passwordMismatch: "The new password and its confirmation do not match.",
+      passwordMismatch: "Passwords do not match.",
       invalidCredentials: "Invalid username or password.",
       currentPasswordWrong: "Your current password is not correct.",
       tooManyAttempts: "Too many attempts. Wait about 15 minutes and try again.",
@@ -655,7 +741,7 @@ const ptBR: Dictionary = {
     title: "Preferências da casa", currency: "Moeda", automatic: "Automática pelo idioma",
     zone: "Fuso horário", server: "Automático", days: "Dias de antecedência para alertas de validade",
     requireReason: "Exigir um motivo para correções de estoque", required: "obrigatório", optional: "opcional",
-    saved: "Preferências salvas.", invalid: "Confira a moeda, o fuso horário e o número de dias (0–365)."
+    invalid: "Confira a moeda, o fuso horário e o número de dias (0–365)."
   },
   alerts: {
     title: "Notificações", short: "Alertas", empty: "Nenhum alerta no momento.",
@@ -707,7 +793,9 @@ const ptBR: Dictionary = {
     addPurchase: "Adicionar compra",
     dropPhoto: "ou solte aqui",
     buyLabel: "Comprar",
-    buy: (quantity: number | string) => `Comprar ${quantity}`
+    buy: (quantity: number | string) => `Comprar ${quantity}`,
+    keepOnHandHint: "A quantidade que você gosta de manter. A lista de compras sugere o que falta para chegar a ela.",
+    restockAtHint: "Quando os alertas de estoque baixo começam para este item."
   },
   status: {
     adequate: "Suficiente",
@@ -769,7 +857,10 @@ const ptBR: Dictionary = {
     setupTitle: "Crie sua conta",
     displayName: "Nome de exibição",
     displayNamePlaceholder: "Responsável pela casa",
-    createAccount: "Criar conta"
+    createAccount: "Criar conta",
+    confirmPassword: "Repita a senha",
+    usernameHint: "Pelo menos 3 caracteres.",
+    language: "Idioma"
   },
   dashboard: {
     headlineOut: (count: number) => `${count} ${count === 1 ? "item acabou" : "itens acabaram"}`,
@@ -859,7 +950,84 @@ const ptBR: Dictionary = {
     packageSizePlaceholder: "1, 500, 3",
     packageUnit: "Unidade da embalagem",
     packageUnitPlaceholder: "L, ml, kg",
-    saveItem: "Salvar item"
+    saveItem: "Salvar item",
+    saveAndAddAnother: "Salvar e adicionar outro",
+    initialDetails: "Detalhes da primeira compra",
+    initialDetailsHint: "Opcional. Informe a data ou o preço se souber."
+  },
+  upload: {
+    previewAlt: "Prévia da foto escolhida",
+    changePhoto: "Trocar foto",
+    clearPhoto: "Remover foto escolhida"
+  },
+  toasts: {
+    itemAdded: (name?: string) => (name ? `Item adicionado: ${name}` : "Item adicionado."),
+    purchaseAdded: "Compra adicionada.",
+    boughtFromList: "Marcado como comprado.",
+    addedToList: "Adicionado à lista de compras.",
+    listCopied: "Lista de compras copiada.",
+    copyFailed: "Não foi possível copiar a lista. Selecione o texto abaixo e copie.",
+    preferencesSaved: "Preferências salvas.",
+    onboardingComplete: "Sua casa está pronta."
+  },
+  onboarding: {
+    title: "Configure sua casa",
+    step: (step: number, total: number) => `Etapa ${step} de ${total}`,
+    skip: "Pular por enquanto",
+    next: "Continuar",
+    back: "Voltar",
+    finish: "Concluir configuração",
+    preferences: {
+      title: "Deixe do seu jeito",
+      subtitle: "Você pode mudar tudo isso depois em Ajustes.",
+      language: "Idioma",
+      currency: "Moeda",
+      currencyAuto: "Automática pelo idioma",
+      timeZone: "Fuso horário",
+      timeZoneAuto: "Automático",
+      timeZoneHint: (zone: string) => `Este dispositivo usa ${zone}.`,
+      expirationDays: "Dias de antecedência para alertas de validade",
+      useBrowserZone: "Usar este fuso horário"
+    },
+    home: {
+      title: "O que tem na sua casa?",
+      subtitle: "Escolha os grupos e locais que você usa. O básico já está pronto.",
+      groupsTitle: "Grupos",
+      spotsTitle: "Locais de armazenamento",
+      alreadyAdded: "Já adicionado",
+      groupDescriptions: {
+        personal_care: "Xampu, pasta de dente, desodorante",
+        pharmacy: "Remédios do dia a dia e primeiros socorros",
+        pets: "Ração, petiscos e areia",
+        paper_goods: "Papel higiênico, guardanapos, papel-alumínio",
+        produce: "Frutas, verduras e legumes",
+        frozen: "Pratos congelados e sorvete"
+      }
+    },
+    shelves: {
+      title: "Comece suas prateleiras",
+      subtitle: "“Manter em casa” é a quantidade que você gosta de ter; “Repor quando chegar a” é quando os alertas de estoque baixo começam.",
+      starterTitle: "Itens comuns",
+      starterHelp: "Marque o que você mantém em casa e informe quantos tem agora.",
+      addSelected: "Adicionar selecionados",
+      importCsv: "Importar CSV",
+      addItemYourself: "Adicionar seu primeiro item",
+      or: "ou"
+    },
+    card: {
+      title: "Termine de configurar sua casa",
+      description: "Escolha suas preferências, locais e primeiros itens.",
+      primary: "Concluir configuração",
+      secondary: "Importar CSV",
+      dismiss: "Dispensar"
+    }
+  },
+  errorPage: {
+    title: "Algo deu errado",
+    message: "Não foi possível abrir esta página. Tente de novo ou volte para o Início.",
+    retry: "Tentar de novo",
+    backHome: "Voltar para o Início",
+    loading: "Carregando…"
   },
   purchaseForm: {
     usualSpot: "Local habitual",
@@ -870,7 +1038,8 @@ const ptBR: Dictionary = {
     usualOption: (label: string) => `${label} (habitual)`,
     newBrandOrVersion: "Nova marca ou versão...",
     newHint: "Descreva o que você comprou. Fica salvo neste item.",
-    makeUsual: "Tornar esta a escolha habitual"
+    makeUsual: "Tornar esta a escolha habitual",
+    saveAndAddAnother: "Salvar e adicionar outra"
   },
   shoppingForm: {
     what: "Do que você precisa?",
@@ -905,7 +1074,8 @@ const ptBR: Dictionary = {
     removeImage: "Remover a imagem atual do item",
     saveChanges: "Salvar alterações",
     archiveTitle: "Arquivar item",
-    archiveSubtitle: "Oculta o item do estoque ativo, mantendo os registros e o histórico."
+    archiveSubtitle: "Oculta o item do estoque ativo, mantendo os registros e o histórico.",
+    addToList: "Colocar na lista"
   },
   variants: {
     added: "Marca ou versão adicionada.",
@@ -1096,6 +1266,8 @@ const ptBR: Dictionary = {
     usuallyBuy: (product: string) => `Compra habitual: ${product}`,
     empty: "Sua lista de compras está vazia.",
     copyAsText: "Copiar como texto",
+    copyList: "Copiar lista",
+    copied: "Copiado",
     // Lista de compras (WP5)
     amountChanged: (suggested: number) => `Você alterou a quantidade (sugerido ${suggested})`,
     bought: "Comprei",
@@ -1220,7 +1392,7 @@ const ptBR: Dictionary = {
       usernameTooShort: "Use pelo menos 3 caracteres no usuário.",
       passwordTooShort: "Use pelo menos 8 caracteres na senha.",
       passwordTooLong: "A senha é muito longa. Use 200 caracteres ou menos.",
-      passwordMismatch: "A nova senha e a confirmação não são iguais.",
+      passwordMismatch: "As senhas não coincidem.",
       invalidCredentials: "Usuário ou senha inválidos.",
       currentPasswordWrong: "A senha atual não está correta.",
       tooManyAttempts: "Muitas tentativas. Aguarde cerca de 15 minutos e tente de novo.",
@@ -1306,6 +1478,31 @@ const ptBR: Dictionary = {
     "Dishwashing and kitchen cleaning": "Louça e limpeza da cozinha",
     "Bulk paper goods and spare supplies": "Papéis em quantidade e suprimentos extras",
     "Fresh produce on the counter": "Frutas e legumes frescos na bancada",
+
+    // Groups, storage spots, and starter items suggested during setup (lib/onboarding.ts).
+    Pharmacy: "Farmácia",
+    Pets: "Pets",
+    "Fresh Produce": "Hortifrúti",
+    "Utility Room": "Área de serviço",
+    "Under Sink": "Embaixo da pia",
+    "Garage / Storage": "Garagem / Depósito",
+    "Frozen foods and ice": "Alimentos congelados e gelo",
+    "Cleaning tools and extra supplies": "Utensílios de limpeza e itens extras",
+    "First aid and everyday medicine": "Primeiros socorros e remédios do dia a dia",
+    "Everyday soaps and sprays": "Sabões e sprays do dia a dia",
+    "Bulk packs and backup supplies": "Pacotes grandes e itens de reserva",
+    Milk: "Leite",
+    Eggs: "Ovos",
+    Rice: "Arroz",
+    Pasta: "Macarrão",
+    Coffee: "Café",
+    "Cooking Oil": "Óleo de cozinha",
+    "Dish Soap": "Detergente",
+    "Laundry Detergent": "Sabão para roupas",
+    "Toilet Paper": "Papel higiênico",
+    "Paper Towels": "Papel-toalha",
+    "Hand Soap": "Sabonete para as mãos",
+    "Trash Bags": "Sacos de lixo",
 
     // Stored movement reasons.
     "CSV import": "Importação de CSV",
@@ -1426,6 +1623,12 @@ const dictionaries: Record<Locale, Dictionary> = {
 export const localeNames: Record<Locale, string> = {
   en: "English",
   "pt-BR": "Português (Brasil)"
+};
+
+/** Names for tight spots, like the switcher on the sign-in screen. */
+export const localeShortNames: Record<Locale, string> = {
+  en: "English",
+  "pt-BR": "Português"
 };
 
 export function getDictionary(locale: Locale) {

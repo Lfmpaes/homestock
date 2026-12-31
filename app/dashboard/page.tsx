@@ -1,15 +1,18 @@
 import { ArrowLeftRight, ArrowRight, PencilLine, Plus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
+import { NoticeToast } from "@/components/NoticeToast";
 import { InventoryCard } from "@/components/InventoryCard";
 import { PantryShelf, percentFull } from "@/components/PantryShelf";
+import { SubmitButton } from "@/components/SubmitButton";
 import { UseSoonSection } from "@/components/UseSoonSection";
 import { buttonVariants } from "@/components/ui/button";
+import { skipOnboardingAction } from "@/lib/actions";
 import { requireUser } from "@/lib/auth";
 import { db, getDashboardStats, getInventoryItems } from "@/lib/db";
 import { getHistoryEntries, type HistoryEntry } from "@/lib/history";
 import { roundQuantity } from "@/lib/inventory";
-import { householdExpirationContext } from "@/lib/preferences";
+import { getPreferences, householdExpirationContext } from "@/lib/preferences";
 import { getTranslator } from "@/lib/locale";
 import { getShoppingList, type ShoppingRow } from "@/lib/shopping";
 import { cn } from "@/lib/utils";
@@ -23,8 +26,10 @@ export async function generateMetadata() {
   return { title: t.dashboard.title };
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
   await requireUser();
+  const { notice } = await searchParams;
+  const preferences = getPreferences(db);
   const stats = getDashboardStats();
   const items = getInventoryItems();
   const attention = getInventoryItems({ attentionOnly: true }).slice(0, 4);
@@ -49,6 +54,7 @@ export default async function DashboardPage() {
 
   return (
     <AppShell active="dashboard">
+      <NoticeToast message={notice === "onboardingDone" ? t.toasts.onboardingComplete : null} />
       <div className="mx-auto w-full max-w-7xl space-y-5 md:space-y-6">
         <section aria-labelledby="home-title" className="animate-rise overflow-hidden panel-surface rounded-3xl px-4 pt-6 pb-6 sm:px-7 sm:pt-8 sm:pb-8 lg:px-9">
           <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
@@ -62,10 +68,13 @@ export default async function DashboardPage() {
               </p>
             </div>
             <div className="flex shrink-0 gap-2 max-sm:w-full max-sm:*:flex-1">
-              <Link className={cn(buttonVariants({ variant: "ghost" }), "bg-panel-raised px-4 text-on-panel hover:bg-panel-raised/70 hover:text-on-panel active:bg-panel-raised")} href="/inventory/add?mode=purchase">
-                <ShoppingBag aria-hidden="true" strokeWidth={2} />
-                {t.common.addPurchase}
-              </Link>
+              {/* A purchase needs an item to belong to. */}
+              {items.length ? (
+                <Link className={cn(buttonVariants({ variant: "ghost" }), "bg-panel-raised px-4 text-on-panel hover:bg-panel-raised/70 hover:text-on-panel active:bg-panel-raised")} href="/inventory/add?mode=purchase">
+                  <ShoppingBag aria-hidden="true" strokeWidth={2} />
+                  {t.common.addPurchase}
+                </Link>
+              ) : null}
               <Link className={cn(buttonVariants(), "px-4")} href="/inventory/add?mode=item">
                 <Plus aria-hidden="true" strokeWidth={2.25} />
                 {t.common.addItem}
@@ -89,6 +98,8 @@ export default async function DashboardPage() {
             </>
           ) : null}
         </section>
+
+        {preferences.onboardingCompleted ? null : <OnboardingCard />}
 
         {/* Two columns start at 1280px: beside the sidebar, a 1024px screen would squeeze the cards. */}
         <div className="grid grid-cols-1 items-start gap-5 md:gap-6 xl:grid-cols-12">
@@ -135,6 +146,27 @@ export default async function DashboardPage() {
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/** Way back into the setup, until it is finished or dismissed. */
+async function OnboardingCard() {
+  const { t } = await getTranslator();
+  const c = t.onboarding.card;
+  return (
+    <section aria-labelledby="onboarding-title" className="flex flex-col gap-x-8 gap-y-4 rounded-2xl bg-card p-5 shadow-card lg:flex-row lg:items-center lg:justify-between">
+      <div className="min-w-0">
+        <h2 className="text-xl leading-tight" id="onboarding-title">{c.title}</h2>
+        <p className="mt-1 text-sm text-pretty text-muted-foreground">{c.description}</p>
+      </div>
+      <div className="flex shrink-0 flex-wrap gap-2 max-sm:*:flex-auto">
+        <Link className={buttonVariants()} href="/onboarding">{c.primary}</Link>
+        <Link className={buttonVariants({ variant: "outline" })} href="/settings/data#import">{c.secondary}</Link>
+        <form action={skipOnboardingAction}>
+          <SubmitButton className="w-full" variant="ghost">{c.dismiss}</SubmitButton>
+        </form>
+      </div>
+    </section>
   );
 }
 
