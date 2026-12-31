@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { FileSpreadsheet, FileText, Layers, List, Printer } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
@@ -49,6 +50,7 @@ export default async function ShoppingListPage({
 }) {
   await requireUser();
   const params = await searchParams;
+  const error = actionErrorMessage(params.error);
   const { t, text } = await getTranslator();
   const view = parseShoppingView(params);
   const query = shoppingViewQuery(view);
@@ -106,7 +108,7 @@ export default async function ShoppingListPage({
           ) : null}
         </PageHeader>
 
-        {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
+        {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
 
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-12 xl:gap-6">
           <div className="min-w-0 space-y-4 xl:col-span-8">

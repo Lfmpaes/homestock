@@ -120,3 +120,96 @@
     });
   });
 }
+
+{
+  const assert: typeof import("node:assert/strict") = require("node:assert/strict");
+  const { test } = require("node:test") as typeof import("node:test");
+  const fs = require("node:fs") as typeof import("node:fs");
+  const path = require("node:path") as typeof import("node:path");
+  const uploads = require("../lib/uploads.ts") as typeof import("../lib/uploads");
+
+  function setupUploads(t: import("node:test").TestContext) {
+    const root = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "homestock-images-"));
+    const cwd = process.cwd();
+    const previous = process.env.UPLOADS_DIR;
+    t.after(() => {
+      process.chdir(cwd);
+      if (previous === undefined) delete process.env.UPLOADS_DIR;
+      else process.env.UPLOADS_DIR = previous;
+      fs.rmSync(root, { recursive: true, force: true });
+    });
+    process.chdir(root);
+    fs.mkdirSync("public");
+    process.env.UPLOADS_DIR = "private";
+  }
+
+  test("migration detaches a legacy directory link and preserves external originals", t => {
+    setupUploads(t);
+    fs.mkdirSync("external");
+    fs.writeFileSync("external/a.webp", "photo");
+    for (const dir of ["external", "private"]) {
+      fs.symlinkSync(path.resolve(dir), "public/uploads");
+      uploads.migrateLegacyUploads();
+      assert.equal(fs.lstatSync("public/uploads", { throwIfNoEntry: false }), undefined);
+      assert.equal(fs.readFileSync("private/a.webp", "utf8"), "photo");
+      assert.equal(fs.readFileSync("external/a.webp", "utf8"), "photo");
+    }
+  });
+
+  test("migration refuses broken, non-directory, public and nested links", t => {
+    setupUploads(t);
+    fs.mkdirSync("public/images");
+    fs.mkdirSync("external");
+    fs.writeFileSync("file", "data");
+    fs.symlinkSync(path.resolve("file"), "external/a.webp");
+    for (const dir of ["missing", "file", "public/images", "external"]) {
+      fs.symlinkSync(path.resolve(dir), "public/uploads");
+      assert.throws(() => uploads.migrateLegacyUploads(), /ENOENT|outside public|symbolic links/);
+      fs.unlinkSync("public/uploads");
+    }
+  });
+
+  test("migration blocks startup if public files remain", t => {
+    setupUploads(t);
+    fs.mkdirSync("public/uploads");
+    fs.writeFileSync("public/uploads/other.png", "photo");
+    assert.throws(() => uploads.migrateLegacyUploads(), /Files remain/);
+    assert.equal(fs.readFileSync("public/uploads/other.png", "utf8"), "photo");
+  });
+
+  test("private upload paths, legacy migration, and cleanup", async t => {
+    setupUploads(t);
+    process.env.UPLOADS_DIR = " ";
+    assert.equal(uploads.getUploadsDir(), path.resolve("data/uploads"));
+    process.env.UPLOADS_DIR = " private ";
+    assert.equal(uploads.getUploadsDir(), path.resolve("private"));
+    fs.mkdirSync("public/uploads", { recursive: true });
+    fs.mkdirSync("private");
+    fs.writeFileSync("public/uploads/a.webp", "legacy");
+    fs.writeFileSync("private/b.webp", "current");
+    fs.symlinkSync(path.resolve("private/b.webp"), "private/c.webp");
+    fs.symlinkSync(path.resolve("private/b.webp"), "public/uploads/d.webp");
+    assert.ok(uploads.isValidUploadFilename("AB-f.webp"));
+    for (const name of ["../a.webp", "a/b.webp", "a\\b.webp", "a.webp\0", "z.webp", "a.png"]) {
+      assert.equal(uploads.isValidUploadFilename(name), false);
+      assert.equal(uploads.readUploadedImage(name), null);
+    }
+    for (const name of ["c.webp", "d.webp", "e.webp"]) assert.equal(uploads.readUploadedImage(name), null);
+    assert.equal(uploads.readUploadedImage("a.webp")?.toString(), "legacy");
+    assert.equal(uploads.readUploadedImage("b.webp")?.toString(), "current");
+    assert.throws(() => uploads.migrateLegacyUploads(), /symbolic links/);
+    assert.ok(fs.lstatSync("public/uploads/d.webp").isSymbolicLink());
+    fs.unlinkSync("public/uploads/d.webp");
+    uploads.migrateLegacyUploads();
+    uploads.migrateLegacyUploads();
+    assert.equal(fs.existsSync("public/uploads/a.webp"), false);
+    assert.equal(fs.readFileSync("private/a.webp", "utf8"), "legacy");
+    fs.writeFileSync("public/uploads/a.webp", "duplicate");
+    assert.throws(() => uploads.migrateLegacyUploads(), /EEXIST/);
+    assert.equal(fs.readFileSync("private/a.webp", "utf8"), "legacy");
+    await uploads.removeUploadedImage("/uploads/a.webp");
+    assert.equal(uploads.readUploadedImage("a.webp"), null);
+    await uploads.removeAllUploadedImages();
+    assert.equal(uploads.readUploadedImage("b.webp"), null);
+  });
+}

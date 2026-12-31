@@ -1,6 +1,6 @@
 # Contributing to HomeStock
 
-Thanks for helping improve HomeStock. It is an early, local-first MVP, so focused contributions are especially useful while the core inventory and shopping-list workflows mature.
+Thanks for helping improve HomeStock. It is a local-first, self-hosted v1.0 release candidate for a single household, and focused contributions are welcome as the inventory and shopping-list workflows continue to mature.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ bun install
 bun run dev
 ```
 
-HomeStock creates its local SQLite database at `data/homestock.db` and stores uploaded images in `public/uploads`. These paths are ignored by Git during normal local development.
+HomeStock creates its local SQLite database at `data/homestock.db` and stores uploaded images in `data/uploads`. These paths are ignored by Git during normal local development.
 
 To keep contributor data separate from the normal local database:
 
@@ -29,7 +29,13 @@ To keep contributor data separate from the normal local database:
 DATABASE_PATH=./data/contributor.db bun run dev
 ```
 
-That file persists between runs. For a throwaway database on systems with a temporary directory, use a unique path under `/tmp` instead. `DATABASE_PATH` does not isolate uploaded files; image workflows still write under `public/uploads`, so use non-sensitive fixtures and remove generated test uploads when the check is complete.
+That file persists between runs. For a throwaway database on systems with a temporary directory, use a unique path under `/tmp` instead. `DATABASE_PATH` does not isolate uploaded files; set `UPLOADS_DIR` alongside it to keep test uploads separate from your normal `data/uploads` folder:
+
+```bash
+DATABASE_PATH=./data/contributor.db UPLOADS_DIR=./data/contributor-uploads bun run dev
+```
+
+Image workflows write under `UPLOADS_DIR` (default `data/uploads`), so use non-sensitive fixtures and remove generated test uploads when the check is complete.
 
 ## Development conventions
 

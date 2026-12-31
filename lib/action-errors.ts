@@ -1,0 +1,101 @@
+export const ACTION_ERRORS = {
+  missingItemName: "Add an item name.",
+  chooseGroup: "Choose a household group.",
+  invalidKeepOnHand: "Keep on hand must be zero or more.",
+  invalidRestockAt: "Restock at must be zero or more.",
+  restockExceedsTarget: "Restock at cannot be greater than keep on hand.",
+  invalidDate: "Use a valid date.",
+  expirationBeforePurchase: "The expiration date cannot be before the purchase date.",
+  invalidPrice: "Price must be zero or more.",
+  invalidUnit: "Choose a valid unit.",
+  invalidQuantity: "Invalid quantity.",
+  chooseActiveGroup: "Choose an active household group.",
+  chooseActiveSpot: "Choose an active storage spot.",
+  itemNotFound: "Item not found.",
+  restoreBeforeEdit: "Restore this item before editing it.",
+  restoreBeforeVariantChange: "Restore this item before changing its brands and sizes.",
+  variantNotFound: "Brand or version not found.",
+  missingVariantName: "Add a brand, name, version, or size.",
+  variantNameTooLong: "Names and sizes must be 120 characters or fewer.",
+  barcodeTooLong: "Barcode must be 64 characters or fewer.",
+  notesTooLong: "Notes must be 1000 characters or fewer.",
+  variantArchived: "Restore this brand or version before editing it.",
+  restoreBeforePreference: "Restore this brand or version before making it the usual choice.",
+  variantHasStock: "Use up the stock of this brand or version before archiving it.",
+  lastActiveVariant: "Keep at least one active brand or version for this item.",
+  batchNotFound: "Stock not found.",
+  itemArchived: "Restore this item before changing its stock.",
+  variantStockArchived: "Restore this brand or version before changing its stock.",
+  invalidAmount: "Enter a number for the amount.",
+  negativeAmount: "The amount must be zero or more.",
+  nonPositiveAmount: "The amount must be greater than zero.",
+  amountPrecision: "Use at most 3 decimal places.",
+  reasonRequired: "Add a reason for this change.",
+  reasonTooLong: "Reasons must be 200 characters or fewer.",
+  belowZero: "Stock cannot go below zero.",
+  unchangedAmount: "The amount is already that number.",
+  emptyBatch: "There is nothing left to finish here.",
+  invalidDisposal: "Choose thrown away or expired.",
+  exceedsBatch: "The amount is more than what is in stock here.",
+  sameLocation: "Choose a different storage spot.",
+  invalidPurchaseDate: "Enter a valid purchase date.",
+  invalidExpirationDate: "Enter a valid expiration date.",
+  cannotUndoReversal: "An undone change cannot be undone again. Record the change again instead.",
+  alreadyUndone: "This change was already undone.",
+  cannotUndo: "This change cannot be undone.",
+  undoBelowZero: "Some of this stock was already used or moved, so this change cannot be undone.",
+  movementNotFound: "Change not found.",
+  undoGroup: "This change is part of a group, so it has to be undone together.",
+  chooseActiveVariant: "Choose an active brand or version for this item.",
+  invalidAdjustment: "Stock adjustment must be a non-zero number.",
+  noActiveVariant: "Item has no active brand or version.",
+  inconsistentStock: "Available batch stock is inconsistent with the item total.",
+  invalidPurchaseQuantity: "Purchase quantity must be greater than zero.",
+  shoppingClosed: "Shopping list item is no longer open.",
+  shoppingStale: "Shopping suggestion is no longer current.",
+  invalidShoppingQuantity: "Quantity must be greater than zero.",
+  shoppingNoteTooLong: "Notes must be 500 characters or fewer.",
+  missingShoppingItem: "Choose an item or write a note.",
+  shoppingNotFound: "Shopping list item not found.",
+  purchaseDetailsRequired: "Saved items are marked as bought with their details.",
+  notPurchased: "Shopping list item is not marked as bought.",
+  invalidUnitPrice: "Unit price must be zero or more.",
+  invalidImageType: "Unsupported image format.",
+  imageTooLarge: "Image must be 5 MB or smaller.",
+  missingItemFields: "Add an item name and category.",
+  imageSaveFailed: "The image could not be saved.",
+  missingPurchaseFields: "Choose an item and enter how many you bought.",
+  missingCategoryName: "Add a category name.",
+  invalidParentCategory: "Choose an active group for this smaller group.",
+  nestedParentCategory: "Choose a top-level group for this smaller group.",
+  missingCategoryFields: "Choose a category and add a name.",
+  categorySelfParent: "A category cannot be its own subcategory.",
+  chooseCategoryUpdate: "Choose a category to update.",
+  chooseCategoryArchive: "Choose a category to archive.",
+  categoryHasItems: "Move or archive items in this category first.",
+  categoryHasSubcategories: "Archive this category's subcategories first.",
+  chooseCategoryRestore: "Choose a category to restore.",
+  missingLocationName: "Add a location name.",
+  missingLocationFields: "Choose a location and add a name.",
+  chooseLocationArchive: "Choose a location to archive.",
+  locationHasItems: "Move or archive items using this location first.",
+  locationHasStock: "Move or use stock stored in this location first.",
+  chooseLocationRestore: "Choose a location to restore.",
+  genericError: "Something went wrong. Please try again."
+} as const;
+
+export type ActionErrorCode = keyof typeof ACTION_ERRORS;
+
+const codes = new Map<string, ActionErrorCode>(
+  (Object.keys(ACTION_ERRORS) as ActionErrorCode[]).map(code => [ACTION_ERRORS[code], code])
+);
+
+export function actionErrorCode(message: string): ActionErrorCode {
+  return codes.get(message) ?? "genericError";
+}
+
+export function actionErrorMessage(code: string | null | undefined): string | null {
+  return typeof code === "string" && Object.hasOwn(ACTION_ERRORS, code)
+    ? ACTION_ERRORS[code as ActionErrorCode]
+    : null;
+}

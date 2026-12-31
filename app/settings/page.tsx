@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { ChevronRight, Database, FolderTree, MapPin, SlidersHorizontal, User, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
@@ -23,6 +24,7 @@ export default async function SettingsPage({
 }) {
   const user = await requireUser();
   const params = await searchParams;
+  const error = actionErrorMessage(params.error);
   const { locale, t, text } = await getTranslator();
 
   return (
@@ -30,7 +32,7 @@ export default async function SettingsPage({
       <div className="mx-auto w-full max-w-3xl space-y-8">
         <PageHeader title={t.settings.title} />
 
-        {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
+        {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
 
         <SettingsGroup title={t.account.title}>
           <SettingsLink detail={t.settings.usernameLine(user.username)} href="/settings/account" icon={User} pigment="beet" label={user.displayName} />

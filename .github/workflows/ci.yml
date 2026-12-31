@@ -50,3 +50,24 @@ jobs:
 
       - name: Build Docker image (no push)
         run: docker build --tag homestock:ci .
+
+      - name: Smoke test production container
+        run: |
+          docker run -d --name homestock-ci -p 127.0.0.1:7483:7483 homestock:ci
+          base=http://127.0.0.1:7483
+          deadline=$((SECONDS + 30))
+          until health=$(curl -fsS --max-time 2 -w '%{http_code}' "$base/api/health") && [[ "$health" == '{"ok":true}200' ]]; do
+            if (( SECONDS >= deadline )); then exit 1; fi
+            sleep 1
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/setup")" = 200
+          docker exec homestock-ci sh -c 'printf "RIFF\0\0\0\0WEBP" > /app/data/uploads/00000000-0000-0000-0000-000000000000.webp'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base/uploads/00000000-0000-0000-0000-000000000000.webp")" = 401
+          if output=$(docker exec -i homestock-ci node --experimental-strip-types scripts/reset-password.ts --stdin <<< "testpass123" 2>&1); then
+            exit 1
+          fi
+          grep -F 'No accounts found' <<< "$output"
+
+      - name: Remove smoke test container
+        if: always()
+        run: docker rm -f homestock-ci || true

@@ -1,5 +1,6 @@
 "use server";
 
+import { actionErrorCode } from "@/lib/action-errors";
 import { historyQuery, historyUndoCode, parseHistoryView } from "@/lib/history";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -61,7 +62,7 @@ import {
   updateManualItem
 } from "./shopping";
 import { isTrackingUnit } from "./units";
-import { removeAllUploadedImages, removeUploadedImage, saveUploadedImage } from "./uploads";
+import { getUploadsDir, migrateLegacyUploads, removeAllUploadedImages, removeUploadedImage, saveUploadedImage } from "./uploads";
 import {
   archiveVariant,
   createVariant,
@@ -119,7 +120,7 @@ function itemDetailPath(itemTypeId: number, parameter?: { name: string; value: s
 }
 
 function itemActionError(itemTypeId: number, message: string): never {
-  redirect(itemDetailPath(itemTypeId, { name: "error", value: message }));
+  redirect(itemDetailPath(itemTypeId, { name: "error", value: actionErrorCode(message) }));
 }
 
 // Brand and version actions return to the item page, where the "Brands & sizes" panel shows their own notice or error.
@@ -128,7 +129,7 @@ function variantDetailPath(itemTypeId: number, parameter: { name: "variantError"
 }
 
 function variantActionError(itemTypeId: number, message: string): never {
-  redirect(variantDetailPath(itemTypeId, { name: "variantError", value: message }));
+  redirect(variantDetailPath(itemTypeId, { name: "variantError", value: actionErrorCode(message) }));
 }
 
 // Reads variant fields from a form. The inline purchase form prefixes them (for example `newBrand`).
@@ -153,7 +154,7 @@ function batchDetailPath(formData: FormData, parameter: { name: "batchError" | "
 }
 
 function batchActionError(formData: FormData, error: unknown): never {
-  if (error instanceof InventoryMutationError) redirect(batchDetailPath(formData, { name: "batchError", value: error.message }));
+  if (error instanceof InventoryMutationError) redirect(batchDetailPath(formData, { name: "batchError", value: actionErrorCode(error.message) }));
   throw error;
 }
 
@@ -179,7 +180,7 @@ function settingsReturnPath(formData: FormData) {
 }
 
 function settingsActionError(formData: FormData, message: string) {
-  redirect(`${settingsReturnPath(formData)}?error=${encodeURIComponent(message)}`);
+  redirect(`${settingsReturnPath(formData)}?error=${actionErrorCode(message)}`);
 }
 
 function redirectToSettingsReturn(formData: FormData) {
@@ -328,7 +329,7 @@ async function purchaseDetails(formData: FormData) {
 export async function createItemAction(formData: FormData) {
   const user = await requireUser();
   const result = await submitItem(formData, user.id);
-  if (result.error !== null) redirect(`/inventory/add?mode=item&error=${encodeURIComponent(result.error)}`);
+  if (result.error !== null) redirect(`/inventory/add?mode=item&error=${actionErrorCode(result.error)}`);
   redirect("/inventory/add?mode=item&notice=itemAdded");
 }
 
@@ -494,7 +495,7 @@ export async function adjustItemAction(formData: FormData) {
     adjustItemStock(db, { itemTypeId, delta, reason, userId: user.id });
   } catch (error) {
     if (error instanceof InventoryMutationError) {
-      params.set("error", error.message);
+      params.set("error", actionErrorCode(error.message));
       redirect(`/inventory?${params}`);
     }
     throw error;
@@ -508,7 +509,7 @@ export async function addPurchaseAction(formData: FormData) {
   const result = await submitPurchase(formData, user.id, false);
   if (result.error !== null) {
     const itemTypeId = numberValue(formData, "itemTypeId");
-    redirect(`/inventory/add?mode=purchase&item=${itemTypeId}&error=${encodeURIComponent(result.error)}`);
+    redirect(`/inventory/add?mode=purchase&item=${itemTypeId}&error=${actionErrorCode(result.error)}`);
   }
   redirect("/inventory/add?mode=purchase&notice=purchaseAdded");
 }
@@ -803,7 +804,7 @@ export async function reverseHistoryEntryAction(formData: FormData) {
   const view = historyQuery(parseHistoryView(new URLSearchParams(text(formData, "view"))));
   const back = (name: "error" | "notice", value: string) =>
     itemTypeId > 0
-      ? `/inventory/${itemTypeId}?${name === "error" ? "batchError" : "batchNotice"}=${encodeURIComponent(value)}`
+      ? `/inventory/${itemTypeId}?${name === "error" ? "batchError" : "batchNotice"}=${name === "error" ? actionErrorCode(value) : encodeURIComponent(value)}`
       : `/history?${view ? view + "&" : ""}${name}=${name === "error" ? historyUndoCode(value) : encodeURIComponent(value)}`;
 
   try {
@@ -830,7 +831,7 @@ function shoppingView(formData: FormData) {
 
 function shoppingError(formData: FormData, message: string): never {
   const query = new URLSearchParams(shoppingViewQuery(shoppingView(formData)));
-  query.set("error", message);
+  query.set("error", actionErrorCode(message));
   redirect(`/shopping-list?${query}`);
 }
 
@@ -867,7 +868,7 @@ export async function addManualShoppingItemAction(formData: FormData) {
     }
   } catch (error) {
     if (error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
-      if (detail) redirect(`${detail}?error=${encodeURIComponent(error.message)}`);
+      if (detail) redirect(`${detail}?error=${actionErrorCode(error.message)}`);
       shoppingError(formData, error.message);
     }
     throw error;
@@ -1256,7 +1257,8 @@ export async function restoreBackupAction(formData: FormData) {
   const clientKey = await getClientKey();
   try {
     confirmPassword(db, { userId: user.id, password: String(formData.get("currentPassword") ?? ""), clientKey });
-    restoreBackup(db, "public/uploads", archive);
+    migrateLegacyUploads();
+    restoreBackup(db, getUploadsDir(), archive);
   } catch (error) {
     const code = error instanceof AccountError ? error.code : error instanceof NewerBackupError ? "newer" : "invalid";
     redirect(`/settings/data?error=${code}#restore`);

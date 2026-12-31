@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { ListPlus, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -45,6 +46,7 @@ export default async function InventoryItemPage({
 }) {
   await requireUser();
   const [{ id: rawId }, query] = await Promise.all([params, searchParams]);
+  const error = actionErrorMessage(query.error);
   const itemTypeId = Number(rawId);
   if (!Number.isInteger(itemTypeId) || itemTypeId <= 0) notFound();
 
@@ -86,7 +88,7 @@ export default async function InventoryItemPage({
           )}
         </div>
 
-        {query.error ? <VariantMessage kind="error">{text(query.error)}</VariantMessage> : null}
+        {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
         {query.updated === "1" ? <VariantMessage kind="notice">{t.itemDetail.saved}</VariantMessage> : null}
         {query.restored === "1" ? <VariantMessage kind="notice">{t.itemDetail.restored}</VariantMessage> : null}
 

@@ -1,3 +1,4 @@
+import { getUploadsDir, migrateLegacyUploads } from "@/lib/uploads";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createBackup } from "@/lib/backup";
@@ -7,7 +8,8 @@ export async function GET() {
   await requireUser();
   let archive;
   try {
-    archive = await createBackup(db, "public/uploads");
+    migrateLegacyUploads();
+    archive = await createBackup(db, getUploadsDir());
   } catch {
     redirect("/settings/data?error=backup");
   }

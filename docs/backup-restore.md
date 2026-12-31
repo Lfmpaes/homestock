@@ -5,9 +5,9 @@ HomeStock keeps everything in two places. Back up both:
 | What | Where | Notes |
 | --- | --- | --- |
 | SQLite database | `data/homestock.db` (or `DATABASE_PATH`), plus `homestock.db-wal` and `homestock.db-shm` while the app is running | Items, stock, movements, users, sessions, settings |
-| Uploaded images | `public/uploads/` | Immutable `<uuid>.webp` files; the database stores their paths |
+| Uploaded images | `data/uploads/` (or `UPLOADS_DIR`) | Immutable `<uuid>.webp` files; the database stores their paths |
 
-Docker volumes: `homestock-data` (mounted at `/app/data`) and `homestock-uploads` (mounted at `/app/public/uploads`). The commands below use the container name `homestock` and the volume names from the example [`compose.yaml`](../compose.yaml); adjust them if yours differ.
+Docker volumes: `homestock-data` (mounted at `/app/data`) and `homestock-uploads` (mounted at `/app/data/uploads`). The commands below use the container name `homestock` and the volume names from the example [`compose.yaml`](../compose.yaml); adjust them if yours differ.
 
 Take a backup before every upgrade (see [Deployment guide](./deployment.md#upgrades-and-rollback)) and on a schedule you are comfortable with. Store copies somewhere other than the server.
 
@@ -17,7 +17,7 @@ Open **Settings → Backups and data** and choose **Download backup**. Keep the 
 
 To restore, first download a copy of the current household. Choose a trusted, unmodified HomeStock ZIP under **Restore backup**, enter your current password, confirm replacement and select **Restore backup**. HomeStock checks the archive, database integrity and relationships, then upgrades older schemas in a temporary copy. Update HomeStock first if the backup is newer. Restore replaces all household records and photos, including accounts and sessions. Previously signed-in devices may regain access. If prompted, sign in with the credentials from the backup and review signed-in devices.
 
-The app supports up to 50 MiB compressed, 150 MiB expanded and 2,000 files including the database and manifest. Each photo can be up to 5 MiB. Allow space for temporary copies and configure any reverse proxy to accept the upload plus form overhead. If the download fails, HomeStock returns to Backups and data with an error. For larger households, use the manual procedures below. SQLite changes are transactional and file errors trigger photo rollback, but a power failure during replacement can interrupt the filesystem changes. Keep the original backup until you verify the result. Restart the production server if restored photos do not appear.
+The app supports up to 50 MiB compressed, 150 MiB expanded and 2,000 files including the database and manifest. Each photo can be up to 5 MiB. Allow space for temporary copies and configure any reverse proxy to accept the upload plus form overhead. If the download fails, HomeStock returns to Backups and data with an error. For larger households, use the manual procedures below. SQLite changes are transactional and file errors trigger photo rollback, but a power failure during replacement can interrupt the filesystem changes. Keep the original backup until you verify the result.
 
 ### CSV files
 
@@ -102,7 +102,7 @@ A clean stop checkpoints the WAL, so the archive contains a complete database (a
 
 ### Bind mounts
 
-If you use bind mounts (`./data`, `./uploads`), apply the bare-metal commands to those folders.
+If you use bind mounts (`./data`, `./uploads`), apply the bare-metal commands to those folders. If you set `UPLOADS_DIR`, copy that directory instead.
 
 ## Verify a backup
 

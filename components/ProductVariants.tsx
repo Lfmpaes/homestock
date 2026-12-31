@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { Archive, Package, Pencil, Plus, RotateCcw, Star } from "lucide-react";
 import Image from "next/image";
 import { FileUploadField } from "@/components/FileUploadField";
@@ -29,13 +30,14 @@ export async function ProductVariants({
   item,
   variants,
   notice,
-  error
+  error: errorCode
 }: {
   item: InventoryItemDetail;
   variants: ProductVariant[];
   notice?: string;
   error?: string;
 }) {
+  const error = actionErrorMessage(errorCode);
   const { t, text, textList, date } = await getTranslator();
   const activeVariants = variants.filter((variant) => !variant.isArchived);
   const archivedVariants = variants.filter((variant) => variant.isArchived);
@@ -138,6 +140,7 @@ export async function ProductVariants({
 function VariantThumbnail({ imagePath }: { imagePath: string | null }) {
   return imagePath ? (
     <Image
+      unoptimized
       alt=""
       className="size-14 shrink-0 rounded-lg bg-surface-container object-cover shadow-[0_0_0_1px_var(--border)]"
       height={56}

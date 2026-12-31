@@ -47,6 +47,7 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=7483 \
     HOSTNAME=0.0.0.0 \
+    UPLOADS_DIR=/app/data/uploads \
     DATABASE_PATH=/app/data/homestock.db
 
 # Full node_modules are needed at runtime: next.config.ts is loaded through typescript, and the
@@ -60,18 +61,19 @@ COPY --from=build --chown=node:node /app/public ./public
 # Local password-recovery CLI (`node --experimental-strip-types scripts/reset-password.ts`).
 COPY --from=build --chown=node:node /app/scripts/reset-password.ts ./scripts/reset-password.ts
 COPY --from=build --chown=node:node /app/lib/account.ts ./lib/account.ts
+COPY --from=build --chown=node:node /app/lib/uploads.ts ./lib/uploads.ts
 COPY --from=build --chown=node:node /app/lib/db-startup.ts ./lib/db-startup.ts
 COPY --from=build --chown=node:node /app/lib/migrations.ts ./lib/migrations.ts
 
 # Writable runtime state. Mount volumes here; named volumes inherit this ownership on first use.
-RUN mkdir -p /app/data /app/public/uploads \
-    && chown -R node:node /app/data /app/public/uploads /app/.next
-VOLUME ["/app/data", "/app/public/uploads"]
+RUN mkdir -p /app/data/uploads \
+    && chown -R node:node /app/data /app/.next
+VOLUME ["/app/data"]
 
 USER node
 EXPOSE 7483
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||7483)+'/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+    CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.PORT||7483)+'/api/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 
 CMD ["node_modules/.bin/next", "start"]

@@ -481,6 +481,29 @@
   });
 
   describe("protected routes", () => {
+    test("health exposes only a non-cacheable boolean and probes no household tables", () => {
+      const source = readFileSync(path.join(root, "app/api/health/route.ts"), "utf8");
+      assert.match(source, /db\.prepare\("SELECT 1"\)\.get\(\)/);
+      assert.doesNotMatch(source.slice(source.indexOf("export function GET")), /\b(?:FROM|JOIN|users|sessions|item_types|batches|version|message)\b/i);
+      assert.match(source, /const headers = \{ "Cache-Control": "no-store" \}/);
+      for (const [ok, status] of [[true, 200], [false, 503]]) {
+        assert.ok(source.includes(`return Response.json({ ok: ${ok} }, { status: ${status}, headers })`));
+      }
+    });
+
+    test("upload requests reject anonymous users before reading a file", () => {
+      const source = readFileSync(path.join(root, "app/uploads/[name]/route.ts"), "utf8");
+      assert.match(source, /const user = await getCurrentUser\(\);\s*if \(!user\) return new Response\(null, \{ status: 401, headers: \{ "Cache-Control": "no-store" \}/);
+      assert.ok(source.indexOf("status: 401") < source.indexOf("readUploadedImage(name)"));
+    });
+
+    test("action redirects use fixed error codes", () => {
+      const source = readFileSync(path.join(root, "lib/actions.ts"), "utf8");
+      assert.doesNotMatch(source, /encodeURIComponent\((?:message|error\.message|result\.error)\)/);
+      assert.doesNotMatch(source, /(?:set\("error", |name: "(?:error|variantError|batchError)", value: )(?!actionErrorCode\()/);
+      assert.doesNotMatch(source, /[?&]error=\$\{(?!actionErrorCode\(|error\.code\}|code\})/);
+    });
+
     const root = path.join(__dirname, "..");
 
     function files(directory: string, name: string): string[] {
@@ -514,6 +537,7 @@
       assert.ok(routes.length > 0);
       for (const route of routes) {
         const source = readFileSync(route, "utf8");
+        if (route === path.join(root, "app/api/health/route.ts")) continue;
         assert.ok(/requireUser\(/.test(source), `${route} must be authenticated`);
         assert.ok(!/export (async )?function (POST|PUT|PATCH|DELETE)/.test(source), `${route} must be read-only`);
       }

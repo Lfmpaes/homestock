@@ -6,7 +6,7 @@
   <p>Self-hosted household inventory manager for groceries, pantry staples, and everyday supplies.</p>
 
   <p>
-    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc2-3d1837?style=flat-square" alt="Version v1.0.0-rc2" /></a>
+    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc3-3d1837?style=flat-square" alt="Version v1.0.0-rc3" /></a>
     <a href="https://github.com/Lfmpaes/homestock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lfmpaes/homestock/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-2f6f4e?style=flat-square" alt="GPLv3 License" /></a>
   </p>
@@ -21,10 +21,13 @@
 ![HomeStock dashboard](./docs/screenshots/home-desktop.png)
 
 <details>
-  <summary>More screenshots (Inventory, Shopping list, Dark mode)</summary>
+  <summary>More screenshots (Inventory, Onboarding, Shopping list, Dark mode)</summary>
   <br />
   <p align="center">
     <img src="./docs/screenshots/inventory-desktop.png" alt="Inventory view on desktop" width="760" />
+  </p>
+  <p align="center">
+    <img src="./docs/screenshots/onboarding-desktop.png" alt="Guided onboarding on desktop" width="760" />
   </p>
   <p align="center">
     <img src="./docs/screenshots/shopping-mobile.png" alt="Shopping list on mobile" width="280" />
@@ -76,6 +79,7 @@ HomeStock runs with sensible defaults and no required environment variables.
 | --- | --- | --- |
 | `PORT` | HTTP port the server listens on | `7483` |
 | `DATABASE_PATH` | Path to the SQLite database file | `./data/homestock.db` |
+| `UPLOADS_DIR` | Directory for uploaded WebP photos | `./data/uploads` |
 | `TZ` | Server time zone (IANA format, e.g. `America/Sao_Paulo`) | `UTC` |
 | `COOKIE_SECURE` | Set to `false` only for plain-HTTP access on a trusted LAN/Tailnet | `true` in production |
 

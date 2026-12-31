@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { CornerRightUp, Settings2 } from "lucide-react";
 import Link from "next/link";
 import { ExpirationChip, expirationRelativeText, hasExpirationAlert } from "@/components/ExpirationStatus";
@@ -41,7 +42,7 @@ export async function ItemBatches({
   showFinished,
   locations,
   notice,
-  error,
+  error: errorCode,
   expirationContext
 }: {
   item: InventoryItemDetail;
@@ -53,6 +54,7 @@ export async function ItemBatches({
   error?: string;
   expirationContext: ExpirationContext;
 }) {
+  const error = actionErrorMessage(errorCode);
   const { t, text } = await getTranslator();
   const noticeKey = batchNotices.find((key) => key === notice);
   const toggleHref = showFinished ? `/inventory/${item.id}` : `/inventory/${item.id}?finished=1`;

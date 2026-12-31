@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
@@ -25,6 +26,7 @@ export default async function AddInventoryPage({
 }) {
   await requireUser();
   const params = await searchParams;
+  const error = actionErrorMessage(params.error);
   const items = getInventoryItems();
   const requestedMode = params.mode === "item" || params.mode === "purchase" ? params.mode : undefined;
   const mode: AddMode = requestedMode ?? (items.length ? "purchase" : "item");
@@ -54,7 +56,7 @@ export default async function AddInventoryPage({
           ))}
         </nav>
 
-        {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
+        {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
 
         {mode === "purchase" && items.length === 0 ? (
           <EmptyState

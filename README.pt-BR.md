@@ -6,7 +6,7 @@
   <p>Gerenciador de estoque doméstico self-hosted para compras, despensa e itens do dia a dia.</p>
 
   <p>
-    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc2-3d1837?style=flat-square" alt="Versão v1.0.0-rc2" /></a>
+    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc3-3d1837?style=flat-square" alt="Versão v1.0.0-rc3" /></a>
     <a href="https://github.com/Lfmpaes/homestock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lfmpaes/homestock/ci.yml?branch=main&style=flat-square&label=CI" alt="Status do CI" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-2f6f4e?style=flat-square" alt="Licença GPLv3" /></a>
   </p>
@@ -21,10 +21,13 @@
 ![Painel do HomeStock](./docs/screenshots/home-desktop.png)
 
 <details>
-  <summary>Mais capturas de tela (Estoque, Lista de compras, Modo escuro)</summary>
+  <summary>Mais capturas de tela (Estoque, Onboarding, Lista de compras, Modo escuro)</summary>
   <br />
   <p align="center">
     <img src="./docs/screenshots/inventory-desktop.png" alt="Tela de estoque no desktop" width="760" />
+  </p>
+  <p align="center">
+    <img src="./docs/screenshots/onboarding-desktop.png" alt="Onboarding guiado no desktop" width="760" />
   </p>
   <p align="center">
     <img src="./docs/screenshots/shopping-mobile.png" alt="Lista de compras no celular" width="280" />
@@ -76,6 +79,7 @@ O HomeStock funciona sem precisar definir nenhuma variável de ambiente.
 | --- | --- | --- |
 | `PORT` | Porta HTTP em que o servidor escuta | `7483` |
 | `DATABASE_PATH` | Caminho do arquivo de banco SQLite | `./data/homestock.db` |
+| `UPLOADS_DIR` | Diretório das fotos enviadas em WebP | `./data/uploads` |
 | `TZ` | Fuso horário do servidor (formato IANA, ex.: `America/Sao_Paulo`) | `UTC` |
 | `COOKIE_SECURE` | Defina como `false` apenas para HTTP puro em rede local/Tailnet confiável | `true` em produção |
 

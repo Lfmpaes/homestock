@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { Archive, CircleAlert, Package, Plus, ShoppingBag } from "lucide-react";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -54,10 +55,7 @@ export default async function InventoryPage({
   const layout = inventoryLayoutFrom((await cookies()).get(inventoryLayoutCookie)?.value);
   const { t, text } = await getTranslator();
   const labels = t.inventory;
-  const error = typeof params.error === "string" && [
-    "Stock adjustment must be a non-zero number.", "Item not found.", "Item has no active brand or version.", "Stock cannot go below zero."
-  ].includes(params.error) ? text(params.error)
-    : params.error === "Available batch stock is inconsistent with the item total." ? labels.adjustmentError : null;
+  const error = actionErrorMessage(typeof params.error === "string" ? params.error : null);
 
   const notice = new Map([
     ["itemAdded", t.toasts.itemAdded()],
@@ -89,7 +87,7 @@ export default async function InventoryPage({
           view={{ ...view, category }}
         />
 
-        {error ? <Alert role="alert"><CircleAlert aria-hidden="true" strokeWidth={1.75} />{error}</Alert> : null}
+        {error ? <Alert role="alert"><CircleAlert aria-hidden="true" strokeWidth={1.75} />{params.error === "inconsistentStock" ? labels.adjustmentError : text(error)}</Alert> : null}
 
         {items.length === 0 ? (
           <EmptyState

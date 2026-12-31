@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-HomeStock is currently an early MVP. Security fixes are applied to the default branch while the project is under active development. There are no long-term support branches yet.
+HomeStock is a single-household, self-hosted application in its v1.0 release-candidate stage. Security fixes are applied to the default branch while the project is under active development. There are no long-term support branches yet.
 
 ## Reporting a vulnerability
 
@@ -19,8 +19,8 @@ Please allow reasonable time for investigation and a fix before public disclosur
 
 ## Self-hosting precautions
 
-- Back up `data/homestock.db` before upgrades or migrations.
+- Back up `data/homestock.db` and the uploads directory (`data/uploads` by default, configurable via `UPLOADS_DIR`) before upgrades or migrations.
 - Keep the application and its host dependencies updated.
-- Do not expose an instance to the public internet without reviewing its deployment and authentication setup.
+- Do not expose an instance to the public internet without reviewing its deployment and authentication setup, including HTTPS and reverse-proxy configuration.
 - Treat the database as private household data.
-- Files under `public/uploads` are served as static assets without application authentication. Anyone who can reach an uploaded image URL can retrieve it. Until uploads move behind authorized delivery, restrict the whole HomeStock instance to a trusted network or protect it with an authenticated reverse proxy, and do not upload sensitive images.
+- Uploaded photos are stored outside `public/` (in `data/uploads` by default, configurable via `UPLOADS_DIR`) and served through an authenticated route handler (`/uploads/<name>`), which returns `401` when signed out. Keep both the database and uploads directory private on disk, and protect the whole instance with HTTPS or an authenticated reverse proxy when exposing it beyond a trusted network.

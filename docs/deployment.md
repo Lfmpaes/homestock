@@ -16,22 +16,24 @@ Related guides: [Backup and restore](./backup-restore.md) and the [README](../RE
 - [Upgrades and rollback](#upgrades-and-rollback)
 - [Password recovery](#password-recovery)
 - [Browser compatibility](#browser-compatibility)
-- [Known limitations](#known-limitations)
 
 ## What gets stored where
 
 | What | Default location | How to change |
 | --- | --- | --- |
 | SQLite database (plus `-wal` and `-shm` files next to it) | `data/homestock.db`, relative to the working directory | `DATABASE_PATH` environment variable |
-| Uploaded item and variant images (WebP) | `public/uploads/`, relative to the working directory | Not configurable; mount a volume or symlink the folder |
+| Uploaded item and variant images (WebP) | `data/uploads/`, relative to the working directory | `UPLOADS_DIR` environment variable |
 
 Everything else (`.next`, `node_modules`, source) can be rebuilt. Back up the database and the uploads folder; see [Backup and restore](./backup-restore.md).
+
+On bare-metal upgrades, files left in the legacy `public/uploads/` directory are still served as a fallback when not found in `UPLOADS_DIR`. Move them into `data/uploads/` (or point `UPLOADS_DIR` at the old folder) when convenient.
 
 ## Configuration
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_PATH` | `./data/homestock.db` | Database file. Relative paths resolve against the process working directory. The parent directory is created if it is missing. |
+| `UPLOADS_DIR` | `./data/uploads` | Directory for uploaded WebP images. Relative paths resolve against the process working directory. The directory is created if it is missing; legacy files in `public/uploads/` are still served as a fallback. |
 | `TZ` | Server local time (Compose defaults to `UTC`) | Household time zone as an IANA name, such as `America/Sao_Paulo`; an unknown name silently falls back to UTC. Stock becomes expired at local midnight after its expiration date. |
 | `PORT` | `7483` | Port for `bun run start` / `next start` (or pass `-p`). |
 | `-H` flag | all interfaces | Bind address, as in `next start -H 127.0.0.1`. Bind to `127.0.0.1` when a reverse proxy runs on the same host. |
@@ -46,8 +48,8 @@ The repository ships a multi-stage `Dockerfile` and an example `compose.yaml`. T
 
 - builds with Bun (the repository uses `bun.lock`) and runs on Node.js 24 (Debian bookworm slim); `better-sqlite3` and `sharp` are installed for that exact base image;
 - contains no database (the build uses a throwaway `DATABASE_PATH`);
-- runs as the non-root `node` user (uid/gid 1000) with `NODE_ENV=production`, listens on port 7483, and has a `HEALTHCHECK` that requests `/login`;
-- declares two volumes: `/app/data` (database) and `/app/public/uploads` (images).
+- runs as the non-root `node` user (uid/gid 1000) with `NODE_ENV=production`, listens on port 7483, and has a `HEALTHCHECK` that requests `/api/health`;
+- declares two volumes: `/app/data` (database) and `/app/data/uploads` (images).
 
 ### With Docker Compose
 
@@ -61,7 +63,7 @@ docker compose logs -f homestock
 
 The example publishes the app on `127.0.0.1:7483` only, which is what you want behind a reverse proxy. Open `http://homestock.localhost:7483` (or `http://localhost:7483`) on the same machine to create the first user at `/setup`: modern browsers resolve `*.localhost` to `127.0.0.1` automatically (RFC 6761) and treat it as a secure context, so production `Secure` cookies and PWA install work with no extra configuration. To reach it from other devices on your network (such as `https://homestock.local`), see [HTTPS and reverse proxy](#https-and-reverse-proxy).
 
-Data lives in the named volumes `homestock-data` and `homestock-uploads`. They survive `docker compose down` and rebuilds, but not `docker compose down -v`.
+Data lives in the named volumes `homestock-data` and `homestock-uploads`. They survive `docker compose down` and rebuilds, but not `docker compose down -v`. If you are upgrading an existing deployment, update the uploads volume mount to `/app/data/uploads` (legacy files left under `/app/public/uploads` remain readable as a fallback).
 
 ### With plain `docker`
 
@@ -73,7 +75,7 @@ docker run -d --name homestock --restart unless-stopped \
   -p 127.0.0.1:7483:7483 \
   -e TZ=UTC \
   -v homestock-data:/app/data \
-  -v homestock-uploads:/app/public/uploads \
+  -v homestock-uploads:/app/data/uploads \
   homestock:local
 ```
 
@@ -84,7 +86,7 @@ The container user is uid/gid 1000. Directories you bind-mount must be writable 
 ```bash
 mkdir -p data uploads
 sudo chown 1000:1000 data uploads
-# compose: use "./data:/app/data" and "./uploads:/app/public/uploads"
+# compose: use "./data:/app/data" and "./uploads:/app/data/uploads"
 ```
 
 If the app logs `SQLITE_CANTOPEN` or `EACCES`, ownership is the usual cause. Named volumes inherit the correct ownership automatically.
@@ -114,7 +116,7 @@ Notes:
 - The build opens and migrates the database at `DATABASE_PATH`. Using a throwaway path keeps the build from touching production data, which also matters on upgrades (back up first, then build).
 - Set `DATABASE_PATH` to the same value every time you start the app. The default `./data/homestock.db` depends on the working directory.
 - Use `bun run start -- -H 127.0.0.1 -p 7483` to bind to localhost only.
-- `public/uploads` is resolved against the working directory (`/opt/homestock/public/uploads` above). To keep images outside the checkout, replace that directory with a symlink: `ln -s /var/lib/homestock/uploads public/uploads`.
+- `data/uploads` is resolved against the working directory (`/opt/homestock/data/uploads` above) and can be changed with `UPLOADS_DIR`. To keep images outside the checkout, either point `UPLOADS_DIR` at another directory or replace `data/uploads` with a symlink: `ln -s /var/lib/homestock/uploads data/uploads`.
 
 ## Running as a systemd service
 
@@ -124,9 +126,11 @@ Create a dedicated user and state directory:
 sudo useradd --system --home /var/lib/homestock --shell /usr/sbin/nologin homestock
 sudo install -d -o homestock -g homestock -m 750 /var/lib/homestock /var/lib/homestock/uploads
 sudo chown -R homestock:homestock /opt/homestock/.next
-sudo rm -rf /opt/homestock/public/uploads
-sudo ln -s /var/lib/homestock/uploads /opt/homestock/public/uploads
+sudo rm -rf /opt/homestock/data/uploads
+sudo ln -s /var/lib/homestock/uploads /opt/homestock/data/uploads
 ```
+
+Alternatively, set `Environment=UPLOADS_DIR=/var/lib/homestock/uploads` in the service unit below instead of using a symlink.
 
 `/etc/systemd/system/homestock.service`:
 
@@ -269,9 +273,9 @@ const nextConfig: NextConfig = {
 
 ## File permissions
 
-- The user running the app needs read/write access to the database directory (not just the file: SQLite creates `homestock.db-wal` and `homestock.db-shm` next to it) and to `public/uploads`.
+- The user running the app needs read/write access to the database directory (not just the file: SQLite creates `homestock.db-wal` and `homestock.db-shm` next to it) and to the uploads directory (`data/uploads` by default, or `UPLOADS_DIR`).
 - The app also writes its image cache under `.next/cache`, so `.next` must be writable too.
-- Keep both directories private: `chmod 750` for directories and `640` for the database, owned by the service user. Uploaded images are served to anyone who knows their (random UUID) URL, but the database holds password hashes and sessions.
+- Keep both directories private: `chmod 750` for directories and `640` for the database, owned by the service user. Uploaded images are served only to signed-in sessions through the `/uploads/<name>` route, but the database holds password hashes and sessions and photos may still be personal.
 - In Docker, the user is uid/gid 1000 (`node`); see [bind mounts](#bind-mounts-instead-of-named-volumes).
 
 ## Upgrades and rollback
@@ -368,8 +372,3 @@ Installable-app (PWA) notes:
 - **iOS and iPadOS:** open the site in Safari, tap Share, choose Add to Home Screen. On iOS the home-screen app can keep its own cookies and storage, so you may need to sign in again after adding it. Self-signed certificates do not work for installation; use a certificate trusted by the device (Let's Encrypt, or install your local CA).
 - **Android (Chrome):** use the install prompt or the menu entry Install app / Add to Home screen.
 - **Desktop (Chrome, Edge):** use the install icon in the address bar.
-- Installable-app support and offline reading are delivered by the PWA work package of the v1.0 roadmap (see [ROADMAP.md](../ROADMAP.md)). Until it is released, the notes above describe what the browsers require rather than a feature that is already in your build.
-
-## Known limitations
-
-- **Images uploaded while the production server is running are not served until the server restarts.** `next start` only serves `public/` files that existed when it started, so a new upload returns 404 (also through the Next.js image optimizer) until the process or container is restarted. This is a known issue being fixed for v1.0 (a route that serves uploads from disk). Until then, restart HomeStock after adding photos, or run a development server. This note will be removed when the fix lands.

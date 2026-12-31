@@ -1520,6 +1520,7 @@ const ptBR: Dictionary = {
     "Marked as bought": "Marcado como comprado",
 
     // Action and validation messages.
+    "Something went wrong. Please try again.": "Algo deu errado. Tente novamente.",
     "Unsupported image format.": "Formato de imagem não suportado.",
     "Image must be 5 MB or smaller.": "A imagem deve ter no máximo 5 MB.",
     "The image could not be saved.": "Não foi possível salvar a imagem.",

@@ -30,7 +30,7 @@ A server action cannot see the TCP address, and `X-Forwarded-For` can be forged 
 
 HomeStock has one household, so deleting the account erases all application data (every table, sequences reset, uploaded images) in one transaction and then returns to first-run setup. Default groups and storage spots are seeded again. Upload files are deleted after the transaction commits. The delete form requires the typed username and the current password.
 
-WP9 hook: when the full backup download exists, link it next to the CSV export in the delete section of `app/settings/account/page.tsx` (marked with a comment) and in the confirmation copy.
+The full ZIP backup download lives in Settings → Backups and data, and account deletion offers exports before erasing the household.
 
 ## CSV Exports
 
@@ -47,6 +47,8 @@ Reviewed during WP8 (v1.0 single-user scope).
 Fixed:
 
 - Login and setup errors came from a free-text `?error=` query parameter, so a crafted link could show arbitrary text on the login page. They now use fixed codes. The new account page does the same.
+- Remaining inventory, item detail, shopping list, and settings redirects still used free-text `?error=<message>` query parameters. They now use fixed error codes from `lib/action-errors.ts`.
+- Uploaded photos were served as unauthenticated static files from `public/uploads`. They now live in `data/uploads` (configurable via `UPLOADS_DIR`) and are delivered by an authenticated `/uploads/[name]` route handler that returns `401` when signed out, validates the UUID `.webp` filename, and opens the file with `O_NOFOLLOW`.
 - Session expiry compared an ISO string with SQLite's `CURRENT_TIMESTAMP` format, which let a session live to the end of its expiry day. It now compares ISO values.
 - Expired sessions are deleted whenever a session is created.
 - CSV export had no formula protection.
@@ -56,7 +58,7 @@ Fixed:
 Checked and fine:
 
 - Server actions: Next.js 16 compares the `Origin` header with `Host` (or `X-Forwarded-Host`) and rejects mismatches, which is the CSRF defense for form posts. Cookies are `sameSite=lax`. Every action except setup, login, logout, and public locale selection calls `requireUser()`; `tests/account.test.ts` scans for this.
-- No GET handler changes data. The only route handler is the read-only, authenticated `GET /api/export/inventory`. Rendering a page only touches `sessions.last_seen_at`.
+- No GET handler changes data. Route handlers are the read-only, authenticated `/api/backup`, `/api/export/*`, and `/uploads/[name]` (returns `401` when signed out, validates the UUID `.webp` filename, and opens the file with `O_NOFOLLOW`), plus the intentionally public minimal `GET /api/health` (checks SQLite with `SELECT 1` and returns `{ ok }` with `Cache-Control: no-store` and no household data). Rendering a page only touches `sessions.last_seen_at`.
 - Cookies: session cookie is `httpOnly`, `sameSite=lax`, `secure` in production, `path=/`.
 - XSS: React escapes all user data. The only `dangerouslySetInnerHTML` is the constant theme bootstrap script in `app/layout.tsx`.
 - Open redirects: every `redirect()` target is a fixed path, or an allowlisted `returnTo` (`settingsReturnPath`), or a path built from a numeric id. No user-supplied URL is followed.
@@ -66,9 +68,7 @@ Documented, not fixed:
 
 - Behind a reverse proxy that changes the `Host` header, server actions fail the Origin check. Set the public host in `next.config.ts`:
   `experimental: { serverActions: { allowedOrigins: ["homestock.example.com"] } }` (and forward `X-Forwarded-Host`). Always terminate HTTPS at the proxy; the session cookie is `secure` in production and will not be sent over plain HTTP.
-- Older inventory pages still redirect with free-text `?error=<message>` and show it through `text()`. React escapes it, so this is text spoofing, not XSS. Convert them to error codes when those pages are next touched.
 - No Content-Security-Policy yet. The inline theme script and Next.js inline scripts need a nonce-based policy.
-- Files in `public/uploads` are served without authentication (see `SECURITY.md`); filenames are random UUIDs.
 - Session tokens are stored unhashed in SQLite. Anyone who can read the database file already has all data.
 - First-run setup is open to whoever reaches `/setup` first. Create the account before exposing the instance.
 - No multi-user roles; a deleted account erases the whole household by design (single-user scope).

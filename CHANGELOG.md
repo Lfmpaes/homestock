@@ -10,6 +10,22 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 - **MINOR (`1.X.0`)**: new user-facing features, workflows, exports, or preferences added in a backward-compatible way (including additive SQLite migrations).
 - **PATCH (`1.0.X`)**: bug fixes, security patches, accessibility and responsive refinements, and documentation updates.
 
+## [1.0.0-rc3] - 2026-12-31
+
+Third release candidate for `v1.0.0`, fixing production image delivery, adding container health checks and Docker CI smoke coverage, closing the remaining free-text redirect errors, and polishing release documentation.
+
+### Added
+
+- **Authenticated disk-backed upload delivery:** photos are stored in `UPLOADS_DIR` (defaulting to `data/uploads/`, with seamless fallback to legacy `public/uploads/` files) and served through `app/uploads/[name]/route.ts`. This eliminates the production `next start` / Docker 404 on newly uploaded or restored photos and protects photos behind session authentication.
+- **Health endpoint:** lightweight `GET /api/health` (`SELECT 1` SQLite check, `Cache-Control: no-store`, no household data) used by the Docker `HEALTHCHECK`.
+- **Docker smoke test in CI:** GitHub Actions now runs a real container smoke test covering the healthcheck, `/setup`, an unauthenticated `/uploads/` response of `401`, and an in-container `reset-password.ts` check.
+- **Fixed redirect error codes:** `lib/action-errors.ts` now supplies fixed error codes across remaining inventory, item detail, shopping list, and settings redirects, closing free-text URL error spoofing.
+
+### Changed
+
+- **Docker and Compose upload storage:** uploads moved out of `public/uploads` to `/app/data/uploads` (`UPLOADS_DIR`); existing installs should update their volume mount to `/app/data/uploads`.
+- **Documentation and README polish:** updated `.env.example`, `SECURITY.md`, `CONTRIBUTING.md`, `docs/deployment.md`, `docs/backup-restore.md`, `docs/security.md`, and README screenshots (adding an onboarding preview).
+
 ## [1.0.0-rc2] - 2026-12-31
 
 Second release candidate for `v1.0.0`, adding guided first-run onboarding, self-hosted password recovery, and everyday workflow polish on top of the Larder interface.

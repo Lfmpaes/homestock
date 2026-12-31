@@ -21,12 +21,13 @@ services:
     environment:
       # The image already defaults to these; they are listed so they are easy to find and change.
       DATABASE_PATH: /app/data/homestock.db
+      UPLOADS_DIR: /app/data/uploads
       NODE_ENV: production
       TZ: ${TZ:-UTC}
     volumes:
       - homestock-data:/app/data
-      - homestock-uploads:/app/public/uploads
-    # The image defines a HEALTHCHECK (GET /login); `docker compose ps` shows "healthy" when it passes.
+      - homestock-uploads:/app/data/uploads
+    # The image defines a HEALTHCHECK (GET /api/health); `docker compose ps` shows "healthy" when it passes.
 
 volumes:
   homestock-data:
@@ -36,6 +37,6 @@ volumes:
 
 # Prefer bind mounts over named volumes? Replace the two volume lines above with, for example:
 #   - ./data:/app/data
-#   - ./uploads:/app/public/uploads
+#   - ./uploads:/app/data/uploads
 # and make the directories writable by the container user (uid/gid 1000):
 #   mkdir -p data uploads && sudo chown 1000:1000 data uploads

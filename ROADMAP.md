@@ -4,13 +4,13 @@ HomeStock is a local-first, self-hosted household inventory manager for individu
 
 This roadmap outlines what is next, not a promise of dates. For implemented changes, see [CHANGELOG.md](CHANGELOG.md).
 
-## Current Milestone — v1.0 (in release candidate: `v1.0.0-rc2`)
+## Current Milestone — v1.0 (in release candidate: `v1.0.0-rc3`)
 
-Single-household self-hosted release covering inventory, brands & sizes, batches with audit-safe corrections and undo, expiration tracking, shopping list lifecycle, search/filters, account security, ZIP/CSV backup and restore, preferences, notifications, installable PWA, English and Portuguese (`pt-BR`), the Larder UI with five light/dark color palettes, guided 3-step onboarding, password recovery CLI, and everyday workflow polish.
+Single-household self-hosted release covering inventory, brands & sizes, batches with audit-safe corrections and undo, expiration tracking, shopping list lifecycle, search/filters, account security, ZIP/CSV backup and restore, preferences, notifications, installable PWA, English and Portuguese (`pt-BR`), the Larder UI with five light/dark color palettes, guided 3-step onboarding, password recovery CLI, authenticated disk-backed uploads, `/api/health`, Docker CI smoke testing, fixed redirect error codes, final documentation polish, and everyday workflow polish.
 
 Remaining before `1.0.0`:
 
-- [ ] Real-world validation of `v1.0.0-rc2` and final release polish.
+- [ ] Real-world validation of `v1.0.0-rc3` and final release polish.
 - [ ] Green CI on the final `1.0.0` release commit.
 
 ## After v1.0

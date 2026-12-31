@@ -100,7 +100,7 @@ export function ItemPicture({ item, className, vesselClass, sizes, stands = fals
   return (
     <div className={cn("bg-pigment-wash relative flex shrink-0 justify-center overflow-hidden", stands ? "items-end pb-[7%]" : "items-center", className)} style={{ "--pigment": `var(--${look.pigment})` } as React.CSSProperties}>
       {item.imagePath ? (
-        <Image alt="" className="object-cover" fill sizes={sizes} src={item.imagePath} />
+        <Image unoptimized alt="" className="object-cover" fill sizes={sizes} src={item.imagePath} />
       ) : (
         <>
           {stands ? <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[14%] bg-(--pigment) opacity-25" /> : null}

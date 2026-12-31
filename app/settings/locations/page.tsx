@@ -1,3 +1,4 @@
+import { actionErrorMessage } from "@/lib/action-errors";
 import { AppShell } from "@/components/AppShell";
 import { LocationManagement } from "@/components/SettingsManagement";
 import { PageHeader } from "@/components/PageHeader";
@@ -20,6 +21,7 @@ export default async function LocationsSettingsPage({
 }) {
   await requireUser();
   const params = await searchParams;
+  const error = actionErrorMessage(params.error);
   const { t, text } = await getTranslator();
   const locations = getManagedLocations();
 
@@ -28,7 +30,7 @@ export default async function LocationsSettingsPage({
       <div className="mx-auto w-full max-w-6xl space-y-5">
         <PageHeader back={{ href: "/settings", label: t.common.back }} title={t.settings.spotsTitle} />
 
-        {params.error ? <VariantMessage kind="error">{text(params.error)}</VariantMessage> : null}
+        {error ? <VariantMessage kind="error">{text(error)}</VariantMessage> : null}
 
         <LocationManagement locations={locations} returnTo="/settings/locations" />
       </div>

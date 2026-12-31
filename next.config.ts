@@ -1,3 +1,5 @@
+import { migrateLegacyUploads } from "./lib/uploads.ts";
+import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_SERVER } from "next/constants";
 import type { NextConfig } from "next";
 
 // Baseline hardening headers (see docs/security.md). A Content-Security-Policy is intentionally not set yet:
@@ -24,4 +26,7 @@ const nextConfig: NextConfig = {
   // listed here: experimental: { serverActions: { allowedOrigins: ["homestock.example.com"] } }. See docs/security.md.
 };
 
-export default nextConfig;
+export default function config(phase: string) {
+  if (phase === PHASE_PRODUCTION_SERVER || phase === PHASE_DEVELOPMENT_SERVER) migrateLegacyUploads();
+  return nextConfig;
+}
