@@ -49,11 +49,11 @@ The home server runs `bun run dev`'s script as the `homestock-dev` systemd servi
 
 ## Upload Checks
 
-Under `next start`, files added to `public/uploads` after the server started are not served by `next/image` (the `/_next/image` request returns 400) until the server restarts. This affects item and variant images alike; restart the production server before judging uploaded images in the browser.
+Uploads are stored in `data/uploads` (or `UPLOADS_DIR`) and served directly from disk through the authenticated `/uploads/[name]` route, so newly uploaded and backup-restored item or variant photos must appear immediately under `next start` without restarting the server.
 
 - File type and size validation still works.
-- Images are resized/converted as expected.
-- Stored paths remain browser-accessible.
+- Images are resized/converted as expected (WebP, EXIF/GPS stripped).
+- Stored paths return `200` (`image/webp`) when signed in and `401` when signed out.
 
 ## Browser Test Credentials
 

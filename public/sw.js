@@ -4,12 +4,12 @@
  *
  * - Static cache (kept across sign-outs): offline page, app icons, and hashed /_next/static assets.
  * - Pages cache (private, cleared on sign-out): recently viewed app pages and uploaded photos.
- * - App pages use network-first with the cached copy as fallback.
+ * - App pages and uploaded photos use network-first with the cached copy as fallback.
  * - Never cached: non-GET requests (forms and server actions), /api/, /login, /setup, /onboarding, redirects.
  *
  * Bump VERSION when this file's caching rules change; old caches are removed on activate.
  */
-const VERSION = "v7";
+const VERSION = "v8";
 const STATIC_CACHE = `homestock-static-${VERSION}`;
 const PAGES_CACHE = `homestock-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -25,7 +25,7 @@ const APP_PAGE_PREFIXES = ["/dashboard", "/inventory", "/shopping-list", "/histo
 const AUTH_PATHS = ["/", "/login", "/setup"];
 const NETWORK_TIMEOUT_MS = 8000;
 const MAX_STATIC_ASSETS = 150;
-const MAX_PAGES = 80;
+const MAX_PAGES = 80; // counted separately for pages and for photos, so a long list of photos cannot push out its own page
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -53,6 +53,10 @@ self.addEventListener("activate", (event) => {
 
 function isAppPage(pathname) {
   return APP_PAGE_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function isUpload(pathname) {
+  return pathname.startsWith("/uploads/");
 }
 
 function offlineResponse() {
@@ -112,7 +116,7 @@ async function savePage(url, response) {
   if (isFailedPage(html)) return;
   await cache.delete(url); // re-insert so the newest page is last in the eviction order
   await cache.put(url, response);
-  await trim(PAGES_CACHE, MAX_PAGES);
+  await trim(PAGES_CACHE, MAX_PAGES, isUpload);
 }
 
 async function handleAppPage(event) {
@@ -166,19 +170,36 @@ async function cacheFirst(request, cacheName, afterPut) {
   return response;
 }
 
-// Shows the saved copy right away and refreshes it in the background.
-async function staleWhileRevalidate(event, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(event.request);
-  const refresh = fetch(event.request).then((response) => {
-    if (response.ok && response.type === "basic") cache.put(event.request, response.clone());
+// Photos need a session, so the server is always asked first: a copy must not outlive a session that was ended elsewhere.
+async function handleUpload(event) {
+  const { request } = event;
+  // Save through this handle only. If the cache is cleared meanwhile, a late photo cannot bring it back.
+  const pages = await caches.open(PAGES_CACHE);
+  const cached = await pages.match(request.url, { ignoreVary: true });
+
+  try {
+    // Revalidate with the server every time ("no-cache" allows conditional 304s via ETag while still catching 401s).
+    const response = await fetchWithTimeout(new Request(request, { cache: "no-cache" }), cached ? NETWORK_TIMEOUT_MS : 0);
+    if (response.ok && response.type === "basic") {
+      event.waitUntil(saveUpload(pages, request.url, response.clone()));
+    } else if (response.status === 401 || response.status === 403) {
+      event.waitUntil(caches.delete(PAGES_CACHE)); // the session is no longer valid
+    } else if (response.status === 404 || response.type === "opaqueredirect") {
+      event.waitUntil(pages.delete(request.url));
+    } else if (response.status >= 500 && cached) {
+      return cached;
+    }
     return response;
-  });
-  if (cached) {
-    event.waitUntil(refresh.catch(() => undefined));
-    return cached;
+  } catch (error) {
+    if (cached) return cached;
+    throw error;
   }
-  return refresh;
+}
+
+async function saveUpload(pages, url, response) {
+  await pages.delete(url); // re-insert so the newest photo is last in the eviction order
+  await pages.put(url, response);
+  await trim(PAGES_CACHE, MAX_PAGES, (path) => !isUpload(path));
 }
 
 self.addEventListener("fetch", (event) => {
@@ -203,7 +224,7 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(cacheFirst(request, STATIC_CACHE, () => trim(STATIC_CACHE, MAX_STATIC_ASSETS, (path) => !path.startsWith("/_next/static/"))));
   } else if (pathname === OFFLINE_URL || pathname === "/homestock-icon.svg" || pathname.startsWith("/icons/")) {
     event.respondWith(cacheFirst(request, STATIC_CACHE));
-  } else if (pathname.startsWith("/uploads/")) {
-    event.respondWith(staleWhileRevalidate(event, PAGES_CACHE));
+  } else if (isUpload(pathname)) {
+    event.respondWith(handleUpload(event));
   }
 });
