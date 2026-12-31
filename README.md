@@ -6,7 +6,7 @@
   <p>Self-hosted household inventory manager for groceries, pantry staples, and everyday supplies.</p>
 
   <p>
-    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc1-3d1837?style=flat-square" alt="Version v1.0.0-rc1" /></a>
+    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc2-3d1837?style=flat-square" alt="Version v1.0.0-rc2" /></a>
     <a href="https://github.com/Lfmpaes/homestock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lfmpaes/homestock/ci.yml?branch=main&style=flat-square&label=CI" alt="CI status" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-2f6f4e?style=flat-square" alt="GPLv3 License" /></a>
   </p>
@@ -52,7 +52,7 @@ cd homestock
 docker compose up -d --build
 ```
 
-Open `http://localhost:3000` and create your first account on `/setup`. Persistent data is stored in Docker volumes (`homestock-data` and `homestock-uploads`) defined in [`compose.yaml`](./compose.yaml).
+Open `http://localhost:3000`, create your first account on `/setup`, and follow the guided 3-step onboarding to set household preferences, optional groups and storage spots, and a starter kit. Persistent data is stored in Docker volumes (`homestock-data` and `homestock-uploads`) defined in [`compose.yaml`](./compose.yaml).
 
 ### Local (Bun + Node.js)
 
@@ -65,6 +65,8 @@ bun run start
 ```
 
 For local development with hot reload, use `bun run dev`. To populate ~50 sample items after the database is initialized, run `bun run seed:sample`.
+
+Forgot the account password? Reset it locally without erasing household data with `bun run reset-password` (for Docker, use the Node command in [`docs/deployment.md`](./docs/deployment.md#password-recovery)).
 
 ## Configuration
 

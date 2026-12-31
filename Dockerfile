@@ -57,6 +57,11 @@ COPY --from=build --chown=node:node /app/tsconfig.json ./tsconfig.json
 COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/public ./public
+# Local password-recovery CLI (`node --experimental-strip-types scripts/reset-password.ts`).
+COPY --from=build --chown=node:node /app/scripts/reset-password.ts ./scripts/reset-password.ts
+COPY --from=build --chown=node:node /app/lib/account.ts ./lib/account.ts
+COPY --from=build --chown=node:node /app/lib/db-startup.ts ./lib/db-startup.ts
+COPY --from=build --chown=node:node /app/lib/migrations.ts ./lib/migrations.ts
 
 # Writable runtime state. Mount volumes here; named volumes inherit this ownership on first use.
 RUN mkdir -p /app/data /app/public/uploads \

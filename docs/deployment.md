@@ -14,6 +14,7 @@ Related guides: [Backup and restore](./backup-restore.md) and the [README](../RE
 - [HTTPS and reverse proxy](#https-and-reverse-proxy)
 - [File permissions](#file-permissions)
 - [Upgrades and rollback](#upgrades-and-rollback)
+- [Password recovery](#password-recovery)
 - [Browser compatibility](#browser-compatibility)
 - [Known limitations](#known-limitations)
 
@@ -35,7 +36,7 @@ Everything else (`.next`, `node_modules`, source) can be rebuilt. Back up the da
 | `PORT` | `3000` | Port for `next start` (or pass `-p`). |
 | `-H` flag | all interfaces | Bind address, as in `next start -H 127.0.0.1`. Bind to `127.0.0.1` when a reverse proxy runs on the same host. |
 | `NODE_ENV` | `production` under `next start` | In production the login cookie is marked `Secure`; see [HTTPS](#https-and-reverse-proxy). |
-| `COOKIE_SECURE` | unset | `false` drops the `Secure` flag so other devices can sign in over plain HTTP on a trusted home network; `true` forces it. Unset follows `NODE_ENV`. |
+| `COOKIE_SECURE` | unset | `false` drops the `Secure` flag from both the session and language cookies so other devices can sign in over plain HTTP on a trusted home network; `true` forces it. Unset follows `NODE_ENV`. |
 
 Migrations run automatically the first time the app opens the database, including during `next build` (the build imports the database module). That is why the build commands below point `DATABASE_PATH` at a throwaway file.
 
@@ -171,7 +172,7 @@ If the application fails at startup with a message such as `Database schema vers
 
 Run HomeStock behind a reverse proxy that terminates HTTPS. This is needed for more than privacy:
 
-- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost`. Opening the app at `http://192.168.1.20:3000` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself. On a trusted home network you can instead set `COOKIE_SECURE=false`; the session cookie then travels unencrypted, so anyone on the network can capture it.
+- **Session cookies are `Secure` in production.** Browsers accept `Secure` cookies only over HTTPS, with the exception of `localhost`. Opening the app at `http://192.168.1.20:3000` from a phone will show the login page, but the session cookie will not be kept, so you will be sent back to the login screen. Use HTTPS (or a tunnel/VPN that gives you HTTPS) for every device other than the server itself. On a trusted home network you can instead set `COOKIE_SECURE=false`; both the session and language cookies then travel unencrypted, so anyone on the network can capture the session.
 - **PWA install and service workers require HTTPS** (again with a `localhost` exception). See [Browser compatibility](#browser-compatibility).
 
 Keep the app itself on `127.0.0.1` (or the Docker host loopback) so that only the proxy can reach it.
@@ -295,6 +296,40 @@ This protects your data when an older checkout or image is started against a new
 3. Start the older version.
 
 Restoring only the application without restoring the database will fail with the error above.
+
+## Password recovery
+
+If the household password is forgotten, reset it locally without erasing items, history, uploads, or settings. The command opens an existing SQLite database, validates the new password (8–200 characters), updates the stored password hash, revokes all active sessions for that account, and clears both the username lockout and the default `client:direct` lockout. It never accepts a password as a CLI argument; enter it at the hidden prompt or pipe it through `--stdin`. Use `--username <name>` when more than one account exists.
+
+### From source (Bun / Node.js)
+
+Run the command from the project checkout with `DATABASE_PATH` pointing at the same database the app uses (it defaults to `data/homestock.db`):
+
+```bash
+bun run reset-password
+bun run reset-password --username alice
+DATABASE_PATH=/var/lib/homestock/homestock.db bun run reset-password
+printf '%s\n' 'new-password' | bun run reset-password --stdin
+```
+
+The `reset-password` package script runs `node --experimental-strip-types scripts/reset-password.ts`, so Node.js executes it even when invoked through Bun. The interactive prompt hides what you type and asks for confirmation.
+
+### With Docker
+
+The runtime image contains Node.js 24, not Bun, so invoke the script directly with `node`. Use `-it` for the hidden interactive prompt:
+
+```bash
+docker compose exec -it homestock node --experimental-strip-types scripts/reset-password.ts
+docker compose exec -it homestock node --experimental-strip-types scripts/reset-password.ts --username alice
+printf '%s\n' 'new-password' | docker compose exec -T homestock node --experimental-strip-types scripts/reset-password.ts --stdin
+```
+
+For plain `docker` (without Compose), use `docker exec -it` for the interactive prompt and `docker exec -i` for `--stdin`:
+
+```bash
+docker exec -it homestock node --experimental-strip-types scripts/reset-password.ts
+printf '%s\n' 'new-password' | docker exec -i homestock node --experimental-strip-types scripts/reset-password.ts --stdin
+```
 
 ## Browser compatibility
 

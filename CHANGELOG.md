@@ -10,6 +10,26 @@ HomeStock follows [Semantic Versioning (SemVer)](https://semver.org/):
 - **MINOR (`1.X.0`)**: new user-facing features, workflows, exports, or preferences added in a backward-compatible way (including additive SQLite migrations).
 - **PATCH (`1.0.X`)**: bug fixes, security patches, accessibility and responsive refinements, and documentation updates.
 
+## [1.0.0-rc2] - 2026-12-31
+
+Second release candidate for `v1.0.0`, adding guided first-run onboarding, self-hosted password recovery, and everyday workflow polish on top of the Larder interface.
+
+### Added
+
+- **Guided onboarding:** a 3-step first-run flow at `/onboarding` covering household preferences (with a suggested time zone from the browser), optional extra groups and storage spots, and a selectable starter kit of everyday items. The dashboard keeps a dismissible onboarding card until setup is finished, backed by SQLite migration 7 (`onboarding_completed`).
+- **Setup and login improvements:** password confirmation and a language selector on `/setup` and `/login`.
+- **Password recovery CLI:** self-hosted password reset through `bun run reset-password` (`scripts/reset-password.ts`), with hidden TTY input and confirmation, optional `--username <name>`, non-interactive `--stdin` input, 8–200 character validation, revocation of all sessions for the account, and clearing of the username and `client:direct` lockouts.
+- **Daily-comfort workflow upgrades:** optional initial purchase date, expiration date, and unit price when creating items; "Save and add another" on item and purchase forms; error-preserving form submissions; image thumbnail preview and a clear action in photo uploads; Sonner toast confirmations across key actions; 1-click "Copy list" on the shopping list; an "Add to shopping list" shortcut on item detail pages; and localized error (`app/error.tsx`) and loading (`app/loading.tsx`) fallbacks.
+
+### Changed
+
+- Operator and release documentation updated for `v1.0.0-rc2`, including the new password recovery guide and plain-HTTP cookie behavior.
+
+### Fixed
+
+- The language cookie now respects `COOKIE_SECURE=false` on plain-HTTP home networks, matching the session cookie.
+- Consistent validation across item creation, purchases, and shopping confirmations for `minimum <= target`, valid tracking units, and `expiration date >= purchase date`.
+
 ## [1.0.0-rc1] - 2026-12-30
 
 First release candidate for `v1.0.0`, introducing the completely rebuilt **Larder** interface with five selectable light/dark color palettes and refreshed README screenshots while keeping all v0.1.0 household workflows, storage, and security intact.

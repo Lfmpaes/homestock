@@ -6,7 +6,7 @@
   <p>Gerenciador de estoque doméstico self-hosted para compras, despensa e itens do dia a dia.</p>
 
   <p>
-    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc1-3d1837?style=flat-square" alt="Versão v1.0.0-rc1" /></a>
+    <a href="https://github.com/Lfmpaes/homestock/releases"><img src="https://img.shields.io/badge/version-1.0.0--rc2-3d1837?style=flat-square" alt="Versão v1.0.0-rc2" /></a>
     <a href="https://github.com/Lfmpaes/homestock/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Lfmpaes/homestock/ci.yml?branch=main&style=flat-square&label=CI" alt="Status do CI" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-GPLv3-2f6f4e?style=flat-square" alt="Licença GPLv3" /></a>
   </p>
@@ -52,7 +52,7 @@ cd homestock
 docker compose up -d --build
 ```
 
-Abra `http://localhost:3000` e crie sua primeira conta em `/setup`. Os dados ficam salvos nos volumes Docker (`homestock-data` e `homestock-uploads`) configurados em [`compose.yaml`](./compose.yaml).
+Abra `http://localhost:3000`, crie sua primeira conta em `/setup` e siga o onboarding guiado em 3 etapas para definir preferências da casa, grupos e locais de armazenamento opcionais e um kit inicial. Os dados ficam salvos nos volumes Docker (`homestock-data` e `homestock-uploads`) configurados em [`compose.yaml`](./compose.yaml).
 
 ### Local (Bun + Node.js)
 
@@ -65,6 +65,8 @@ bun run start
 ```
 
 Para desenvolvimento local com recarga automática, use `bun run dev`. Para preencher cerca de 50 itens de exemplo após criar o banco, rode `bun run seed:sample`.
+
+Esqueceu a senha da conta? Redefina localmente sem apagar os dados da casa com `bun run reset-password` (no Docker, use o comando Node em [`docs/deployment.md`](./docs/deployment.md#password-recovery)).
 
 ## Configuração
 
