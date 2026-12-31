@@ -8,6 +8,7 @@ export const timeZones = [...new Set([
 ])];
 
 export type Preferences = {
+  onboardingCompleted: boolean;
   currency: string | null;
   timeZone: string | null;
   expirationAlertDays: number;
@@ -28,9 +29,10 @@ function validZone(timeZone: string) {
 
 export function getPreferences(database: Database.Database): Preferences {
   const row = database.prepare(`SELECT currency, time_zone AS timeZone, expiration_alert_days AS expirationAlertDays,
-    require_correction_reason AS requireCorrectionReason FROM app_preferences WHERE id = 1`).get() as
-    (Omit<Preferences, "requireCorrectionReason"> & { requireCorrectionReason: number }) | undefined;
+    require_correction_reason AS requireCorrectionReason, onboarding_completed AS onboardingCompleted FROM app_preferences WHERE id = 1`).get() as
+    (Omit<Preferences, "requireCorrectionReason" | "onboardingCompleted"> & { onboardingCompleted: number; requireCorrectionReason: number }) | undefined;
   return {
+    onboardingCompleted: row?.onboardingCompleted === 1,
     currency: row?.currency && currencies.includes(row.currency) ? row.currency : null,
     timeZone: row?.timeZone && validZone(row.timeZone) ? row.timeZone : null,
     expirationAlertDays: row?.expirationAlertDays ?? 7,
@@ -40,16 +42,24 @@ export function getPreferences(database: Database.Database): Preferences {
 
 export class PreferenceError extends Error {}
 
-export function updatePreferences(database: Database.Database, input: Preferences) {
+export function updatePreferences(database: Database.Database, input: Omit<Preferences, "onboardingCompleted"> & { onboardingCompleted?: boolean }) {
   const { currency, timeZone, expirationAlertDays, requireCorrectionReason } = input;
   if ((currency !== null && !currencies.includes(currency)) || (timeZone !== null && !validZone(timeZone)) ||
       !Number.isInteger(expirationAlertDays) || expirationAlertDays < 0 || expirationAlertDays > 365 ||
       typeof requireCorrectionReason !== "boolean") throw new PreferenceError("Invalid preferences");
 
-  database.prepare(`INSERT INTO app_preferences (id, currency, time_zone, expiration_alert_days, require_correction_reason)
-    VALUES (1, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET currency = excluded.currency, time_zone = excluded.time_zone,
+  const completed = input.onboardingCompleted === undefined ? null : Number(input.onboardingCompleted);
+  database.prepare(`INSERT INTO app_preferences (id, currency, time_zone, expiration_alert_days, require_correction_reason, onboarding_completed)
+    VALUES (1, ?, ?, ?, ?, COALESCE(?, 0)) ON CONFLICT(id) DO UPDATE SET currency = excluded.currency, time_zone = excluded.time_zone,
     expiration_alert_days = excluded.expiration_alert_days, require_correction_reason = excluded.require_correction_reason,
-    updated_at = CURRENT_TIMESTAMP`).run(currency, timeZone, expirationAlertDays, Number(requireCorrectionReason));
+    onboarding_completed = COALESCE(?, app_preferences.onboarding_completed), updated_at = CURRENT_TIMESTAMP`)
+    .run(currency, timeZone, expirationAlertDays, Number(requireCorrectionReason), completed, completed);
+}
+
+export function setOnboardingCompleted(database: Database.Database, completed: boolean) {
+  database.prepare(`INSERT INTO app_preferences (id, onboarding_completed) VALUES (1, ?)
+    ON CONFLICT(id) DO UPDATE SET onboarding_completed = excluded.onboarding_completed, updated_at = CURRENT_TIMESTAMP`)
+    .run(Number(completed));
 }
 
 export function householdExpirationContext(database: Database.Database, now = new Date()) {

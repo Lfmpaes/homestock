@@ -14,7 +14,7 @@ import {
   revokeOtherSessions,
   revokeSession
 } from "./account";
-import { clearSession, createSession, getCurrentUser, getClientKey, getSessionToken, requireUser } from "./auth";
+import { clearSession, createSession, getCurrentUser, getClientKey, getSessionToken, requireUser, secureCookies } from "./auth";
 import { maxBackupBytes, NewerBackupError, restoreBackup } from "./backup";
 import { importItemsCsv, maxCsvBytes, type ImportResult } from "./csv-import";
 import { db, type CategoryKey } from "./db";
@@ -34,12 +34,15 @@ import { addItemStock, adjustItemStock, InventoryMutationError } from "./invento
 import {
   archiveItemType,
   createItem,
+  validatePurchaseDetails,
   countImageReferences,
   ItemMutationError,
   restoreItemType,
   updateItemType
 } from "./items";
-import { getPreferences, PreferenceError, resolveCurrency, updatePreferences } from "./preferences";
+import { getPreferences, PreferenceError, resolveCurrency, setOnboardingCompleted, updatePreferences } from "./preferences";
+import type { FormActionState } from "./form-state";
+import { applyOnboardingGroupsAndLocations, applyStarterItems } from "./onboarding";
 import { getLocale } from "./locale";
 import {
   addManualItem,
@@ -197,9 +200,10 @@ export async function setupAction(formData: FormData) {
   const displayName = text(formData, "displayName");
   const password = String(formData.get("password") ?? "");
 
+  const confirmPassword = String(formData.get("confirmPassword") ?? "");
   let userId: number;
   try {
-    userId = createFirstUser(db, { username, displayName, password });
+    userId = createFirstUser(db, { username, displayName, password, confirmPassword });
   } catch (error) {
     if (error instanceof AccountError) {
       if (error.code === "accountExists") redirect("/login");
@@ -233,62 +237,145 @@ export async function logoutAction() {
   redirect("/login");
 }
 
-export async function setLocaleAction(formData: FormData) {
-  await requireUser();
+async function setLocaleCookie(formData: FormData) {
   const locale = text(formData, "locale");
   if (isLocale(locale)) {
     const cookieStore = await cookies();
     cookieStore.set(localeCookieName, locale, {
       sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: secureCookies(),
       path: "/",
       maxAge: 60 * 60 * 24 * 365
     });
   }
+}
 
+export async function setLocaleAction(formData: FormData) {
+  await requireUser();
+  await setLocaleCookie(formData);
   revalidatePath("/", "layout");
   redirect("/settings");
 }
 
+export async function setPublicLocaleAction(formData: FormData) {
+  await setLocaleCookie(formData);
+  const safeReturnTo = formData.get("returnTo") === "/setup" ? "/setup" : "/login";
+  revalidatePath("/", "layout");
+  redirect(safeReturnTo);
+}
+
+export async function saveOnboardingPreferencesAction(formData: FormData) {
+  await requireUser();
+  try {
+    const current = getPreferences(db);
+    savePreferences(formData, current);
+  } catch (error) {
+    if (error instanceof PreferenceError) redirect("/onboarding?step=1&error=invalid");
+    throw error;
+  }
+  await setLocaleCookie(formData);
+  revalidatePath("/", "layout");
+  redirect("/onboarding?step=2");
+}
+
+export async function saveOnboardingStructureAction(formData: FormData) {
+  await requireUser();
+  applyOnboardingGroupsAndLocations(db, {
+    groupKeys: formData.getAll("groupKeys").map(String),
+    locationKeys: formData.getAll("locationKeys").map(String)
+  });
+  revalidateManagementSurfaces();
+  redirect("/onboarding?step=3");
+}
+
+export async function finishOnboardingAction(formData: FormData) {
+  const user = await requireUser();
+  const itemKeys = formData.getAll("starterItems").map(String);
+  const quantities = Object.fromEntries(itemKeys.map(key => [key, optionalNumberValue(formData, `qty_${key}`) ?? NaN]));
+  db.transaction(() => {
+    if (itemKeys.length) applyStarterItems(db, { itemKeys, quantities, userId: user.id });
+    setOnboardingCompleted(db, true);
+  })();
+  revalidateInventorySurfaces();
+  revalidatePath("/onboarding");
+  switch (formData.get("next")) {
+    case "inventory": redirect("/inventory?notice=onboardingDone");
+    case "add": redirect("/inventory/add?mode=item");
+    case "import": redirect("/settings/data#import");
+    default: redirect("/dashboard?notice=onboardingDone");
+  }
+}
+
+export async function skipOnboardingAction() {
+  await requireUser();
+  setOnboardingCompleted(db, true);
+  revalidatePath("/dashboard");
+  revalidatePath("/onboarding");
+  redirect("/dashboard");
+}
+
+async function purchaseDetails(formData: FormData) {
+  return {
+    purchaseDate: optionalText(formData, "purchaseDate"),
+    expirationDate: optionalText(formData, "expirationDate"),
+    unitPrice: optionalNumberValue(formData, "unitPrice"),
+    currency: resolveCurrency(getPreferences(db).currency, await getLocale())
+  };
+}
+
 export async function createItemAction(formData: FormData) {
   const user = await requireUser();
+  const result = await submitItem(formData, user.id);
+  if (result.error !== null) redirect(`/inventory/add?mode=item&error=${encodeURIComponent(result.error)}`);
+  redirect("/inventory/add?mode=item&notice=itemAdded");
+}
 
+export async function createItemStateAction(_prev: FormActionState, formData: FormData): Promise<FormActionState> {
+  const user = await requireUser();
+  return submitItem(formData, user.id);
+}
+
+async function submitItem(formData: FormData, userId: number): Promise<FormActionState> {
   const name = text(formData, "name");
   const categoryId = numberValue(formData, "categoryId");
   const locationId = numberValue(formData, "locationId") || null;
   const unit = text(formData, "unit") || "unit";
-  const targetQuantity = text(formData, "targetQuantity") ? numberValue(formData, "targetQuantity") : null;
-  const minimumQuantity = text(formData, "minimumQuantity") ? numberValue(formData, "minimumQuantity") : null;
+  const targetQuantity = optionalNumberValue(formData, "targetQuantity");
+  const minimumQuantity = optionalNumberValue(formData, "minimumQuantity");
   const brand = optionalText(formData, "brand");
   const commercialName = optionalText(formData, "commercialName") ?? name;
-  const quantity = Math.max(numberValue(formData, "quantity"), 0);
+  const quantity = optionalNumberValue(formData, "quantity") ?? 0;
   const packageSize = optionalText(formData, "packageSize");
   const packageUnit = optionalText(formData, "packageUnit");
   const notes = optionalText(formData, "notes");
 
-  if (!name || !categoryId) redirect("/inventory/add?mode=item&error=Add%20an%20item%20name%20and%20category.");
+  const details = await purchaseDetails(formData);
+  if (!name || !categoryId) return { error: "Add an item name and category.", notice: null };
 
   let imagePath: string | null;
   try {
     imagePath = await saveUploadedImage(fileValue(formData, "image"));
   } catch (error) {
     const message = error instanceof Error ? error.message : "The image could not be saved.";
-    redirect(`/inventory/add?mode=item&error=${encodeURIComponent(message)}`);
+    return { error: message, notice: null };
   }
 
   try {
     createItem(db, {
       name, categoryId, unit, targetQuantity, minimumQuantity, defaultLocationId: locationId,
-      imagePath, notes, brand, commercialName, packageSize, packageUnit, quantity, userId: user.id
+      imagePath, notes, brand, commercialName, packageSize, packageUnit, quantity, userId, ...details
     });
   } catch (error) {
     if (imagePath) await removeUploadedImage(imagePath).catch(() => undefined);
-    if (error instanceof ItemMutationError) redirect(`/inventory/add?mode=item&error=${encodeURIComponent(error.message)}`);
+    if (error instanceof ItemMutationError) return { error: error.message, notice: null };
     throw error;
   }
 
   revalidateInventorySurfaces();
-  redirect("/inventory");
+  if (text(formData, "intent") === "saveAndAddAnother") {
+    return { error: null, notice: "itemAdded", savedName: name, resetKey: Date.now() };
+  }
+  redirect("/inventory?notice=itemAdded");
 }
 
 export async function updateItemAction(formData: FormData) {
@@ -416,23 +503,35 @@ export async function adjustItemAction(formData: FormData) {
 
 export async function addPurchaseAction(formData: FormData) {
   const user = await requireUser();
+  const result = await submitPurchase(formData, user.id, false);
+  if (result.error !== null) {
+    const itemTypeId = numberValue(formData, "itemTypeId");
+    redirect(`/inventory/add?mode=purchase&item=${itemTypeId}&error=${encodeURIComponent(result.error)}`);
+  }
+  redirect("/inventory/add?mode=purchase&notice=purchaseAdded");
+}
+
+export async function addPurchaseStateAction(_prev: FormActionState, formData: FormData): Promise<FormActionState> {
+  const user = await requireUser();
+  return submitPurchase(formData, user.id, true);
+}
+
+async function submitPurchase(formData: FormData, userId: number, allowDetail: boolean): Promise<FormActionState> {
   const itemTypeId = numberValue(formData, "itemTypeId");
   const quantity = Math.max(numberValue(formData, "quantity"), 0);
-  const purchaseDate = optionalText(formData, "purchaseDate");
-  const expirationDate = optionalText(formData, "expirationDate");
-  const currency = resolveCurrency(getPreferences(db).currency, await getLocale());
-  const unitPrice = text(formData, "unitPrice") ? numberValue(formData, "unitPrice") : null;
+  const details = await purchaseDetails(formData);
   const locationId = numberValue(formData, "locationId") || null;
   const note = optionalText(formData, "notes");
   // "new" creates a brand or version together with the purchase; empty keeps the item's preferred one.
   const variantChoice = text(formData, "productVariantId");
   const productVariantId = variantChoice && variantChoice !== "new" ? numberValue(formData, "productVariantId") : null;
 
-  if (!itemTypeId || quantity <= 0) {
-    redirect("/inventory/add?mode=purchase&error=Choose%20an%20item%20and%20enter%20how%20many%20you%20bought.");
+  if (!Number.isSafeInteger(itemTypeId) || itemTypeId <= 0 || quantity <= 0) {
+    return { error: "Choose an item and enter how many you bought.", notice: null };
   }
 
   try {
+    validatePurchaseDetails(details);
     db.transaction(() => {
       const chosenVariantId =
         variantChoice === "new"
@@ -440,7 +539,7 @@ export async function addPurchaseAction(formData: FormData) {
               itemTypeId,
               ...variantFieldsFrom(formData, "new"),
               preferred: text(formData, "newPreferred") === "yes",
-              userId: user.id
+              userId
             }).id
           : productVariantId;
 
@@ -449,25 +548,27 @@ export async function addPurchaseAction(formData: FormData) {
         productVariantId: chosenVariantId,
         quantity,
         locationId,
-        purchaseDate,
-        expirationDate,
-        unitPrice,
-        currency,
+        ...details,
         notes: note,
         movementType: "purchase",
         reason: note ?? "Purchase",
-        userId: user.id
+        userId
       });
     })();
   } catch (error) {
-    if (error instanceof InventoryMutationError || error instanceof VariantMutationError) {
-      redirect(`/inventory/add?mode=purchase&item=${itemTypeId}&error=${encodeURIComponent(error.message)}`);
+    if (error instanceof ItemMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
+      return { error: error.message, notice: null };
     }
     throw error;
   }
 
   revalidateInventorySurfaces(itemTypeId);
-  redirect("/inventory");
+  if (text(formData, "intent") === "saveAndAddAnother") {
+    return { error: null, notice: "purchaseAdded", resetKey: Date.now() };
+  }
+  const detail = `/inventory/${itemTypeId}`;
+  const destination = allowDetail && formData.get("returnTo") === detail ? detail : "/inventory";
+  redirect(`${destination}?notice=purchaseAdded`);
 }
 
 export async function createVariantAction(formData: FormData) {
@@ -741,7 +842,7 @@ function runShoppingMutation<T>(formData: FormData, mutation: () => T): T {
   try {
     return mutation();
   } catch (error) {
-    if (error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
+    if (error instanceof ItemMutationError || error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
       shoppingError(formData, error.message);
     }
     throw error;
@@ -750,14 +851,26 @@ function runShoppingMutation<T>(formData: FormData, mutation: () => T): T {
 
 export async function addManualShoppingItemAction(formData: FormData) {
   await requireUser();
-  runShoppingMutation(formData, () =>
+  const returnTo = text(formData, "returnTo");
+  const detail = /^\/inventory\/\d+$/.test(returnTo) ? returnTo : null;
+  try {
     addManualItem(db, {
       itemTypeId: numberValue(formData, "itemTypeId") || null,
       quantity: numberValue(formData, "quantity", 1),
       notes: optionalText(formData, "notes")
-    })
-  );
+    });
+  } catch (error) {
+    if (error instanceof ShoppingMutationError || error instanceof InventoryMutationError || error instanceof VariantMutationError) {
+      if (detail) redirect(`${detail}?error=${encodeURIComponent(error.message)}`);
+      shoppingError(formData, error.message);
+    }
+    throw error;
+  }
   revalidateShoppingSurfaces();
+  if (detail) {
+    revalidatePath(detail);
+    redirect(`${detail}?notice=addedToList`);
+  }
 }
 
 export async function updateShoppingItemAction(formData: FormData) {
@@ -802,10 +915,10 @@ export async function confirmShoppingItemAction(formData: FormData) {
 
   if (!itemTypeId || quantity <= 0) shoppingError(formData, "Choose an item and enter how many you bought.");
 
-  const currency = resolveCurrency(getPreferences(db).currency, await getLocale());
-  const unitPrice = optionalNumberValue(formData, "unitPrice");
+  const details = await purchaseDetails(formData);
   runShoppingMutation(formData, () =>
     db.transaction(() => {
+      validatePurchaseDetails(details);
       const result = confirmShoppingItem(db, {
         listId,
         itemTypeId,
@@ -821,10 +934,7 @@ export async function confirmShoppingItemAction(formData: FormData) {
               }).id
             : productVariantId,
         locationId: numberValue(formData, "locationId") || null,
-        purchaseDate: optionalText(formData, "purchaseDate"),
-        expirationDate: optionalText(formData, "expirationDate"),
-        unitPrice,
-        currency,
+        ...details,
         notes: optionalText(formData, "notes"),
         userId: user.id
       });
@@ -1170,16 +1280,24 @@ export async function importItemsCsvAction(_previous: ImportResult, formData: Fo
   return result;
 }
 
+function savePreferences(formData: FormData, current?: ReturnType<typeof getPreferences>) {
+  const days = text(formData, "expirationAlertDays");
+  updatePreferences(db, {
+    currency: current && !formData.has("currency") ? current.currency : optionalText(formData, "currency"),
+    timeZone: current && !formData.has("timeZone") ? current.timeZone : optionalText(formData, "timeZone"),
+    expirationAlertDays: current && !formData.has("expirationAlertDays")
+      ? current.expirationAlertDays
+      : /^\d+$/.test(days) ? Number(days) : NaN,
+    requireCorrectionReason: current && !formData.has("requireCorrectionReason")
+      ? current.requireCorrectionReason
+      : text(formData, "requireCorrectionReason") === "yes"
+  });
+}
+
 export async function updatePreferencesAction(formData: FormData) {
   await requireUser();
-  const days = text(formData, "expirationAlertDays");
   try {
-    updatePreferences(db, {
-      currency: optionalText(formData, "currency"),
-      timeZone: optionalText(formData, "timeZone"),
-      expirationAlertDays: /^\d+$/.test(days) ? Number(days) : NaN,
-      requireCorrectionReason: text(formData, "requireCorrectionReason") === "yes"
-    });
+    savePreferences(formData);
   } catch (error) {
     if (error instanceof PreferenceError) redirect("/settings/preferences?error=invalid");
     throw error;

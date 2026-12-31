@@ -59,6 +59,10 @@ export default async function SetupPage({
           />
           <p className="text-[13px] leading-5 text-muted-foreground" id="password-hint">{t.account.newPasswordHint}</p>
         </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor="confirmPassword">{t.account.confirmPassword}</Label>
+          <Input autoComplete="new-password" id="confirmPassword" minLength={8} name="confirmPassword" required type="password" />
+        </div>
         <Button className="mt-2 w-full" size="lg" type="submit">
           {t.auth.createAccount}
         </Button>

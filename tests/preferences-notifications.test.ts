@@ -8,9 +8,9 @@ import { createBackup, restoreBackup } from "../lib/backup.ts";
 import { getItemBatches, setBatchQuantity, updateBatchDetails } from "../lib/batches.ts";
 import { createTranslator } from "../lib/i18n.ts";
 import { updateItemType } from "../lib/items.ts";
-import { migrations, runMigrations } from "../lib/migrations.ts";
+import { LATEST_SCHEMA_VERSION, migrations, runMigrations } from "../lib/migrations.ts";
 import { getNotifications } from "../lib/notifications.ts";
-import { getPreferences, householdExpirationContext, PreferenceError, updatePreferences } from "../lib/preferences.ts";
+import { getPreferences, householdExpirationContext, PreferenceError, setOnboardingCompleted, updatePreferences } from "../lib/preferences.ts";
 
 const now = new Date("2026-03-01T01:00:00Z");
 const prefs = { currency: "EUR", timeZone: "America/Sao_Paulo", expirationAlertDays: 1, requireCorrectionReason: false };
@@ -35,19 +35,30 @@ function fixture(t: TestContext) {
 test("preferences default, persist, reject invalid replacements and reset", t => {
   const db = fixture(t);
   const defaults = getPreferences(db);
-  assert.deepEqual(defaults, { currency: null, timeZone: null, expirationAlertDays: 7, requireCorrectionReason: true });
+  assert.deepEqual(defaults, { currency: null, timeZone: null, expirationAlertDays: 7, requireCorrectionReason: true, onboardingCompleted: false });
   for (const expirationAlertDays of [0, 365, 1]) {
     updatePreferences(db, { ...prefs, expirationAlertDays });
-    assert.deepEqual(getPreferences(db), { ...prefs, expirationAlertDays });
+    assert.deepEqual(getPreferences(db), { ...prefs, expirationAlertDays, onboardingCompleted: false });
   }
   for (const invalid of [{ currency: "usd" }, { currency: "XYZ" }, { timeZone: "Invalid/Zone" }, { timeZone: "+02:00" },
     ...[-1, 366, 1.1, NaN].map(expirationAlertDays => ({ expirationAlertDays }))]) {
     assert.throws(() => updatePreferences(db, { ...prefs, ...invalid }), PreferenceError);
   }
-  assert.deepEqual(getPreferences(db), prefs);
+  assert.deepEqual(getPreferences(db), { ...prefs, onboardingCompleted: false });
   assert.deepEqual(householdExpirationContext(db, now), { today: "2026-02-28", alertDays: 1 });
   updatePreferences(db, defaults);
   assert.deepEqual(getPreferences(db), defaults);
+});
+
+test("onboarding can be set separately and survives ordinary preference updates", t => {
+  const db = fixture(t);
+  setOnboardingCompleted(db, true);
+  updatePreferences(db, prefs);
+  assert.deepEqual(getPreferences(db), { ...prefs, onboardingCompleted: true });
+  setOnboardingCompleted(db, false);
+  assert.deepEqual(getPreferences(db), { ...prefs, onboardingCompleted: false });
+  updatePreferences(db, { ...prefs, onboardingCompleted: true });
+  assert.equal(getPreferences(db).onboardingCompleted, true);
 });
 
 test("currency overrides, civil dates and UTC SQLite timestamps in both languages", () => {
@@ -125,7 +136,8 @@ test("restoring a v5 backup replaces preferences and enables existing items", as
     INSERT INTO item_types(category_id,name) VALUES(1,'Rice')`);
   const uploads = join(root, "uploads");
   restoreBackup(live, uploads, await createBackup(old, uploads));
-  assert.equal(live.pragma("user_version", { simple: true }), 6);
+  assert.equal(live.pragma("user_version", { simple: true }), LATEST_SCHEMA_VERSION);
+  assert.equal(getPreferences(live).onboardingCompleted, true);
   assert.equal(getPreferences(live).currency, null);
   assert.equal(getNotifications(live)[0].name, "Rice");
 });

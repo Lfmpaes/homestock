@@ -152,16 +152,43 @@
   }
 
   describe("versioned migrations", () => {
+    test("migration 7 marks existing households complete with or without preferences", () => {
+      for (const hasPreferences of [false, true]) {
+        const db = openMemoryDatabase();
+        runMigrations(db, migrations.slice(0, 6));
+        db.exec("INSERT INTO users(username, display_name, password_hash) VALUES ('owner', 'Owner', 'hash')");
+        if (hasPreferences) db.exec("INSERT INTO app_preferences(id, currency) VALUES(1, 'EUR')");
+        assert.equal(runMigrations(db), LATEST_SCHEMA_VERSION);
+        assert.deepEqual(db.prepare("SELECT onboarding_completed, currency FROM app_preferences").get(),
+          { onboarding_completed: 1, currency: hasPreferences ? "EUR" : null });
+        db.exec("UPDATE app_preferences SET onboarding_completed = 0");
+        runMigrations(db);
+        assert.equal(db.prepare("SELECT onboarding_completed FROM app_preferences").pluck().get(), 0);
+        db.close();
+      }
+    });
+
+    test("migration 7 leaves fresh households incomplete and enforces the flag", () => {
+      const db = openMemoryDatabase();
+      runMigrations(db);
+      db.exec("INSERT INTO app_preferences(id) VALUES(1)");
+      assert.equal(db.prepare("SELECT onboarding_completed FROM app_preferences").pluck().get(), 0);
+      for (const flag of [-1, 2]) {
+        assert.throws(() => db.prepare("UPDATE app_preferences SET onboarding_completed = ?").run(flag), /CHECK/);
+      }
+      db.close();
+    });
+
     test("migration 6 preserves v5 stock and enables alerts once", () => {
       const database = createPreVersioningDatabase();
       runMigrations(database, migrations.slice(0, 5));
       const stock = database.prepare("SELECT * FROM inventory_batches").all();
       const item = database.prepare("SELECT * FROM item_types").get() as object;
-      assert.equal(runMigrations(database), 6);
+      assert.equal(runMigrations(database, migrations.slice(0, 6)), 6);
       assert.deepEqual(database.prepare("SELECT * FROM item_types").get(), { ...item, notifications_enabled: 1 });
       assert.deepEqual(database.prepare("SELECT * FROM inventory_batches").all(), stock);
       database.exec("INSERT INTO app_preferences(id) VALUES(1); UPDATE item_types SET notifications_enabled=0");
-      assert.equal(runMigrations(database), 6);
+      assert.equal(runMigrations(database, migrations.slice(0, 6)), 6);
       assert.equal(database.prepare("SELECT notifications_enabled FROM item_types").pluck().get(), 0);
       assert.equal(database.prepare("SELECT require_correction_reason FROM app_preferences").pluck().get(), 1);
       for (const days of [-1, 366]) {

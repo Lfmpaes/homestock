@@ -122,16 +122,37 @@ export function countUsers(database: Database.Database) {
   return (database.prepare("SELECT COUNT(*) as count FROM users").get() as { count: number }).count;
 }
 
+export function resetUserPassword(database: Database.Database, input: { username?: string; newPassword: string }) {
+  const problem = passwordProblem(input.newPassword);
+  if (problem) throw new AccountError(problem);
+  const username = input.username?.trim();
+  const hash = hashPassword(input.newPassword);
+  return database.transaction(() => {
+    if (!username && countUsers(database) > 1) throw new Error("Multiple accounts found. Specify --username.");
+    const user = (username
+      ? database.prepare("SELECT id, username FROM users WHERE username = ?").get(username)
+      : database.prepare("SELECT id, username FROM users").get()) as { id: number; username: string } | undefined;
+    if (!user) throw new Error(username ? "Username not found." : "No accounts found. Complete setup first.");
+    database.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, user.id);
+    const revokedSessions = database.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id).changes;
+    clearThrottle(database, [usernameThrottleKey(user.username), "client:direct"]);
+    return { username: user.username, revokedSessions };
+  }).immediate();
+}
+
 /** First-run setup. Only works while no user exists, and re-checks that inside the transaction. */
 export function createFirstUser(
   database: Database.Database,
-  input: { username: string; displayName: string; password: string }
+  input: { username: string; displayName: string; password: string; confirmPassword?: string }
 ) {
   const username = input.username.trim();
   if (username.length < MIN_USERNAME_LENGTH) throw new AccountError("usernameTooShort");
   const problem = passwordProblem(input.password);
   if (problem) throw new AccountError(problem);
 
+  if (input.confirmPassword !== undefined && input.password !== input.confirmPassword) {
+    throw new AccountError("passwordMismatch");
+  }
   const passwordHash = hashPassword(input.password);
   return database.transaction(() => {
     if (countUsers(database) > 0) throw new AccountError("accountExists");

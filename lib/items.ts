@@ -1,5 +1,7 @@
 import type Database from "better-sqlite3";
 import { diffChanges, recordInventoryEvent } from "./events.ts";
+import { calendarDay } from "./expiration.ts";
+import { isTrackingUnit } from "./units.ts";
 import { roundQuantity } from "./inventory.ts";
 
 export class ItemMutationError extends Error {}
@@ -26,9 +28,48 @@ type CreateItemInput = Omit<UpdateItemTypeInput, "itemTypeId" | "notificationsEn
   packageSize: string | null;
   packageUnit: string | null;
   quantity: number;
+  purchaseDate?: string | null;
+  expirationDate?: string | null;
+  unitPrice?: number | null;
+  currency?: string | null;
 };
 
+function validateItemFields(input: Pick<UpdateItemTypeInput, "name" | "categoryId" | "targetQuantity" | "minimumQuantity">) {
+  if (!input.name.trim()) throw new ItemMutationError("Add an item name.");
+  if (!Number.isInteger(input.categoryId) || input.categoryId <= 0) {
+    throw new ItemMutationError("Choose a household group.");
+  }
+  if (input.targetQuantity !== null && (!Number.isFinite(input.targetQuantity) || input.targetQuantity < 0)) {
+    throw new ItemMutationError("Keep on hand must be zero or more.");
+  }
+  if (input.minimumQuantity !== null && (!Number.isFinite(input.minimumQuantity) || input.minimumQuantity < 0)) {
+    throw new ItemMutationError("Restock at must be zero or more.");
+  }
+  if (
+    input.targetQuantity !== null &&
+    input.minimumQuantity !== null &&
+    input.minimumQuantity > input.targetQuantity
+  ) {
+    throw new ItemMutationError("Restock at cannot be greater than keep on hand.");
+  }
+}
+
+export function validatePurchaseDetails({ purchaseDate, expirationDate, unitPrice }: Pick<CreateItemInput, "purchaseDate" | "expirationDate" | "unitPrice">) {
+  for (const date of [purchaseDate, expirationDate]) {
+    if (date != null && calendarDay(date) === null) throw new ItemMutationError("Use a valid date.");
+  }
+  if (purchaseDate && expirationDate && expirationDate < purchaseDate) {
+    throw new ItemMutationError("The expiration date cannot be before the purchase date.");
+  }
+  if (unitPrice != null && (!Number.isFinite(unitPrice) || unitPrice < 0)) {
+    throw new ItemMutationError("Price must be zero or more.");
+  }
+}
+
 export function createItem(database: Database.Database, input: CreateItemInput) {
+  validateItemFields(input);
+  if (!isTrackingUnit(input.unit)) throw new ItemMutationError("Choose a valid unit.");
+  validatePurchaseDetails(input);
   const { name, categoryId, unit, targetQuantity, minimumQuantity, defaultLocationId: locationId,
     imagePath, notes, brand, commercialName, packageSize, packageUnit, quantity, userId } = input;
   if (!Number.isFinite(quantity) || quantity < 0 || roundQuantity(quantity) !== quantity) {
@@ -44,7 +85,7 @@ export function createItem(database: Database.Database, input: CreateItemInput) 
           (category_id, name, control_unit, target_quantity, minimum_quantity, default_location_id, image_path, notes)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
       )
-      .run(categoryId, name, unit, targetQuantity, minimumQuantity, locationId, imagePath, notes);
+      .run(categoryId, name.trim(), unit, targetQuantity, minimumQuantity, locationId, imagePath, notes);
 
     const itemTypeId = Number(itemResult.lastInsertRowid);
     const variantResult = database
@@ -58,8 +99,11 @@ export function createItem(database: Database.Database, input: CreateItemInput) 
     const productVariantId = Number(variantResult.lastInsertRowid);
     if (roundedQuantity === 0) return itemTypeId;
     const batchResult = database
-      .prepare("INSERT INTO inventory_batches (product_variant_id, location_id, quantity) VALUES (?, ?, ?)")
-      .run(productVariantId, locationId, roundedQuantity);
+      .prepare(`INSERT INTO inventory_batches
+        (product_variant_id, location_id, quantity, purchase_date, expiration_date, unit_price, currency)
+        VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .run(productVariantId, locationId, roundedQuantity, input.purchaseDate ?? null, input.expirationDate ?? null,
+        input.unitPrice ?? null, input.unitPrice == null ? null : input.currency ?? null);
 
     database.prepare(
       `INSERT INTO inventory_movements
@@ -137,23 +181,7 @@ function locationName(database: Database.Database, locationId: number | null) {
 
 export function updateItemType(database: Database.Database, input: UpdateItemTypeInput) {
   if (!Number.isInteger(input.itemTypeId) || input.itemTypeId <= 0) throw new ItemMutationError("Item not found.");
-  if (!input.name.trim()) throw new ItemMutationError("Add an item name.");
-  if (!Number.isInteger(input.categoryId) || input.categoryId <= 0) {
-    throw new ItemMutationError("Choose a household group.");
-  }
-  if (input.targetQuantity !== null && (!Number.isFinite(input.targetQuantity) || input.targetQuantity < 0)) {
-    throw new ItemMutationError("Keep on hand must be zero or more.");
-  }
-  if (input.minimumQuantity !== null && (!Number.isFinite(input.minimumQuantity) || input.minimumQuantity < 0)) {
-    throw new ItemMutationError("Restock at must be zero or more.");
-  }
-  if (
-    input.targetQuantity !== null &&
-    input.minimumQuantity !== null &&
-    input.minimumQuantity > input.targetQuantity
-  ) {
-    throw new ItemMutationError("Restock at cannot be greater than keep on hand.");
-  }
+  validateItemFields(input);
 
   return database.transaction(() => {
     const current = getItemState(database, input.itemTypeId);

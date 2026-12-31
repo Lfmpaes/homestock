@@ -231,6 +231,18 @@ export const migrations: Migration[] = [
         ALTER TABLE item_types ADD COLUMN notifications_enabled INTEGER NOT NULL DEFAULT 1 CHECK (notifications_enabled IN (0, 1));
       `);
     }
+  },
+  {
+    version: 7,
+    name: "onboarding status",
+    up(database) {
+      database.exec(`ALTER TABLE app_preferences ADD COLUMN onboarding_completed INTEGER NOT NULL DEFAULT 0
+        CHECK (onboarding_completed IN (0, 1))`);
+      if (database.prepare("SELECT 1 FROM users LIMIT 1").get()) {
+        database.exec(`INSERT INTO app_preferences (id, onboarding_completed) VALUES (1, 1)
+          ON CONFLICT(id) DO UPDATE SET onboarding_completed = 1`);
+      }
+    }
   }
 ];
 

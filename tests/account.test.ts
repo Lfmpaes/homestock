@@ -30,6 +30,80 @@
     verifyPassword
   } = account;
 
+  test("first account requires matching confirmation when supplied", t => {
+    const db = createDatabase();
+    t.after(() => db.close());
+    const input = { username: "tester", displayName: "Tester", password: PASSWORD };
+    assert.equal(codeOf(() => createFirstUser(db, { ...input, confirmPassword: "wrong" })), "passwordMismatch");
+    assert.equal(createFirstUser(db, { ...input, confirmPassword: PASSWORD }), 1);
+  });
+
+  test("reset changes the password, revokes all sessions and clears the username throttle", t => {
+    const { database: db, userId } = setup();
+    t.after(() => db.close());
+    createSessionRecord(db, userId, {});
+    createSessionRecord(db, userId, {});
+    const login = { username: "tester", password: "incorrect", clientKey: "direct" };
+    assert.throws(() => authenticate(db, login), AccountError);
+    const throttle = db.prepare("SELECT 1 FROM login_throttle WHERE key = ?").pluck();
+    const key = account.usernameThrottleKey(login.username);
+    assert.equal(throttle.get(key), 1);
+    db.prepare("UPDATE login_throttle SET locked_until = ? WHERE key = 'client:direct'").run(Date.now() + LOGIN_LOCKOUT_MS);
+    assert.equal(throttle.get("client:direct"), 1);
+    const newPassword = "replacement123";
+    assert.deepEqual(account.resetUserPassword(db, { newPassword }), { username: "tester", revokedSessions: 2 });
+    assert.equal(count(db, "sessions"), 0);
+    assert.equal(throttle.get(key), undefined);
+    assert.equal(throttle.get("client:direct"), undefined);
+    assert.throws(() => authenticate(db, { ...login, password: PASSWORD }), AccountError);
+    assert.equal(authenticate(db, { ...login, password: newPassword }).id, userId);
+  });
+
+  test("reset rejects invalid passwords and missing or ambiguous accounts", t => {
+    const db = createDatabase();
+    t.after(() => db.close());
+    const reset = (username?: string) => account.resetUserPassword(db, { username, newPassword: PASSWORD });
+    assert.throws(() => reset(), /No accounts/);
+    setup(db);
+    assert.equal(codeOf(() => account.resetUserPassword(db, { newPassword: "short" })), "passwordTooShort");
+    assert.throws(() => reset("missing"), /not found/);
+    db.exec("INSERT INTO users(username,display_name,password_hash) VALUES('other','Other','hash')");
+    assert.throws(() => reset(), /--username/);
+    assert.equal(reset(" other ").username, "other");
+  });
+
+  test("reset CLI accepts stdin, rejects positional passwords and requires an existing database", t => {
+    const { spawnSync } = require("node:child_process") as typeof import("node:child_process");
+    const { mkdtempSync, rmSync, existsSync } = require("node:fs") as typeof import("node:fs");
+    const { tmpdir } = require("node:os") as typeof import("node:os");
+    const root = mkdtempSync(path.join(tmpdir(), "reset-password-"));
+    const file = path.join(root, "test.db");
+    t.after(() => rmSync(root, { recursive: true, force: true }));
+    const password = "new secret 123";
+    const reset = (...args: string[]) => spawnSync(process.execPath,
+      ["--experimental-strip-types", path.join(__dirname, "../scripts/reset-password.ts"), ...args],
+      { env: { ...process.env, DATABASE_PATH: file }, input: password + "\r\n", encoding: "utf8" });
+    const missing = reset("--stdin");
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /unable to open|does not exist/i);
+    assert.equal(existsSync(file), false);
+    const db = new Database(file);
+    t.after(() => db.close());
+    runMigrations(db);
+    setup(db);
+    for (const args of [[password], ["--password", password], ["--unknown"]]) {
+      const rejected = reset(...args);
+      assert.equal(rejected.status, 1);
+      assert.match(rejected.stderr, /--stdin/);
+      assert.ok(!(rejected.stdout + rejected.stderr).includes(password));
+    }
+    const success = reset("--stdin");
+    assert.equal(success.status, 0, success.stderr);
+    assert.match(success.stdout, /Password reset for tester/);
+    assert.ok(!(success.stdout + success.stderr).includes(password));
+    assert.equal(authenticate(db, { username: "tester", password, clientKey: "direct" }).username, "tester");
+  });
+
   const PASSWORD = "password123";
   const T0 = Date.UTC(2026, 0, 1, 12, 0, 0);
   const MINUTE = 60 * 1000;
@@ -445,9 +519,27 @@
       }
     });
 
-    test("every server action except setup, login, and logout requires a signed-in user", () => {
+    test("public locale changes only the locale cookie and returns to setup or login", () => {
       const source = readFileSync(path.join(root, "lib", "actions.ts"), "utf8");
-      const open = new Set(["setupAction", "loginAction", "logoutAction"]);
+      const body = (name: string) => {
+        const start = source.indexOf(`async function ${name}(`);
+        assert.ok(start >= 0);
+        return source.slice(start, source.indexOf("\n}", start));
+      };
+      const action = body("setPublicLocaleAction");
+      const cookie = body("setLocaleCookie");
+      assert.doesNotMatch(action + cookie, /\bdb\b|requireUser|getCurrentUser|createSession|updatePreferences/);
+      assert.match(action, /await setLocaleCookie\(formData\)/);
+      assert.match(action, /const safeReturnTo = formData\.get\("returnTo"\) === "\/setup" \? "\/setup" : "\/login"/);
+      assert.deepEqual(action.match(/redirect\(.*\)/g), ["redirect(safeReturnTo)"]);
+      assert.match(cookie, /if \(isLocale\(locale\)\)/);
+      assert.deepEqual((cookie + action).match(/\.set\(.*$/gm), [".set(localeCookieName, locale, {"]);
+      assert.match(cookie, /secure: secureCookies\(\)/);
+    });
+
+    test("every server action except setup, login, logout and public locale requires a signed-in user", () => {
+      const source = readFileSync(path.join(root, "lib", "actions.ts"), "utf8");
+      const open = new Set(["setupAction", "loginAction", "logoutAction", "setPublicLocaleAction"]);
       const actions = source.split("export async function ").slice(1);
       assert.ok(actions.length > 20);
       for (const action of actions) {

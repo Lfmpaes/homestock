@@ -17,6 +17,7 @@ Read this when touching authentication, sessions, server actions, exports, uploa
 - Never render, log, or put a session token in a URL or form field. The sessions list identifies a session by `sessionHandle(token)`, a one-way hash prefix.
 - `sessions.last_seen_at` is refreshed at most every 5 minutes.
 - Changing the password revokes every other session and keeps the current one.
+- The local `bun run reset-password` command revokes all sessions for the selected account and clears both its username throttle and the shared `client:direct` throttle used on default deployments. Use `--username <name>` when multiple users exist. Supply the password at the hidden prompt or via `--stdin`.
 - Failed logins are counted in `login_throttle` per username (case-insensitive, whether or not the user exists) and per client. 5 failures for a username lock it for 15 minutes; 20 failures from one client lock that client. A success clears the counters. While locked, the password is not checked at all. Errors are generic: one message for wrong user or wrong password, and unknown users are verified against a dummy hash so timing is similar.
 - Sensitive actions (change password, delete account) re-check the current password through the same throttle, so a stolen session cannot be used to guess the password.
 - Server-side messages travel as stable codes (`?error=invalidCredentials`) and the page maps known codes to localized copy; unknown values are ignored.
@@ -54,7 +55,7 @@ Fixed:
 
 Checked and fine:
 
-- Server actions: Next.js 16 compares the `Origin` header with `Host` (or `X-Forwarded-Host`) and rejects mismatches, which is the CSRF defense for form posts. Cookies are `sameSite=lax`. Every action except setup, login, and logout calls `requireUser()`; `tests/account.test.ts` scans for this.
+- Server actions: Next.js 16 compares the `Origin` header with `Host` (or `X-Forwarded-Host`) and rejects mismatches, which is the CSRF defense for form posts. Cookies are `sameSite=lax`. Every action except setup, login, logout, and public locale selection calls `requireUser()`; `tests/account.test.ts` scans for this.
 - No GET handler changes data. The only route handler is the read-only, authenticated `GET /api/export/inventory`. Rendering a page only touches `sessions.last_seen_at`.
 - Cookies: session cookie is `httpOnly`, `sameSite=lax`, `secure` in production, `path=/`.
 - XSS: React escapes all user data. The only `dangerouslySetInnerHTML` is the constant theme bootstrap script in `app/layout.tsx`.

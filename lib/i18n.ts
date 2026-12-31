@@ -1396,6 +1396,7 @@ const ptBR: Dictionary = {
     "Enter a valid purchase date.": "Informe uma data de compra válida.",
     "Enter a valid expiration date.": "Informe uma data de validade válida.",
     "The expiration date cannot be before the purchase date.": "A data de validade não pode ser anterior à data da compra.",
+    "Use a valid date.": "Informe uma data válida.",
     "Price must be zero or more.": "O preço deve ser zero ou mais.",
     "An undone change cannot be undone again. Record the change again instead.":
       "Uma alteração desfeita não pode ser desfeita de novo. Registre a alteração novamente.",
